@@ -6520,6 +6520,83 @@
         function renderizarEstacoesArableClima() {
             // Atualiza os marcadores no mapa de radar e clima
             atualizarMarcadoresArableNoMapaRadar();
+
+            // Renderiza cards comparativos das 3 estações Arable
+            const painel = document.getElementById('painel-estacoes-arable-comparativo');
+            if (!painel) return;
+            const dados = window.DADOS_ARABLE_CLIMA;
+            if (!dados || !Array.isArray(dados.estacoes) || dados.estacoes.length === 0) {
+                painel.innerHTML = '';
+                return;
+            }
+
+            const mapaPoloPorUnidade = (u) => {
+                const low = String(u || '').toLowerCase();
+                if (low.includes('clementina')) return 'clementina';
+                if (low.includes('queiroz')) return 'queiroz';
+                if (low.includes('penapolis') || low.includes('penápolis')) return 'penapolis';
+                return 'geral';
+            };
+
+            const ordem = { 'clementina': 1, 'queiroz': 2, 'penapolis': 3 };
+            const estacoesOrdenadas = [...dados.estacoes].sort((a, b) =>
+                (ordem[mapaPoloPorUnidade(a.unidade)] || 9) - (ordem[mapaPoloPorUnidade(b.unidade)] || 9)
+            );
+
+            painel.innerHTML = estacoesOrdenadas.map(est => {
+                const poloKey = mapaPoloPorUnidade(est.unidade);
+                const isSelected = poloClimaAtual === poloKey;
+                const vento = Number(est.vento_kmh || 0);
+                const rajada = Number(est.rajada_kmh || 0);
+                const restrito = vento > 28 || rajada > 35;
+                const atencao = !restrito && (vento >= 20 || rajada >= 26);
+
+                const statusLabel = restrito ? 'VOO RESTRITO' : (atencao ? 'ATENÇÃO VENTO' : 'VOO FAVORÁVEL');
+                const statusCls = restrito
+                    ? 'bg-red-100 text-red-800 border-red-300'
+                    : (atencao ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300');
+                const borderCard = isSelected
+                    ? 'border-red-400 ring-2 ring-red-200 bg-red-50/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300';
+
+                const tempTxt = (est.temperatura !== null && est.temperatura !== undefined) ? `${Number(est.temperatura).toFixed(1)}°C` : '--';
+                const chuvaMesTxt = (est.chuva_mes_atual !== undefined && est.chuva_mes_atual !== null) ? `${Number(est.chuva_mes_atual).toFixed(1)} mm` : '--';
+                const chuva24hTxt = `${Number(est.chuva_24h || 0).toFixed(1)} mm`;
+                const vpdTxt = (est.vpd_atual !== null && est.vpd_atual !== undefined) ? `${Number(est.vpd_atual).toFixed(2)} kPa` : '--';
+
+                return `
+                    <button type="button" onclick="selecionarPoloClima('${poloKey}')" class="glass-panel p-3.5 rounded-xl border ${borderCard} shadow-xs text-left transition cursor-pointer flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <div>
+                                <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                    <span>${est.unidade}</span>
+                                    ${isSelected ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">Ativo</span>' : ''}
+                                </div>
+                                <div class="text-[10px] text-slate-400 font-semibold">Estação Arable ${est.id} • Bateria ${est.bateria || '--'}%</div>
+                            </div>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded border ${statusCls} uppercase flex-shrink-0">${statusLabel}</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-100 w-full text-center">
+                            <div class="bg-slate-50 rounded-lg py-1 px-1">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase block">Temp</span>
+                                <b class="text-xs font-black text-amber-700">${tempTxt}</b>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg py-1 px-1">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase block">Vento / Raj</span>
+                                <b class="text-xs font-black text-slate-800">${vento.toFixed(0)} / ${rajada.toFixed(0)}</b>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg py-1 px-1">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase block">Chuva 24h</span>
+                                <b class="text-xs font-black text-blue-700">${chuva24hTxt}</b>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg py-1 px-1" title="Acumulado real medido no mês pela estação física (VPD atual: ${vpdTxt})">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase block">Mês Real</span>
+                                <b class="text-xs font-black text-emerald-700">${chuvaMesTxt}</b>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
         }
 
         function focarEstacaoNoMapaClima(lat = null, lng = null) {
@@ -7296,8 +7373,11 @@
             if (nomePolo.includes('penápolis') || nomePolo.includes('penapolis')) {
                 return dadosArable.estacoes.find(e => (e.unidade || '').toLowerCase().includes('penápolis') || (e.unidade || '').toLowerCase().includes('penapolis'));
             }
+            if (nomePolo.includes('geral') && dadosArable.consolidado_polo_geral) {
+                return dadosArable.consolidado_polo_geral;
+            }
 
-            // Para polo geral ou GPS, busca a estação Arable mais próxima geograficamente (em até 35km)
+            // Para GPS ou fallback, busca a estação Arable mais próxima geograficamente (em até 35km)
             let maisProxima = null;
             let menorDist = Infinity;
             dadosArable.estacoes.forEach(e => {
@@ -7310,6 +7390,48 @@
                 }
             });
             return menorDist < 0.35 ? maisProxima : null;
+        }
+
+        let cicloGraficoSafraAtual = 'civil'; // 'civil' (Jan-Dez 2026) ou 'safra' (Abr-Mar 26/27)
+        let modoGraficoSafraAtual = 'chuva';  // 'chuva' (Real vs Normal) ou 'balanco' (Chuva vs ETc)
+        let ultimoContextoGraficoSafra = null;
+
+        function alternarCicloGraficoSafra(ciclo) {
+            cicloGraficoSafraAtual = ciclo;
+            const btnCivil = document.getElementById('btn-ciclo-civil');
+            const btnSafra = document.getElementById('btn-ciclo-safra');
+            if (btnCivil && btnSafra) {
+                if (ciclo === 'civil') {
+                    btnCivil.className = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-700 cursor-pointer transition';
+                    btnSafra.className = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+                } else {
+                    btnSafra.className = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-700 cursor-pointer transition';
+                    btnCivil.className = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+                }
+            }
+            if (ultimoContextoGraficoSafra) {
+                const c = ultimoContextoGraficoSafra;
+                renderizarGraficoSafra(c.daily, c.chuvaMesReal, c.prevRestanteMes, c.mesAtual, c.anoAtual, c.estacaoArable);
+            }
+        }
+
+        function alternarModoGraficoSafra(modo) {
+            modoGraficoSafraAtual = modo;
+            const btnChuva = document.getElementById('btn-modo-chuva');
+            const btnBal = document.getElementById('btn-modo-balanco');
+            if (btnChuva && btnBal) {
+                if (modo === 'chuva') {
+                    btnChuva.className = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition';
+                    btnBal.className = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+                } else {
+                    btnBal.className = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition';
+                    btnChuva.className = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+                }
+            }
+            if (ultimoContextoGraficoSafra) {
+                const c = ultimoContextoGraficoSafra;
+                renderizarGraficoSafra(c.daily, c.chuvaMesReal, c.prevRestanteMes, c.mesAtual, c.anoAtual, c.estacaoArable);
+            }
         }
 
         function processarExibicaoClima(data, polo) {
@@ -7332,13 +7454,12 @@
 
             // Verifica se há estação Arable física no campo para este polo
             const estacaoArable = obterEstacaoArableParaPolo(polo);
+            try { renderizarEstacoesArableClima(); } catch(e) {}
 
             // Temperatura Real (Atual): Prioridade 1 para sensor físico Arable se disponível
             let tempRealVal = null;
-            let fonteTempLabel = 'Satélite';
             if (estacaoArable && estacaoArable.temperatura !== null && estacaoArable.temperatura !== undefined) {
                 tempRealVal = Number(estacaoArable.temperatura);
-                fonteTempLabel = 'Estação Arable';
             } else if (current.temperature_2m !== undefined && current.temperature_2m !== null) {
                 tempRealVal = Number(current.temperature_2m);
             }
@@ -7361,9 +7482,9 @@
             const subtitulo = document.getElementById('clima-subtitulo-polo');
             if (subtitulo) {
                 const tagArableFonte = estacaoArable 
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 border border-emerald-300 font-black text-xs shadow-xs" title="Sensor Físico Arable em campo: ${estacaoArable.unidade}">🌦️ ${tempRealStr} Arable</span>` 
-                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-300 font-black text-xs shadow-xs">🌡️ ${tempRealStr} Real</span>`;
-                subtitulo.innerHTML = `<span class="font-bold text-slate-800">${polo.nome}</span> • ${tagArableFonte}${sensacaoBadge} • Hoje: ${weatherHoje.icone} ${weatherHoje.texto} (${tMinHoje}° a ${tMaxHoje}°C)`;
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 border border-emerald-300 font-black text-xs shadow-xs" title="Sensor Físico Arable em campo: ${estacaoArable.unidade}">${tempRealStr} Arable</span>` 
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-300 font-black text-xs shadow-xs">${tempRealStr} Satélite</span>`;
+                subtitulo.innerHTML = `<span class="font-bold text-slate-800">${polo.nome}</span> • ${tagArableFonte}${sensacaoBadge} • Hoje: ${weatherHoje.texto} (${tMinHoje}° a ${tMaxHoje}°C)`;
             }
 
             // 1. Card 1: Tempo & Chuva Hoje (considera chuva medida na Arable se disponível)
@@ -7371,7 +7492,6 @@
                 ? Number(daily.precipitation_sum[hojeIdx])
                 : (Number(current.precipitation) || 0);
             if (estacaoArable && estacaoArable.chuva_24h !== undefined && estacaoArable.chuva_24h !== null) {
-                // Exibe a chuva real medida pela estação nas últimas 24h
                 chuvaHoje = Number(estacaoArable.chuva_24h);
             }
 
@@ -7391,38 +7511,60 @@
                 elTempoHojeCondicao.className = `text-lg sm:text-xl font-black ${weatherHoje.corTexto} uppercase truncate`;
             }
             if (elTempoHojeTemp) {
-                const subTempDesc = estacaoArable ? `(Sensor Arable • Min ${tMinHoje}° / Max ${tMaxHoje}°)` : `(${tMinHoje}° / ${tMaxHoje}°C)`;
+                const subTempDesc = estacaoArable ? `(Arable • Min ${tMinHoje}° / Max ${tMaxHoje}°)` : `(${tMinHoje}° / ${tMaxHoje}°C)`;
                 elTempoHojeTemp.innerHTML = `<span class="text-slate-900 font-black">${tempRealStr}</span> <span class="text-slate-400 font-medium text-[10px]">${subTempDesc}</span>`;
             }
             if (elChuvaHoje) elChuvaHoje.innerText = chuvaHoje.toFixed(1) + ' mm';
             if (elChuvaHojeProb) elChuvaHojeProb.innerText = probChuvaHoje + '%';
 
-            // 2. Acumulado do Mês Atual
-            const mesAtual = new Date().getMonth(); // 0 a 11
-            const anoAtual = new Date().getFullYear();
-            let chuvaAcumuladaMes = 0;
+            // 2. Acumulado Real do Mês Atual (Estritamente Observado até Hoje - sem somar previsão futura!)
+            const agoraDt = new Date();
+            const mesAtual = agoraDt.getMonth(); // 0 a 11
+            const anoAtual = agoraDt.getFullYear();
+
+            let chuvaAcumuladaMesReal = 0;
+            let previsaoRestanteMes = 0;
+            let fonteMesLabel = 'SATÉLITE';
+
+            // Soma previsão apenas dos dias estritamente futuros dentro do mês atual (idx > hojeIdx)
             diasTime.forEach((t, idx) => {
                 const d = new Date(t + 'T12:00:00');
                 if (d.getMonth() === mesAtual && d.getFullYear() === anoAtual) {
-                    chuvaAcumuladaMes += (daily.precipitation_sum[idx] || 0);
+                    const val = Number(daily.precipitation_sum[idx] || 0);
+                    if (idx > hojeIdx) {
+                        previsaoRestanteMes += val;
+                    } else if (!(estacaoArable && estacaoArable.chuva_mes_atual !== undefined)) {
+                        chuvaAcumuladaMesReal += val;
+                    }
                 }
             });
+
+            if (estacaoArable && estacaoArable.chuva_mes_atual !== undefined && estacaoArable.chuva_mes_atual !== null) {
+                chuvaAcumuladaMesReal = Number(estacaoArable.chuva_mes_atual);
+                fonteMesLabel = (poloClimaAtual === 'geral') ? 'ARABLE MÉDIA' : 'ARABLE REAL';
+            }
+
             const mediaHistoricaMes = NORMAIS_CLIMATOLOGICAS_REGIAO.medias[mesAtual];
-            const pctMedia = mediaHistoricaMes > 0 ? ((chuvaAcumuladaMes / mediaHistoricaMes) * 100).toFixed(0) : 0;
+            const pctMedia = mediaHistoricaMes > 0 ? ((chuvaAcumuladaMesReal / mediaHistoricaMes) * 100).toFixed(0) : 0;
 
             const elChuvaMes = document.getElementById('kpi-chuva-mes-val');
+            const elChuvaMesFonte = document.getElementById('kpi-chuva-mes-fonte');
             const elChuvaMesMedia = document.getElementById('kpi-chuva-mes-media');
-            if (elChuvaMes) elChuvaMes.innerText = chuvaAcumuladaMes.toFixed(1);
+            const elChuvaMesPrev = document.getElementById('kpi-chuva-mes-prev');
+            if (elChuvaMes) elChuvaMes.innerText = chuvaAcumuladaMesReal.toFixed(1);
+            if (elChuvaMesFonte) elChuvaMesFonte.innerText = fonteMesLabel;
             if (elChuvaMesMedia) elChuvaMesMedia.innerText = mediaHistoricaMes + ' mm';
+            if (elChuvaMesPrev) elChuvaMesPrev.innerText = `+${previsaoRestanteMes.toFixed(1)} mm prev.`;
+
             const elPctMes = document.getElementById('kpi-chuva-mes-pct');
             if (elPctMes) {
                 elPctMes.innerText = `${pctMedia}% da média normal`;
                 if (pctMedia >= 90 && pctMedia <= 130) {
-                    elPctMes.className = 'text-[10px] text-emerald-600 font-bold mt-0.5';
+                    elPctMes.className = 'text-[10px] text-emerald-600 font-bold';
                 } else if (pctMedia < 90) {
-                    elPctMes.className = 'text-[10px] text-amber-600 font-bold mt-0.5';
+                    elPctMes.className = 'text-[10px] text-amber-600 font-bold';
                 } else {
-                    elPctMes.className = 'text-[10px] text-blue-600 font-bold mt-0.5';
+                    elPctMes.className = 'text-[10px] text-blue-600 font-bold';
                 }
             }
 
@@ -7555,13 +7697,19 @@
                 }
             }
 
-            // 5. Trafegabilidade Solo (Chuva nas últimas 48h)
+            // 5. Trafegabilidade Solo (Prioriza chuva física 48h da Estação Arable)
             let chuva48h = 0;
-            if (hojeIdx >= 2) {
-                chuva48h = (daily.precipitation_sum[hojeIdx - 1] || 0) + (daily.precipitation_sum[hojeIdx - 2] || 0);
+            let fonteSolo48h = '(Satélite)';
+            if (estacaoArable && estacaoArable.chuva_48h !== undefined && estacaoArable.chuva_48h !== null) {
+                chuva48h = Number(estacaoArable.chuva_48h);
+                fonteSolo48h = '(Arable)';
+            } else if (hojeIdx >= 1) {
+                chuva48h = (daily.precipitation_sum[hojeIdx] || 0) + (daily.precipitation_sum[hojeIdx - 1] || 0);
             }
             const elChuva48h = document.getElementById('kpi-chuva-48h');
+            const elFonte48h = document.getElementById('solo-fonte-48h');
             if (elChuva48h) elChuva48h.innerText = chuva48h.toFixed(1) + ' mm';
+            if (elFonte48h) elFonte48h.innerText = fonteSolo48h;
             const cardSolo = document.getElementById('card-status-solo');
             const txtSolo = document.getElementById('solo-status-txt');
             const dicaSolo = document.getElementById('solo-dica-txt');
@@ -7604,8 +7752,16 @@
             // 7. Gráfico Horário das Próximas 24 Horas
             renderizarGraficoHorario(hourly);
 
-            // 8. Gráfico de Safra vs Média Histórica
-            renderizarGraficoSafra(daily, chuvaAcumuladaMes, mesAtual);
+            // 8. Gráfico Real (Arable + ERA5) vs Média Histórica
+            ultimoContextoGraficoSafra = {
+                daily: daily,
+                chuvaMesReal: chuvaAcumuladaMesReal,
+                prevRestanteMes: previsaoRestanteMes,
+                mesAtual: mesAtual,
+                anoAtual: anoAtual,
+                estacaoArable: estacaoArable
+            };
+            renderizarGraficoSafra(daily, chuvaAcumuladaMesReal, previsaoRestanteMes, mesAtual, anoAtual, estacaoArable);
 
             // 9. Histórico dos Últimos 14 Dias
             renderizarHistorico14Dias(daily, hojeIdx);
@@ -7799,35 +7955,248 @@
             });
         }
 
-        function renderizarGraficoSafra(daily, chuvaMesAtual, mesAtual) {
+        function renderizarGraficoSafra(daily, chuvaMesAtualReal, previsaoRestanteMes, mesAtual, anoAtual, estacaoArable) {
             const ctx = document.getElementById('chart-balanco-safra');
             if (!ctx) return;
 
-            const meses = NORMAIS_CLIMATOLOGICAS_REGIAO.meses;
-            const normais = NORMAIS_CLIMATOLOGICAS_REGIAO.medias;
+            const mesesNomes = NORMAIS_CLIMATOLOGICAS_REGIAO.meses;
+            const normaisBase = NORMAIS_CLIMATOLOGICAS_REGIAO.medias;
+            const histMensal = (estacaoArable && estacaoArable.historico_mensal) ? estacaoArable.historico_mensal : {};
+            const agoraYm = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}`;
 
-            // Monta o array da safra 2026: para o mês atual usa a chuva real/acumulada
-            const dadosSafra = normais.map((norm, idx) => {
-                if (idx === mesAtual) return Number(chuvaMesAtual.toFixed(1));
-                if (idx < mesAtual) return Math.round(norm * (0.85 + (idx % 3) * 0.1)); // Simulação proporcional dos meses passados da safra
-                return null; // Meses futuros
-            });
+            // Define sequência de 12 meses conforme ciclo escolhido ('civil' = Jan-Dez ou 'safra' = Abr-Mar)
+            const slots = [];
+            if (cicloGraficoSafraAtual === 'safra') {
+                const anoInicioSafra = mesAtual >= 3 ? anoAtual : (anoAtual - 1);
+                for (let k = 0; k < 12; k++) {
+                    const mIdx = (3 + k) % 12;
+                    const yr = anoInicioSafra + Math.floor((3 + k) / 12);
+                    slots.push({
+                        label: `${mesesNomes[mIdx]}/${String(yr).slice(-2)}`,
+                        ym: `${yr}-${String(mIdx + 1).padStart(2, '0')}`,
+                        mIdx: mIdx,
+                        yr: yr,
+                        normal: normaisBase[mIdx]
+                    });
+                }
+            } else {
+                for (let mIdx = 0; mIdx < 12; mIdx++) {
+                    slots.push({
+                        label: mesesNomes[mIdx],
+                        ym: `${anoAtual}-${String(mIdx + 1).padStart(2, '0')}`,
+                        mIdx: mIdx,
+                        yr: anoAtual,
+                        normal: normaisBase[mIdx]
+                    });
+                }
+            }
+
+            const labels = slots.map(s => s.label);
+            const normais = slots.map(s => s.normal);
+
+            const elTitulo = document.getElementById('titulo-grafico-safra');
+            const elSub = document.getElementById('subtitulo-grafico-safra');
+            const elBadgeResumo = document.getElementById('badge-resumo-safra-chuva');
 
             if (chartBalancoSafraInstancia) {
                 chartBalancoSafraInstancia.destroy();
             }
 
+            if (modoGraficoSafraAtual === 'balanco') {
+                const dadosChuva = [];
+                const dadosEtc = [];
+                const dadosSaldo = [];
+                const fontesSlot = [];
+                let somaChuva = 0;
+                let somaEtc = 0;
+
+                slots.forEach(s => {
+                    if (s.ym > agoraYm) {
+                        dadosChuva.push(null);
+                        dadosEtc.push(null);
+                        dadosSaldo.push(null);
+                        fontesSlot.push('Futuro');
+                        return;
+                    }
+                    const reg = histMensal[s.ym];
+                    let ch = reg ? Number(reg.chuva_mm || 0) : (s.ym === agoraYm ? Number(chuvaMesAtualReal || 0) : 0);
+                    let etc = reg ? Number(reg.etc_mm || 0) : 0;
+                    const fnt = reg ? reg.fonte : (s.ym === agoraYm ? 'arable' : 'sem_dados');
+
+                    dadosChuva.push(Number(ch.toFixed(1)));
+                    dadosEtc.push(Number(etc.toFixed(1)));
+                    dadosSaldo.push(Number((ch - etc).toFixed(1)));
+                    fontesSlot.push(fnt);
+                    somaChuva += ch;
+                    somaEtc += etc;
+                });
+
+                const saldoTot = somaChuva - somaEtc;
+                if (elTitulo) elTitulo.innerText = 'Balanço Hídrico Mensal (Chuva Real vs ETc Arable)';
+                if (elSub) elSub.innerText = 'Comparação entre precipitação real e evapotranspiração da cana (ETc)';
+                if (elBadgeResumo) {
+                    const sinal = saldoTot >= 0 ? '+' : '';
+                    elBadgeResumo.innerText = `Saldo: ${sinal}${saldoTot.toFixed(0)} mm (${somaChuva.toFixed(0)} vs ${somaEtc.toFixed(0)} mm ETc)`;
+                    elBadgeResumo.className = saldoTot >= 0
+                        ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
+                }
+
+                chartBalancoSafraInstancia = new Chart(ctx, {
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Chuva Real (mm)',
+                                data: dadosChuva,
+                                backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                                borderRadius: 5
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Consumo Cana / ETc (mm)',
+                                data: dadosEtc,
+                                backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                                borderRadius: 5
+                            },
+                            {
+                                type: 'line',
+                                label: 'Saldo Hídrico (Chuva - ETc)',
+                                data: dadosSaldo,
+                                borderColor: 'rgb(16, 185, 129)',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                borderWidth: 2.5,
+                                pointRadius: 4,
+                                tension: 0.3,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top', labels: { font: { size: 11, weight: 'bold' }, boxWidth: 12 } },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const v = context.parsed.y;
+                                        return v !== null ? `${context.dataset.label}: ${v.toFixed(1)} mm` : '';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                            y: {
+                                title: { display: true, text: 'Volume / Saldo (mm)', font: { size: 10 } },
+                                grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            // Modo Padrão: Chuva Real (Arable + ERA5 pré-instalação) vs Normal Climatológica (CIIAGRO)
+            const dadosObs = [];
+            const dadosPrevEmpilhada = [];
+            const bgColorsObs = [];
+            const borderColorsObs = [];
+            const fontesLabel = [];
+            let totalObsPeriodo = 0;
+            let totalNormPeriodo = 0;
+
+            slots.forEach(s => {
+                if (s.ym > agoraYm) {
+                    dadosObs.push(null);
+                    dadosPrevEmpilhada.push(null);
+                    bgColorsObs.push('rgba(203, 213, 225, 0.4)');
+                    borderColorsObs.push('rgba(148, 163, 184, 0.5)');
+                    fontesLabel.push('Mês futuro');
+                    return;
+                }
+
+                const reg = histMensal[s.ym];
+                let valObs = 0;
+                let fnt = 'arable';
+                if (reg) {
+                    valObs = Number(reg.chuva_mm || 0);
+                    fnt = reg.fonte || 'arable';
+                } else if (s.ym === agoraYm) {
+                    valObs = Number(chuvaMesAtualReal || 0);
+                    fnt = estacaoArable ? 'arable' : 'satelite';
+                } else {
+                    valObs = 0;
+                    fnt = 'sem_dados';
+                }
+
+                dadosObs.push(Number(valObs.toFixed(1)));
+                totalObsPeriodo += valObs;
+                totalNormPeriodo += s.normal;
+
+                if (s.ym === agoraYm) {
+                    const prevVal = Math.max(0, Number((previsaoRestanteMes || 0).toFixed(1)));
+                    dadosPrevEmpilhada.push(prevVal > 0 ? prevVal : null);
+                    bgColorsObs.push('rgba(227, 6, 19, 0.85)');
+                    borderColorsObs.push('rgb(185, 28, 28)');
+                    fontesLabel.push('Arable Real até hoje');
+                } else {
+                    dadosPrevEmpilhada.push(null);
+                    if (fnt === 'era5') {
+                        bgColorsObs.push('rgba(56, 189, 248, 0.50)');
+                        borderColorsObs.push('rgb(2, 132, 199)');
+                        fontesLabel.push('Satélite ERA5 (pré-Arable)');
+                    } else if (fnt === 'hibrido') {
+                        bgColorsObs.push('rgba(79, 70, 229, 0.72)');
+                        borderColorsObs.push('rgb(67, 56, 202)');
+                        fontesLabel.push('Híbrido (ERA5 + Arable)');
+                    } else {
+                        bgColorsObs.push('rgba(37, 99, 235, 0.82)');
+                        borderColorsObs.push('rgb(29, 78, 216)');
+                        fontesLabel.push('Telemetria Física Arable');
+                    }
+                }
+            });
+
+            const desvioPct = totalNormPeriodo > 0 ? (((totalObsPeriodo - totalNormPeriodo) / totalNormPeriodo) * 100) : 0;
+            const sinalDesvio = desvioPct >= 0 ? '+' : '';
+            const nomePoloLabel = (poloClimaAtual === 'geral') ? 'Média 3 Estações Arable' : (estacaoArable?.unidade || 'Polo');
+
+            if (elTitulo) elTitulo.innerText = 'Precipitação Mensal Real (Arable) vs Média Histórica';
+            if (elSub) elSub.innerText = `${nomePoloLabel} • Azul escuro: Arable Físico | Azul claro: ERA5 (Jan-Mai) | Normal CIIAGRO`;
+            if (elBadgeResumo) {
+                elBadgeResumo.innerText = `Obs: ${totalObsPeriodo.toFixed(0)} mm vs Normal: ${totalNormPeriodo.toFixed(0)} mm (${sinalDesvio}${desvioPct.toFixed(0)}%)`;
+                elBadgeResumo.className = desvioPct >= -10
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
+            }
+
             chartBalancoSafraInstancia = new Chart(ctx, {
                 data: {
-                    labels: meses,
+                    labels: labels,
                     datasets: [
                         {
                             type: 'bar',
-                            label: 'Precipitação Observada (mm)',
-                            data: dadosSafra,
-                            backgroundColor: dadosSafra.map((v, i) => i === mesAtual ? 'rgba(227, 6, 19, 0.8)' : 'rgba(59, 130, 246, 0.75)'),
-                            borderRadius: 6,
-                            borderWidth: 0
+                            label: 'Observado Real (Arable / ERA5)',
+                            data: dadosObs,
+                            backgroundColor: bgColorsObs,
+                            borderColor: borderColorsObs,
+                            borderWidth: 1,
+                            borderRadius: 5,
+                            stack: 'chuva'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Previsão Restante Mês (7d)',
+                            data: dadosPrevEmpilhada,
+                            backgroundColor: 'rgba(6, 182, 212, 0.30)',
+                            borderColor: 'rgba(8, 145, 178, 0.8)',
+                            borderWidth: 1.5,
+                            borderRadius: 5,
+                            stack: 'chuva'
                         },
                         {
                             type: 'line',
@@ -7856,15 +8225,21 @@
                             callbacks: {
                                 label: function(context) {
                                     const l = context.dataset.label || '';
-                                    const v = context.parsed.y !== null ? context.parsed.y : '';
-                                    return `${l}: ${v} mm`;
+                                    const v = context.parsed.y;
+                                    if (v === null || v === undefined) return '';
+                                    if (context.datasetIndex === 0) {
+                                        const fnt = fontesLabel[context.dataIndex] || '';
+                                        return `${l}: ${v.toFixed(1)} mm [${fnt}]`;
+                                    }
+                                    return `${l}: ${v.toFixed(1)} mm`;
                                 }
                             }
                         }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
                         y: {
+                            stacked: true,
                             beginAtZero: true,
                             title: { display: true, text: 'Volume (mm)', font: { size: 10 } },
                             grid: { color: 'rgba(226, 232, 240, 0.6)' }
@@ -7879,14 +8254,8 @@
             const elTotal14d = document.getElementById('historico-acumulado-14d');
             if (!container) return;
 
-            // Localiza estação Arable correspondente ao polo atual
-            let dadosArablePolo = null;
-            if (window.DADOS_ARABLE_CLIMA && Array.isArray(window.DADOS_ARABLE_CLIMA.estacoes)) {
-                const buscaNome = (poloClimaAtual === 'geral' || poloClimaAtual === 'clementina' || poloClimaAtual === 'gps') ? 'clementina' : poloClimaAtual;
-                dadosArablePolo = window.DADOS_ARABLE_CLIMA.estacoes.find(e => 
-                    String(e.unidade || '').toLowerCase().includes(buscaNome)
-                );
-            }
+            const poloObj = POLOS_CLEALCO[poloClimaAtual] || POLOS_CLEALCO['geral'];
+            const dadosArablePolo = obterEstacaoArableParaPolo(poloObj);
 
             const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
             let total14d = 0;
@@ -7903,7 +8272,7 @@
                 let chuva = Number(daily.precipitation_sum ? daily.precipitation_sum[i] : 0);
                 let isArable = false;
 
-                // Se houver medição física registrada na estação Arable para este dia, prioriza a medição real
+                // Se houver medição física registrada na estação Arable (ou média geral Arable) para este dia, prioriza a medição real
                 if (dadosArablePolo && dadosArablePolo.chuva_diaria && dadosArablePolo.chuva_diaria[dataIso] !== undefined) {
                     chuva = Number(dadosArablePolo.chuva_diaria[dataIso]);
                     isArable = true;
@@ -7912,7 +8281,8 @@
                 total14d += chuva;
 
                 let badgeChuva = '<span class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">0.0 mm</span>';
-                const tagFonte = isArable ? '<span class="text-[8px] font-black uppercase text-emerald-800 bg-emerald-100 border border-emerald-300 px-1 py-0.2 rounded ml-1" title="Medição física da Estação Arable em campo">Arable</span>' : '';
+                const tagLabel = (poloClimaAtual === 'geral') ? 'Arable Méd' : 'Arable';
+                const tagFonte = isArable ? `<span class="text-[8px] font-black uppercase text-emerald-800 bg-emerald-100 border border-emerald-300 px-1 py-0.2 rounded ml-1" title="Medição física da Estação Arable em campo">${tagLabel}</span>` : '';
                 
                 if (chuva >= 15) {
                     badgeChuva = `<span class="text-[10px] font-black text-red-700 bg-red-100 border border-red-300 px-2 py-0.5 rounded inline-flex items-center gap-1">${chuva.toFixed(1)} mm ${tagFonte}</span>`;
@@ -7947,7 +8317,7 @@
 
             container.innerHTML = html;
             if (elTotal14d) {
-                const badgeArableGeral = dadosArablePolo ? ' (Telemetria Física Arable)' : '';
+                const badgeArableGeral = dadosArablePolo ? (poloClimaAtual === 'geral' ? ' (Média 3 Estações Arable)' : ' (Telemetria Física Arable)') : '';
                 elTotal14d.innerText = `Total 14d: ${total14d.toFixed(1)} mm${badgeArableGeral}`;
             }
         }
