@@ -2056,7 +2056,7 @@
 
                 <!-- Gráfico 2: Balanço de Precipitação Mensal Real (Arable) vs Média Histórica -->
                 <div class="glass-panel p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
-                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3 border-b border-slate-100 pb-2">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5 border-b border-slate-100 pb-2">
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h3 id="titulo-grafico-safra" class="text-sm font-black text-slate-900 uppercase tracking-wide">
@@ -2067,7 +2067,7 @@
                                 </span>
                             </div>
                             <p id="subtitulo-grafico-safra" class="text-[11px] text-slate-500 mt-0.5">
-                                Comparação entre o que choveu em cada mês e a média histórica da região
+                                Região: Média das 3 Estações Arable (Clementina, Queiroz e Penápolis)
                             </p>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -2084,7 +2084,31 @@
                             <button type="button" onclick="alternarModoGraficoSafra('balanco')" id="btn-modo-balanco" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition">
                                 Saldo de Água
                             </button>
+                            <button type="button" onclick="alternarModoGraficoSafra('comparar')" id="btn-modo-comparar" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition">
+                                Comparar 3 Regiões
+                            </button>
                         </div>
+                    </div>
+                    <!-- Seletor Explícito de Região (Arable) para deixar claro de onde são os dados -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-[11px]">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold uppercase text-slate-400 mr-0.5">Região Arable:</span>
+                            <button type="button" onclick="selecionarRegiaoGraficoSafra('geral')" id="btn-reg-graf-geral" class="text-[10px] font-black px-2 py-0.5 rounded-md border border-red-300 bg-red-50 text-red-700 cursor-pointer transition">
+                                Média 3 Regiões
+                            </button>
+                            <button type="button" onclick="selecionarRegiaoGraficoSafra('clementina')" id="btn-reg-graf-clementina" class="text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer transition">
+                                Clementina
+                            </button>
+                            <button type="button" onclick="selecionarRegiaoGraficoSafra('queiroz')" id="btn-reg-graf-queiroz" class="text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer transition">
+                                Queiroz
+                            </button>
+                            <button type="button" onclick="selecionarRegiaoGraficoSafra('penapolis')" id="btn-reg-graf-penapolis" class="text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer transition">
+                                Penápolis
+                            </button>
+                        </div>
+                        <span id="badge-fonte-arable-grafico" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                            Fonte: Estações Arable
+                        </span>
                     </div>
                     <!-- Legenda Intuitiva Personalizada (fácil leitura para campo e gestão) -->
                     <div id="legenda-grafico-safra" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3 text-[11px] text-slate-700 bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-100">
@@ -7160,6 +7184,9 @@
 
         function selecionarPoloClima(poloId) {
             poloClimaAtual = poloId;
+            if (typeof regiaoGraficoSafraAtual !== 'undefined') {
+                regiaoGraficoSafraAtual = (poloId === 'gps') ? 'geral' : poloId;
+            }
 
             // Atualiza botões com cor suave/leve quando selecionado
             document.querySelectorAll('.clima-polo-btn').forEach(btn => {
@@ -7366,7 +7393,11 @@
             const dadosArable = window.DADOS_ARABLE_CLIMA;
             if (!dadosArable || !dadosArable.estacoes || !Array.isArray(dadosArable.estacoes)) return null;
 
-            const nomePolo = (polo.nome || '').toLowerCase();
+            const nomePolo = (polo && polo.nome ? polo.nome : '').toLowerCase();
+            // Verifica Polo Geral PRIMEIRO (pois o nome contém "(Clementina / Sede)")
+            if ((poloClimaAtual === 'geral' || nomePolo.includes('polo geral')) && dadosArable.consolidado_polo_geral) {
+                return dadosArable.consolidado_polo_geral;
+            }
             if (nomePolo.includes('clementina')) {
                 return dadosArable.estacoes.find(e => (e.unidade || '').toLowerCase().includes('clementina'));
             }
@@ -7375,9 +7406,6 @@
             }
             if (nomePolo.includes('penápolis') || nomePolo.includes('penapolis')) {
                 return dadosArable.estacoes.find(e => (e.unidade || '').toLowerCase().includes('penápolis') || (e.unidade || '').toLowerCase().includes('penapolis'));
-            }
-            if (nomePolo.includes('geral') && dadosArable.consolidado_polo_geral) {
-                return dadosArable.consolidado_polo_geral;
             }
 
             // Para GPS ou fallback, busca a estação Arable mais próxima geograficamente (em até 35km)
@@ -7395,9 +7423,48 @@
             return menorDist < 0.35 ? maisProxima : null;
         }
 
-        let cicloGraficoSafraAtual = 'civil'; // 'civil' (Jan-Dez 2026) ou 'safra' (Abr-Mar 26/27)
-        let modoGraficoSafraAtual = 'chuva';  // 'chuva' (Real vs Normal) ou 'balanco' (Chuva vs ETc)
+        function obterDadosArablePorChave(chave) {
+            const dadosArable = window.DADOS_ARABLE_CLIMA;
+            if (!dadosArable) return null;
+            if (chave === 'geral' && dadosArable.consolidado_polo_geral) {
+                return dadosArable.consolidado_polo_geral;
+            }
+            if (Array.isArray(dadosArable.estacoes)) {
+                return dadosArable.estacoes.find(e => (e.unidade || '').toLowerCase().includes(chave));
+            }
+            return null;
+        }
+
+        let cicloGraficoSafraAtual = 'civil';   // 'civil' (Jan-Dez 2026) ou 'safra' (Abr-Mar 26/27)
+        let modoGraficoSafraAtual = 'chuva';    // 'chuva', 'balanco' ou 'comparar'
+        let regiaoGraficoSafraAtual = 'geral';  // 'geral', 'clementina', 'queiroz', 'penapolis'
         let ultimoContextoGraficoSafra = null;
+
+        function atualizarPillsRegiaoGrafico() {
+            const chaves = ['geral', 'clementina', 'queiroz', 'penapolis'];
+            chaves.forEach(k => {
+                const btn = document.getElementById('btn-reg-graf-' + k);
+                if (!btn) return;
+                if (modoGraficoSafraAtual !== 'comparar' && regiaoGraficoSafraAtual === k) {
+                    btn.className = 'text-[10px] font-black px-2 py-0.5 rounded-md border border-red-300 bg-red-50 text-red-700 cursor-pointer transition';
+                } else {
+                    btn.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer transition';
+                }
+            });
+        }
+
+        function selecionarRegiaoGraficoSafra(reg) {
+            regiaoGraficoSafraAtual = reg;
+            if (modoGraficoSafraAtual === 'comparar') {
+                alternarModoGraficoSafra('chuva');
+                return;
+            }
+            atualizarPillsRegiaoGrafico();
+            if (ultimoContextoGraficoSafra) {
+                const c = ultimoContextoGraficoSafra;
+                renderizarGraficoSafra(c.daily, c.chuvaMesReal, c.prevRestanteMes, c.mesAtual, c.anoAtual, c.estacaoArable);
+            }
+        }
 
         function alternarCicloGraficoSafra(ciclo) {
             cicloGraficoSafraAtual = ciclo;
@@ -7422,15 +7489,13 @@
             modoGraficoSafraAtual = modo;
             const btnChuva = document.getElementById('btn-modo-chuva');
             const btnBal = document.getElementById('btn-modo-balanco');
-            if (btnChuva && btnBal) {
-                if (modo === 'chuva') {
-                    btnChuva.className = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition';
-                    btnBal.className = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
-                } else {
-                    btnBal.className = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition';
-                    btnChuva.className = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
-                }
-            }
+            const btnComp = document.getElementById('btn-modo-comparar');
+            const ativoCls = 'text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition';
+            const inativoCls = 'text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+            if (btnChuva) btnChuva.className = (modo === 'chuva') ? ativoCls : inativoCls;
+            if (btnBal) btnBal.className = (modo === 'balanco') ? ativoCls : inativoCls;
+            if (btnComp) btnComp.className = (modo === 'comparar') ? ativoCls : inativoCls;
+            atualizarPillsRegiaoGrafico();
             if (ultimoContextoGraficoSafra) {
                 const c = ultimoContextoGraficoSafra;
                 renderizarGraficoSafra(c.daily, c.chuvaMesReal, c.prevRestanteMes, c.mesAtual, c.anoAtual, c.estacaoArable);
@@ -7962,9 +8027,26 @@
             const ctx = document.getElementById('chart-balanco-safra');
             if (!ctx) return;
 
+            atualizarPillsRegiaoGrafico();
+
+            // Resolve a fonte Arable exata conforme o seletor do gráfico ('geral', 'clementina', 'queiroz', 'penapolis')
+            const estacaoEfetiva = obterDadosArablePorChave(regiaoGraficoSafraAtual) || estacaoArable;
+            const nomeRegiaoMap = {
+                'geral': 'Média das 3 Regiões (Clementina, Queiroz e Penápolis)',
+                'clementina': 'Unidade Clementina (Estação Arable D010038)',
+                'queiroz': 'Unidade Queiroz (Estação Arable D010089)',
+                'penapolis': 'Unidade Penápolis (Estação Arable D010071)'
+            };
+            const elFonteBadge = document.getElementById('badge-fonte-arable-grafico');
+            if (elFonteBadge) {
+                elFonteBadge.innerText = (modoGraficoSafraAtual === 'comparar')
+                    ? 'Fonte: 3 Estações Arable (Campo)'
+                    : `Fonte: Arable • ${regiaoGraficoSafraAtual === 'geral' ? 'Média 3 Estações' : (estacaoEfetiva?.id || 'Campo')}`;
+            }
+
             const mesesNomes = NORMAIS_CLIMATOLOGICAS_REGIAO.meses;
             const normaisBase = NORMAIS_CLIMATOLOGICAS_REGIAO.medias;
-            const histMensal = (estacaoArable && estacaoArable.historico_mensal) ? estacaoArable.historico_mensal : {};
+            const histMensal = (estacaoEfetiva && estacaoEfetiva.historico_mensal) ? estacaoEfetiva.historico_mensal : {};
             const agoraYm = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}`;
 
             // Define sequência de 12 meses conforme ciclo escolhido ('civil' = Jan-Dez ou 'safra' = Abr-Mar)
@@ -8000,16 +8082,117 @@
             const elTitulo = document.getElementById('titulo-grafico-safra');
             const elSub = document.getElementById('subtitulo-grafico-safra');
             const elBadgeResumo = document.getElementById('badge-resumo-safra-chuva');
+            const elLegenda = document.getElementById('legenda-grafico-safra');
 
             if (chartBalancoSafraInstancia) {
                 chartBalancoSafraInstancia.destroy();
+            }
+
+            // MODO 3: COMPARATIVO DIRETO DAS 3 REGIÕES ARABLE (Clementina x Queiroz x Penápolis)
+            if (modoGraficoSafraAtual === 'comparar') {
+                const estClem = obterDadosArablePorChave('clementina');
+                const estQuei = obterDadosArablePorChave('queiroz');
+                const estPen  = obterDadosArablePorChave('penapolis');
+
+                const extrairSerie = (est) => slots.map(s => {
+                    if (s.ym > agoraYm) return null;
+                    const reg = est && est.historico_mensal ? est.historico_mensal[s.ym] : null;
+                    return reg ? Number((reg.chuva_mm || 0).toFixed(1)) : 0;
+                });
+
+                const sClem = extrairSerie(estClem);
+                const sQuei = extrairSerie(estQuei);
+                const sPen  = extrairSerie(estPen);
+
+                const totC = sClem.reduce((acc, v) => acc + (v || 0), 0);
+                const totQ = sQuei.reduce((acc, v) => acc + (v || 0), 0);
+                const totP = sPen.reduce((acc, v) => acc + (v || 0), 0);
+
+                if (elTitulo) elTitulo.innerText = 'Comparativo de Chuvas por Região (Estações Arable)';
+                if (elSub) elSub.innerText = 'Clementina vs Queiroz vs Penápolis • Valores reais das estações (Jun+) e satélite (Jan-Mai)';
+                if (elBadgeResumo) {
+                    elBadgeResumo.innerText = `Clem: ${totC.toFixed(0)} mm | Quei: ${totQ.toFixed(0)} mm | Pen: ${totP.toFixed(0)} mm`;
+                    elBadgeResumo.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200';
+                }
+                if (elLegenda) {
+                    elLegenda.innerHTML = `
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span>Clementina (Arable)</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-xs bg-emerald-600 inline-block"></span>Queiroz (Arable)</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span>Penápolis (Arable)</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-4 h-0 border-t-2 border-dashed border-slate-500 inline-block"></span>Média Esperada</span>
+                    `;
+                }
+
+                chartBalancoSafraInstancia = new Chart(ctx, {
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Clementina (mm)',
+                                data: sClem,
+                                backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                                borderRadius: 4
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Queiroz (mm)',
+                                data: sQuei,
+                                backgroundColor: 'rgba(5, 150, 105, 0.85)',
+                                borderRadius: 4
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Penápolis (mm)',
+                                data: sPen,
+                                backgroundColor: 'rgba(245, 158, 11, 0.85)',
+                                borderRadius: 4
+                            },
+                            {
+                                type: 'line',
+                                label: 'Média Esperada',
+                                data: normais,
+                                borderColor: 'rgb(100, 116, 139)',
+                                borderWidth: 2,
+                                borderDash: [4, 4],
+                                pointRadius: 3,
+                                fill: false,
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const v = context.parsed.y;
+                                        return v !== null ? `${context.dataset.label}: ${v.toFixed(1)} mm` : '';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Volume (mm)', font: { size: 10 } },
+                                grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                            }
+                        }
+                    }
+                });
+                return;
             }
 
             if (modoGraficoSafraAtual === 'balanco') {
                 const dadosChuva = [];
                 const dadosEtc = [];
                 const dadosSaldo = [];
-                const fontesSlot = [];
                 let somaChuva = 0;
                 let somaEtc = 0;
 
@@ -8018,26 +8201,22 @@
                         dadosChuva.push(null);
                         dadosEtc.push(null);
                         dadosSaldo.push(null);
-                        fontesSlot.push('Futuro');
                         return;
                     }
                     const reg = histMensal[s.ym];
-                    let ch = reg ? Number(reg.chuva_mm || 0) : (s.ym === agoraYm ? Number(chuvaMesAtualReal || 0) : 0);
-                    let etc = reg ? Number(reg.etc_mm || 0) : 0;
-                    const fnt = reg ? reg.fonte : (s.ym === agoraYm ? 'arable' : 'sem_dados');
+                    const ch = reg ? Number(reg.chuva_mm || 0) : (s.ym === agoraYm ? Number(chuvaMesAtualReal || 0) : 0);
+                    const etc = reg ? Number(reg.etc_mm || 0) : 0;
 
                     dadosChuva.push(Number(ch.toFixed(1)));
                     dadosEtc.push(Number(etc.toFixed(1)));
                     dadosSaldo.push(Number((ch - etc).toFixed(1)));
-                    fontesSlot.push(fnt);
                     somaChuva += ch;
                     somaEtc += etc;
                 });
 
                 const saldoTot = somaChuva - somaEtc;
-                const elLegenda = document.getElementById('legenda-grafico-safra');
                 if (elTitulo) elTitulo.innerText = 'Saldo de Água na Lavoura (Chuva vs Consumo da Cana)';
-                if (elSub) elSub.innerText = 'Quanto choveu no mês comparado com o gasto de água da cana (ETc)';
+                if (elSub) elSub.innerText = `${nomeRegiaoMap[regiaoGraficoSafraAtual] || 'Arable'} • Chuva comparada com gasto de água da cana (ETc)`;
                 if (elLegenda) {
                     elLegenda.innerHTML = `
                         <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span>Chuva que Caiu</span>
@@ -8137,8 +8316,8 @@
                     valObs = Number(reg.chuva_mm || 0);
                     fnt = reg.fonte || 'arable';
                 } else if (s.ym === agoraYm) {
-                    valObs = Number(chuvaMesAtualReal || 0);
-                    fnt = estacaoArable ? 'arable' : 'satelite';
+                    valObs = Number(estacaoEfetiva && estacaoEfetiva.chuva_mes_atual !== undefined ? estacaoEfetiva.chuva_mes_atual : (chuvaMesAtualReal || 0));
+                    fnt = estacaoEfetiva ? 'arable' : 'satelite';
                 } else {
                     valObs = 0;
                     fnt = 'sem_dados';
@@ -8153,32 +8332,30 @@
                     dadosPrevEmpilhada.push(prevVal > 0 ? prevVal : null);
                     bgColorsObs.push('rgba(220, 38, 38, 0.88)');
                     borderColorsObs.push('rgb(185, 28, 28)');
-                    fontesLabel.push('Já choveu este mês (Estação Arable)');
+                    fontesLabel.push(regiaoGraficoSafraAtual === 'geral' ? 'Já choveu este mês (Média 3 Estações Arable)' : 'Já choveu este mês (Estação Arable)');
                 } else {
                     dadosPrevEmpilhada.push(null);
                     if (fnt === 'era5' || fnt === 'hibrido') {
                         bgColorsObs.push('rgba(125, 211, 252, 0.65)');
                         borderColorsObs.push('rgb(14, 165, 233)');
-                        fontesLabel.push(fnt === 'hibrido' ? 'Satélite + Estação (início em Mai)' : 'Dados de Satélite (antes da estação)');
+                        fontesLabel.push(fnt === 'hibrido' ? 'Satélite + Estação Arable (início em Mai)' : 'Dados de Satélite (antes da estação Arable)');
                     } else {
                         bgColorsObs.push('rgba(37, 99, 235, 0.85)');
                         borderColorsObs.push('rgb(29, 78, 216)');
-                        fontesLabel.push('Medido na Fazenda (Estação Arable)');
+                        fontesLabel.push(regiaoGraficoSafraAtual === 'geral' ? 'Medido nas 3 Fazendas (Média Arable)' : 'Medido na Fazenda (Estação Arable)');
                     }
                 }
             });
 
             const desvioPct = totalNormPeriodo > 0 ? (((totalObsPeriodo - totalNormPeriodo) / totalNormPeriodo) * 100) : 0;
             const sinalDesvio = desvioPct >= 0 ? '+' : '';
-            const nomePoloLabel = (poloClimaAtual === 'geral') ? 'Média das 3 Fazendas' : (estacaoArable?.unidade || 'Polo');
 
-            const elLegendaChuva = document.getElementById('legenda-grafico-safra');
             if (elTitulo) elTitulo.innerText = 'Chuva Mensal Real vs Média Esperada';
-            if (elSub) elSub.innerText = `${nomePoloLabel} • Quanto choveu em cada mês comparado com o histórico da região`;
-            if (elLegendaChuva) {
-                elLegendaChuva.innerHTML = `
-                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva medida fisicamente pela estação Arable na fazenda"><span class="w-3 h-3 rounded-xs inline-block" style="background:rgba(37, 99, 235, 0.85)"></span>Medido na Fazenda</span>
-                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Estimativa por satélite dos meses antes da instalação das estações"><span class="w-3 h-3 rounded-xs inline-block border border-sky-400" style="background:rgba(125, 211, 252, 0.65)"></span>Antes da Estação (Satélite)</span>
+            if (elSub) elSub.innerText = `${nomeRegiaoMap[regiaoGraficoSafraAtual] || 'Arable'} • Comparado com a média histórica da região`;
+            if (elLegenda) {
+                elLegenda.innerHTML = `
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva medida fisicamente pelas estações Arable na fazenda"><span class="w-3 h-3 rounded-xs inline-block" style="background:rgba(37, 99, 235, 0.85)"></span>Medido na Fazenda (Arable)</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Estimativa por satélite dos meses antes da instalação das estações Arable"><span class="w-3 h-3 rounded-xs inline-block border border-sky-400" style="background:rgba(125, 211, 252, 0.65)"></span>Antes da Estação (Satélite)</span>
                     <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva já registrada neste mês até o momento"><span class="w-3 h-3 rounded-xs inline-block" style="background:rgba(220, 38, 38, 0.88)"></span>Já Choveu Este Mês</span>
                     <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva prevista para os próximos 7 dias"><span class="w-3 h-3 rounded-xs inline-block border border-cyan-600" style="background:rgba(6, 182, 212, 0.30)"></span>Previsão 7 Dias</span>
                     <span class="inline-flex items-center gap-1.5 font-semibold" title="Média histórica normal esperada para cada mês"><span class="w-4 h-0 border-t-2 border-dashed border-emerald-500 inline-block"></span>Média Esperada</span>
