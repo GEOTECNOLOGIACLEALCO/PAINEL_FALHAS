@@ -1778,7 +1778,14 @@
                 </div>
             </div>
 
-            <!-- KPIs Agrometeorológicos Principais (5 Cards - Sem Emojis) -->
+            <!-- Faixa de Comparação Rápida: 3 Estações Físicas Arable Mark 3 -->
+            <div id="painel-estacoes-arable-comparativo" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="col-span-full glass-panel p-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-xs text-slate-400 font-semibold">
+                    Carregando telemetria das estações Arable...
+                </div>
+            </div>
+
+            <!-- KPIs Agrometeorológicos Principais (5 Cards - Arable Real + Previsão) -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 
                 <!-- KPI 1: Tempo & Chuva Hoje -->
@@ -1793,23 +1800,26 @@
                     </div>
                     <div class="mt-2 text-[11px] text-slate-500 font-semibold space-y-0.5">
                         <div>Temp: <b id="kpi-tempo-hoje-temp" class="text-slate-800">--° / --°C</b></div>
-                        <div>Chuva: <b id="kpi-chuva-hoje-val" class="text-blue-600">0.0 mm</b> (<span id="kpi-chuva-hoje-prob">0%</span>)</div>
+                        <div>Chuva 24h: <b id="kpi-chuva-hoje-val" class="text-blue-600">0.0 mm</b> (<span id="kpi-chuva-hoje-prob">0%</span>)</div>
                     </div>
                 </div>
 
-                <!-- KPI 2: Acumulado do Mês vs Normal Climatológica -->
+                <!-- KPI 2: Acumulado Real do Mês vs Normal Climatológica -->
                 <div class="glass-panel p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition">
                     <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
-                        <span>Acumulado Mês</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">SAFRA</span>
+                        <span>Acumulado Real Mês</span>
+                        <span id="kpi-chuva-mes-fonte" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">ARABLE</span>
                     </div>
                     <div class="flex items-baseline gap-1">
                         <span id="kpi-chuva-mes-val" class="text-2xl sm:text-3xl font-black text-slate-900">--</span>
                         <span class="text-xs font-bold text-slate-500">mm</span>
                     </div>
-                    <div class="mt-2 text-[11px] text-slate-500 font-semibold">
-                        <span>Média Histórica:</span> <b id="kpi-chuva-mes-media" class="text-slate-800">-- mm</b>
-                        <div id="kpi-chuva-mes-pct" class="text-[10px] text-emerald-600 font-bold mt-0.5">-- % da média</div>
+                    <div class="mt-2 text-[11px] text-slate-500 font-semibold space-y-0.5">
+                        <div>Média Histórica: <b id="kpi-chuva-mes-media" class="text-slate-800">-- mm</b></div>
+                        <div class="flex items-center justify-between gap-1">
+                            <span id="kpi-chuva-mes-pct" class="text-[10px] text-emerald-600 font-bold">-- % da média</span>
+                            <span id="kpi-chuva-mes-prev" class="text-[10px] text-cyan-700 font-bold">+0 mm prev.</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1853,7 +1863,7 @@
                         <span id="solo-status-txt" class="text-xl sm:text-2xl font-black text-slate-900">FIRME / SECO</span>
                     </div>
                     <div class="mt-2 text-[11px] text-slate-500 font-semibold space-y-0.5">
-                        <div>Chuva 48h: <b id="kpi-chuva-48h" class="text-slate-800">0.0 mm</b></div>
+                        <div>Chuva 48h <span id="solo-fonte-48h" class="text-[9px] text-slate-400"></span>: <b id="kpi-chuva-48h" class="text-slate-800">0.0 mm</b></div>
                         <div id="solo-dica-txt" class="text-[10px] text-emerald-600 font-bold">Acesso livre para caminhonetes e drones</div>
                     </div>
                 </div>
@@ -1996,7 +2006,7 @@
                         </span>
                     </div>
 
-                    <div class="overflow-y-auto max-h-[360px] flex-grow pr-1 space-y-2" id="lista-historico-chuvas">
+                    <div class="overflow-y-auto max-h-[420px] flex-grow pr-1 space-y-2" id="lista-historico-chuvas">
                         <div class="py-12 text-center text-slate-400 text-xs">
                             Carregando histórico...
                         </div>
@@ -2044,18 +2054,37 @@
                     </div>
                 </div>
 
-                <!-- Gráfico 2: Balanço de Precipitação Mensal da Safra vs Média Histórica -->
+                <!-- Gráfico 2: Balanço de Precipitação Mensal Real (Arable) vs Média Histórica -->
                 <div class="glass-panel p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-slate-100 pb-2">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3 border-b border-slate-100 pb-2">
                         <div>
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">
-                                Precipitação Mensal da Safra vs Média Histórica
-                            </h3>
-                            <p class="text-[11px] text-slate-500">Normal Climatológica regional (CIIAGRO / INMET: ~1.377 mm anuais)</p>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 id="titulo-grafico-safra" class="text-sm font-black text-slate-900 uppercase tracking-wide">
+                                    Precipitação Mensal Real (Arable) vs Média Histórica
+                                </h3>
+                                <span id="badge-resumo-safra-chuva" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Arable + ERA5
+                                </span>
+                            </div>
+                            <p id="subtitulo-grafico-safra" class="text-[11px] text-slate-500 mt-0.5">
+                                Telemetria Física Arable (Jun-Atual) • Satélite ERA5 pré-instalação (Jan-Mai) • Normal CIIAGRO (~1.377 mm)
+                            </p>
                         </div>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
-                            Safra 2026/2027
-                        </span>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" onclick="alternarCicloGraficoSafra('civil')" id="btn-ciclo-civil" class="text-[10px] font-black px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-700 cursor-pointer transition">
+                                Ano 2026
+                            </button>
+                            <button type="button" onclick="alternarCicloGraficoSafra('safra')" id="btn-ciclo-safra" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition">
+                                Safra 26/27
+                            </button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="alternarModoGraficoSafra('chuva')" id="btn-modo-chuva" class="text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition">
+                                Chuva
+                            </button>
+                            <button type="button" onclick="alternarModoGraficoSafra('balanco')" id="btn-modo-balanco" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition">
+                                Balanço (ETc)
+                            </button>
+                        </div>
                     </div>
                     <div class="relative w-full h-64 sm:h-72">
                         <canvas id="chart-balanco-safra"></canvas>
