@@ -673,6 +673,82 @@ if os.path.exists(dir_bd_falhas_2026):
     except Exception as e:
         print(f"⚠️ Aviso no recálculo dinâmico de falhas: {e}")
 
+# RECALCULO DINÂMICO EM TEMPO REAL: Pós plantio (2026) a partir da planilha oficial do Bruno (SOMENTE LEITURA)
+caminho_pos_bruno = r"W:\15-SETOR\BRUNO\Base_Pos\dados_pos_plantio.xlsx"
+if os.path.exists(caminho_pos_bruno):
+    temp_pos_copy = None
+    try:
+        temp_pos_copy = os.path.join(tempfile.gettempdir(), f"clealco_pos_read_{uuid.uuid4().hex}.xlsx")
+        shutil.copy2(caminho_pos_bruno, temp_pos_copy)
+        wb_pos = openpyxl.load_workbook(temp_pos_copy, data_only=True, read_only=True)
+        ws_pos = wb_pos["Dados Detalhados"] if "Dados Detalhados" in wb_pos.sheetnames else wb_pos.active
+        rows_pos_bruno = list(ws_pos.iter_rows(values_only=True))
+        wb_pos.close()
+
+        if rows_pos_bruno and len(rows_pos_bruno) > 1:
+            hdr_pos = [str(c or '').strip().upper() for c in rows_pos_bruno[0]]
+            i_fa = next((i for i, c in enumerate(hdr_pos) if 'FUNDO' in c or c == 'FA' or 'F.A' in c), 0)
+            i_tprop = next((i for i, c in enumerate(hdr_pos) if 'PROPRIEDADE' in c or 'TIPO PROP' in c), 2)
+            i_area = next((i for i, c in enumerate(hdr_pos) if 'AREA' in c or 'ÁREA' in c or '(HA)' in c), 5)
+            i_op = next((i for i, c in enumerate(hdr_pos) if 'OPERA' in c), 7)
+
+            pos_prop_ha = 0.0
+            pos_terc_ha = 0.0
+            qtd_tal_pos = 0
+
+            for r_p in rows_pos_bruno[1:]:
+                if not r_p or len(r_p) <= max(i_fa, i_area, i_op):
+                    continue
+                fa_raw = str(r_p[i_fa] or '').strip()
+                if not fa_raw or fa_raw.upper() == 'TOTAL' or not re.match(r'^\d+', fa_raw):
+                    continue
+
+                op_str = str(r_p[i_op] or '').strip().upper()
+                if 'POS' not in op_str and 'PÓS' not in op_str:
+                    continue
+
+                fa_norm = re.sub(r'\D', '', fa_raw) or fa_raw
+                if fa_norm == '202817':
+                    fa_norm = '302817'
+
+                tprop_str = str(r_p[i_tprop] or '').strip() if i_tprop < len(r_p) else ''
+                area_v = parse_num(r_p[i_area])
+                if area_v <= 0:
+                    continue
+
+                qtd_tal_pos += 1
+                if eh_fa_propria(fa_norm, tprop_str):
+                    pos_prop_ha += area_v
+                else:
+                    pos_terc_ha += area_v
+
+            if pos_prop_ha > 0 or pos_terc_ha > 0:
+                norm_txt_pos = lambda s: str(s or '').lower().replace('ó', 'o').replace('ô', 'o').replace('í', 'i').replace('ã', 'a').strip()
+                achou_pos = False
+                for item in acomp:
+                    if str(item.get("Ano", "")).strip() == '2026' and norm_txt_pos(item.get("Categoria", "")) == 'pos plantio':
+                        achou_pos = True
+                        seg_it = norm_txt_pos(item.get("Segmento", ""))
+                        if 'prop' in seg_it:
+                            item["Realizado"] = round(pos_prop_ha, 2)
+                        elif 'fornec' in seg_it or 'terc' in seg_it:
+                            item["Realizado"] = round(pos_terc_ha, 2)
+                        elif 'consol' in seg_it:
+                            item["Realizado"] = round(pos_prop_ha + pos_terc_ha, 2)
+                if not achou_pos:
+                    acomp.extend([
+                        {"Ano": "2026", "Categoria": "Pós plantio", "Segmento": "Própria", "Previsto": 3374.33, "Realizado": round(pos_prop_ha, 2), "Semana": 0.0, "Mes": 0.0},
+                        {"Ano": "2026", "Categoria": "Pós plantio", "Segmento": "Fornecedores", "Previsto": 11970.41, "Realizado": round(pos_terc_ha, 2), "Semana": 0.0, "Mes": 0.0},
+                        {"Ano": "2026", "Categoria": "Pós plantio", "Segmento": "Consolidado", "Previsto": 15344.74, "Realizado": round(pos_prop_ha + pos_terc_ha, 2), "Semana": 0.0, "Mes": 0.0}
+                    ])
+                print(f"[POS PLANTIO] Base Bruno carregada (somente leitura): Própria={pos_prop_ha:.2f} ha | Terceiros={pos_terc_ha:.2f} ha | Total={pos_prop_ha+pos_terc_ha:.2f} ha ({qtd_tal_pos} talhões)")
+    except Exception as e_pos:
+        print(f"Aviso ao ler planilha de Pós-Plantio (somente leitura): {e_pos}")
+    finally:
+        if temp_pos_copy and os.path.exists(temp_pos_copy):
+            try: os.remove(temp_pos_copy)
+            except: pass
+
 # 6. CONFIGURAÇÕES ADICIONAIS (Créditos Inforow e Senha de Acesso)
 creditos_dinamicos = 0.0
 senha_config = CHAVE_ACESSO_CLEALCO
