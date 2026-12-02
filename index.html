@@ -1915,12 +1915,12 @@
                             <button type="button" onclick="alternarVisaoRegionalRadar()" id="btn-visao-regional" title="Alternar entre visão aproximada do polo e visão ampla do Estado de SP" class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
                                 <span id="lbl-visao-radar">🔭 Visão Estado SP</span>
                             </button>
-                            <button type="button" onclick="toggleEstenderMapaRadar()" id="btn-estender-radar" title="Estender ou recolher o mapa do radar na largura total da página" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1">
+                            <button type="button" onclick="toggleEstenderMapaRadar()" id="btn-estender-radar" title="Estender ou recolher o mapa do radar na largura total da página" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1">
                                 <span id="icone-estender-radar">⤢</span>
                                 <span id="lbl-estender-radar">Estender Mapa</span>
                             </button>
-                            <button type="button" onclick="toggleTelaCheiaRadarMapa()" id="btn-tela-cheia-radar" title="Abrir mapa do radar em tela cheia (ESC para sair)" class="text-xs bg-slate-900 hover:bg-black text-white border border-slate-800 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5">
-                                <span>⛶</span>
+                            <button type="button" onclick="toggleTelaCheiaRadarMapa()" id="btn-tela-cheia-radar" title="Abrir mapa do radar em tela cheia (ESC para sair)" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5">
+                                <span id="icone-tela-cheia-radar">⛶</span>
                                 <span id="lbl-tela-cheia-radar">Tela Cheia</span>
                             </button>
                         </div>
@@ -1986,26 +1986,23 @@
                         </div>
 
                         <!-- Legenda do Radar e Vento -->
-                        <div class="absolute bottom-2 left-2 z-[500] bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-slate-200 text-[10px] shadow-sm flex items-center gap-2 flex-wrap">
+                        <div class="absolute bottom-2 left-2 z-[500] bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-slate-200 text-[10px] shadow-sm flex items-center gap-2 flex-wrap max-w-[95%]">
                             <span class="font-bold text-slate-700">Chuva:</span>
-                            <div class="flex items-center gap-1">
-                                <span class="w-2 h-2 rounded-[2px] bg-cyan-400"></span> <span>Fraca</span>
-                                <span class="w-2 h-2 rounded-[2px] bg-yellow-400 ml-1"></span> <span>Moderada</span>
-                                <span class="w-2 h-2 rounded-[2px] bg-red-600 ml-1"></span> <span>Forte</span>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-slate-400"></span> Garoa</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-cyan-400"></span> Fraca</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-yellow-400"></span> Moderada</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-red-600"></span> Forte</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-pink-500"></span> Tempestade / Granizo</span>
                             </div>
                             <span class="text-slate-300">|</span>
                             <span class="font-bold text-slate-700">Rajadas:</span>
-                            <div class="flex items-center gap-1">
-                                <span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span> <span>&lt;15</span>
-                                <span class="w-2 h-2 rounded-[2px] bg-amber-400 ml-1"></span> <span>15-28</span>
-                                <span class="w-2 h-2 rounded-[2px] bg-red-600 ml-1"></span> <span>&gt;28 km/h</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span> &lt;15</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-amber-400"></span> 15-28</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-red-600"></span> &gt;28 km/h</span>
                             </div>
                         </div>
-
-                        <!-- Botão Flutuante de Fechar Tela Cheia do Radar (aparece apenas quando ativo) -->
-                        <button type="button" id="btn-fechar-tela-cheia-radar" onclick="toggleTelaCheiaRadarMapa()" class="hidden absolute bottom-3 right-3 z-[2000] bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-2xl border-2 border-white flex items-center gap-2 cursor-pointer transition">
-                            ✕ <span>Sair da Tela Cheia</span>
-                        </button>
                     </div>
                 </div>
 
@@ -8826,8 +8823,8 @@
             const iconeEst = document.getElementById('icone-estender-radar');
             const lblEst = document.getElementById('lbl-estender-radar');
             const btnTela = document.getElementById('btn-tela-cheia-radar');
+            const iconeTela = document.getElementById('icone-tela-cheia-radar');
             const lblTela = document.getElementById('lbl-tela-cheia-radar');
-            const btnFecharTela = document.getElementById('btn-fechar-tela-cheia-radar');
             if (!cardRadar || !wrapper || !mapaEl) return;
 
             const isFullscreen = cardRadar.classList.contains('mapa-fullscreen-mode');
@@ -8837,19 +8834,21 @@
                 wrapper.classList.add('min-h-0', 'h-full');
                 mapaEl.classList.remove('min-h-[340px]', 'sm:min-h-[400px]', 'min-h-[520px]', 'sm:min-h-[640px]');
                 mapaEl.classList.add('min-h-0', 'h-full');
-                if (btnFecharTela) btnFecharTela.classList.remove('hidden');
+                if (iconeTela) iconeTela.innerText = '✕';
                 if (lblTela) lblTela.innerText = 'Sair da Tela';
                 if (btnTela) {
-                    btnTela.className = 'text-xs bg-red-600 hover:bg-red-700 text-white border border-red-700 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5';
+                    btnTela.className = 'text-xs bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5';
                 }
+                if (btnEst) btnEst.classList.add('hidden');
             } else {
                 wrapper.classList.remove('min-h-0', 'h-full');
                 mapaEl.classList.remove('min-h-0', 'h-full');
-                if (btnFecharTela) btnFecharTela.classList.add('hidden');
+                if (iconeTela) iconeTela.innerText = '⛶';
                 if (lblTela) lblTela.innerText = 'Tela Cheia';
                 if (btnTela) {
-                    btnTela.className = 'text-xs bg-slate-900 hover:bg-black text-white border border-slate-800 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5';
+                    btnTela.className = 'text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5';
                 }
+                if (btnEst) btnEst.classList.remove('hidden');
 
                 if (isRadarEstendido) {
                     cardRadar.classList.remove('lg:col-span-7');
@@ -8882,15 +8881,15 @@
                 }
             }
 
-            if (btnEst && iconeEst && lblEst) {
+            if (btnEst && iconeEst && lblEst && !isFullscreen) {
                 if (isRadarEstendido) {
                     iconeEst.innerText = '⤡';
                     lblEst.innerText = 'Recolher Mapa';
-                    btnEst.className = 'text-xs bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1';
+                    btnEst.className = 'text-xs bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1';
                 } else {
                     iconeEst.innerText = '⤢';
                     lblEst.innerText = 'Estender Mapa';
-                    btnEst.className = 'text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1';
+                    btnEst.className = 'text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1';
                 }
             }
 
