@@ -30,6 +30,7 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 ### C. Fontes de Entrada na Rede Corporativa
 - `W:\01-DRONE\01-IMAGENS VOO\2026\1 - Não Processados\creditos_inforow.txt` -> **FONTE RAIZ DO SALDO INFOROW**.
 - `W:\01-DRONE\01-IMAGENS VOO\2026\1 - Não Processados\BASE DE PROCESSAMENTOS.xlsx` -> Fila e histórico de voos.
+- `W:\15-SETOR\BRUNO\Base_Pos\dados_pos_plantio.xlsx` -> **FONTE OFICIAL DO PÓS-PLANTIO (SOMENTE LEITURA)** — aba `Dados Detalhados`, filtrado para `Tipo Operação = PÓS-PLANTIO` via cópia temporária (PROIBIDO alterar, salvar ou excluir).
 - `M:\17-Estudo de Arrendamentos\Status de Estudos.xlsx` -> Cadastro oficial de FAs, fazendas e parceiros.
 - `M:\17-Estudo de Arrendamentos\SHP_CLEALCO.shp` -> Base cartográfica de talhões.
 - `W:\01-DRONE\08-BANCO DE DADOS\2026\Falhas` -> Bases consolidadas de falhas.
@@ -96,6 +97,16 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 - `atualizar_dados.py` calcula hashes SHA-256 dos dados reais em `cache_sync_hashes.json` (ignorado pelo `.gitignore`), usando ordenação determinística de listas e janela de 30 minutos para consultas à API Arable.
 - Arquivos `.js` e a versão do `service-worker.js` só são reescritos e commitados no GitHub quando houver alteração real de voos, CSVs, créditos, mapas ou clima, evitando dezenas de commits vazios por passagem de relógio.
 
+### Regra 11: Pós-Plantio Oficial (Somente Leitura na Base do Bruno)
+- A fonte oficial de área e talhões de **Pós-Plantio** (usada tanto por `atualizar_dados.py` quanto por `2.0importos.py` na geração do `dados.xlsx`) é exclusivamente `W:\15-SETOR\BRUNO\Base_Pos\dados_pos_plantio.xlsx` (aba `Dados Detalhados`).
+- **PROIBIÇÃO ABSOLUTA:** Nunca alterar, salvar, mover ou excluir `dados_pos_plantio.xlsx`. A leitura deve ocorrer sempre via cópia temporária e `openpyxl(..., read_only=True, data_only=True)`.
+- **Filtros obrigatórios:** Aceitar apenas linhas com `Tipo Operação == "PÓS-PLANTIO"` (ignorar `PRÉ-PLANTIO` e linhas de `TOTAL`), aplicar conversão de FA `202817 -> 302817` e classificar Própria vs Terceiros via `eh_fa_propria()`.
+- A planilha legada `Banco de dados de atividades.xlsm` não vincula mais o acumulado de Pós-Plantio (permanecendo apenas como fallback caso haja necessidade de série semanal/mensal histórica).
+
+### Regra 12: Clima & Chuvas (Arable Cloud + ERA5) e Notificação HTML
+- `atualizar_dados.py` consulta a `api/v2/data/daily` das estações físicas Arable (`D010038` Clementina, `D010089` Queiroz e `D010071` Penápolis) e complementa os meses pré-instalação (Jan–Mai/2026) com histórico de satélite **ERA5** em cache local (`cache_era5_clima.json`, ignorado no `.gitignore`), consolidando também a média em `consolidado_polo_geral`.
+- No painel `Clima & Chuvas` (`index.html`), o Polo Geral usa a média das 3 estações, o card `Acumulado Mês` exibe somente chuva observada real (sem somar previsão futura), a trafegabilidade 48h prioriza telemetria física Arable e o gráfico mensal oferece visão `Ano 2026`, `Safra 26/27`, `Saldo de Água` (ETc), `Comparar 3 Regiões` e legenda simplificada.
+- `2.0importos.py` envia notificações corporativas de conclusão de mosaico `.tif` via Outlook usando template `mail.HTMLBody` em paleta institucional Clealco.
 
 ---
 

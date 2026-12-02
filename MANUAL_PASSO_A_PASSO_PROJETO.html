@@ -894,7 +894,8 @@ flowchart TD
                                     <li>Abate saldo de área e desconta créditos Inforow.</li>
                                     <li>Testa a geometria das linhas (marca <strong>FEITO</strong> ou <strong>ERRO</strong> na Coluna J).</li>
                                     <li>Move e renomeia os CSVs para a pasta <code>08-BANCO DE DADOS</code>.</li>
-                                    <li>Envia e-mail automático via Outlook para <code>geotecnologia@clealco.com.br</code> avisando que o TIF está pronto.</li>
+                                    <li>Consolida o Pós-Plantio oficial diretamente em modo somente leitura via cópia temporária de <code>W:\15-SETOR\BRUNO\Base_Pos\dados_pos_plantio.xlsx</code> (aba <code>Dados Detalhados</code>, apenas <code>PÓS-PLANTIO</code>).</li>
+                                    <li>Envia e-mail automático em layout HTML corporativo (<code>mail.HTMLBody</code>, paleta Clealco) via Outlook para <code>geotecnologia@clealco.com.br</code> avisando que o mosaico TIF está pronto.</li>
                                 </ul>
                             </div>
                         </div>
@@ -1278,32 +1279,32 @@ flowchart LR
                             <span class="step-tag tag-auto">API Arable Cloud</span>
                         </div>
                         <p>
-                            A esteira de dados se conecta automaticamente à <strong>API Arable Cloud</strong> para coletar dados micrometeorológicos das estações inteligentes instaladas nos polos da Clealco (ex: Clementina, Queiroz, etc.):
+                            A esteira de dados se conecta automaticamente à <strong>API Arable Cloud (<code>api/v2/data/daily</code>)</strong> para coletar séries diárias reais das 3 estações físicas instaladas nos polos da Clealco (<code>D010038</code> Clementina, <code>D010089</code> Queiroz e <code>D010071</code> Penápolis) + média geral em <code>consolidado_polo_geral</code>, complementando os meses anteriores à instalação física (Jan–Mai/2026) com satélite histórico <strong>ERA5 (Open-Meteo Archive)</strong> em cache local (<code>cache_era5_clima.json</code>):
                         </p>
                         <div class="grid-3">
                             <div class="card card-destaque">
-                                <b style="color:var(--ouro);">1. Chuva Acumulada & Histórico</b>
+                                <b style="color:var(--ouro);">1. Chuva Real, ERA5 & Comparativo 3 Regiões</b>
                                 <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
-                                    Registra precipitação em milímetros (mm) diária e semanal, permitindo cruzar dados pluviométricos com o índice de falhas e planejamento de voo.
+                                    Registra o <strong>Acumulado Mês</strong> estritamente observado (sem somar previsão futura) e permite alternar entre <code>Ano 2026</code>, <code>Safra 26/27</code>, <code>Comparar 3 Regiões</code> e legenda simplificada para fácil leitura.
                                 </p>
                             </div>
                             <div class="card card-plasma">
-                                <b style="color:var(--plasma);">2. Umidade, ETo & Temperatura</b>
+                                <b style="color:var(--plasma);">2. Saldo de Água (ETc), ETo & Temperatura</b>
                                 <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
-                                    Evapotranspiração de referência (ETo), temperatura do dossel e umidade do solo essenciais para monitorar o vigor da cana e estresse hídrico.
+                                    Cruza chuva medida vs demanda hídrica da cultura (ETc/ETo), temperatura do dossel e umidade do solo por polo, além de faixa comparativa ao vivo das 3 estações Arable.
                                 </p>
                             </div>
                             <div class="card card-verde">
-                                <b style="color:var(--verde-claro);">3. Janela Segura para Drones</b>
+                                <b style="color:var(--verde-claro);">3. Janela Drone & Trafegabilidade 48h</b>
                                 <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
-                                    Rajadas de vento e probabilidade de chuva integradas ao portal web para auxiliar os pilotos na decisão de decolagem.
+                                    Rajadas de vento e chuva acumulada 48h com prioridade para telemetria física Arable, orientando pilotos de drone e equipes de campo no acesso aos talhões.
                                 </p>
                             </div>
                         </div>
                         <div class="callout callout-ouro">
                             <span>🌦️</span>
                             <div>
-                                <strong>Compilação Automática:</strong> Os dados são gravados em <code>dados_arable_clima.js</code> a cada ciclo de atualização e apresentados nos módulos de Clima e no mapa interativo.
+                                <strong>Compilação Automática:</strong> As séries diárias das 3 estações Arable e do consolidado geral são gravadas em <code>dados_arable_clima.js</code> a cada ciclo com alteração detectada (SHA-256) e apresentadas na aba <strong>Clima & Chuvas</strong> com seletor explícito de região.
                             </div>
                         </div>
                     </div>
@@ -1831,7 +1832,7 @@ flowchart LR
                     </tr>
                     <tr>
                         <td><strong>Resiliência, Hash & Autocura de Dados</strong></td>
-                        <td>2.0importos.py lê Backlog de Doc\Backup_Planilhas_Plantio_2026, preserva POSTERGADOS_2_CORTE e filtra CSVs não-FA; atualizar_dados.py publica apenas quando há mudança real (SHA-256).</td>
+                        <td>Pós-Plantio oficial lido via cópia temporária somente leitura de <code>W:\15-SETOR\BRUNO\Base_Pos\dados_pos_plantio.xlsx</code> (<code>Dados Detalhados</code>, filtro <code>PÓS-PLANTIO</code>); <code>2.0importos.py</code> lê Backlog de Doc\Backup_Planilhas_Plantio_2026, preserva POSTERGADOS_2_CORTE e filtra CSVs não-FA; <code>atualizar_dados.py</code> usa caches locais (<code>cache_era5_clima.json</code>, <code>cache_sync_hashes.json</code>) e publica apenas quando há mudança real (SHA-256).</td>
                         <td><span style="color:#4caf50; font-weight:bold;">● Aprovado / Resiliente</span></td>
                     </tr>
                     <tr>

@@ -62,6 +62,17 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 - O arquivo `dados.xlsx` é localmente gerado pelo backend a partir das bases oficiais.
 - **NÃO** tente comitar `dados.xlsx` no Git (ele está no `.gitignore` por proteção de dados corporativos). Apenas os arquivos criptografados (`dados_injetados.js`, `dados_mapa_voos.js`, etc.) sobem para o GitHub.
 
+### Regra 5: Base Oficial de Pós-Plantio (Somente Leitura)
+- A fonte oficial de **Pós-Plantio** (consumida por `atualizar_dados.py` e `2.0importos.py`) é exclusivamente `W:\15-SETOR\BRUNO\Base_Pos\dados_pos_plantio.xlsx` (aba `Dados Detalhados`).
+- **PROIBIÇÃO ABSOLUTA:** Nunca alterar, salvar, mover ou excluir a planilha do Bruno. Ler sempre por cópia temporária (`openpyxl(..., read_only=True, data_only=True)`).
+- Filtrar estritamente `Tipo Operação == "PÓS-PLANTIO"` (ignorar `PRÉ-PLANTIO` e `TOTAL`), aplicar conversão de FA `202817 -> 302817` e classificar Própria vs Terceiros via `eh_fa_propria()`. A planilha legada `Banco de dados de atividades.xlsm` não vincula mais o acumulado de Pós-Plantio.
+
+### Regra 6: Clima Arable + ERA5, Notificação HTML e Publicação por Hash
+- `atualizar_dados.py` coleta séries diárias reais via Arable Cloud `api/v2/data/daily` (`D010038` Clementina, `D010089` Queiroz e `D010071` Penápolis), calcula `consolidado_polo_geral` como média das 3 estações e complementa os meses pré-instalação (Jan–Mai/2026) com Open-Meteo Archive **ERA5** em cache local (`cache_era5_clima.json`, ignorado no `.gitignore`).
+- No portal `index.html` (`Clima & Chuvas`), o card `Acumulado Mês` exibe apenas precipitação observada real, a trafegabilidade 48h prioriza telemetria Arable e o gráfico mensal oferece legenda simplificada para leigos, seletor de região e modos `Ano 2026`, `Safra 26/27`, `Saldo de Água (ETc)` e `Comparar 3 Regiões`.
+- `2.0importos.py` envia avisos de conclusão de mosaico `.tif` em formato HTML corporativo (`mail.HTMLBody`).
+- A publicação de dados no GitHub segue controle determinístico por SHA-256 (`cache_sync_hashes.json`), alinhada às Regras 1 a 12 definidas em `AGENTS.md`.
+
 ---
 
 ## 3. Comandos Rápidos com `pipeline_clealco.py`
