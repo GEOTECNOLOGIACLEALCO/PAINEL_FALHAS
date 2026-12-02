@@ -398,6 +398,10 @@
             border: none !important;
             box-shadow: none !important;
         }
+        #card-radar-clima.mapa-fullscreen-mode {
+            padding: 12px 16px !important;
+            background-color: #ffffff !important;
+        }
 
         /* Otimizações Leaflet para Touch / Celular e Tablet */
         .leaflet-touch .leaflet-control-layers-toggle {
@@ -1873,9 +1877,9 @@
             <!-- ================= RADAR DOPPLER & ESTAÇÕES ARABLE EM TEMPO REAL (2 COLUNAS) ================= -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
                 
-                <!-- Radar Doppler & Estações Arable (Col 7) -->
-                <div class="lg:col-span-7 glass-panel p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 border-b border-slate-100 pb-3">
+                <!-- Radar Doppler & Estações Arable (Col 7 / Expansível para Col 12) -->
+                <div id="card-radar-clima" class="lg:col-span-7 glass-panel p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col transition-all duration-300">
+                    <div class="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 border-b border-slate-100 pb-3">
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">
@@ -1911,11 +1915,19 @@
                             <button type="button" onclick="alternarVisaoRegionalRadar()" id="btn-visao-regional" title="Alternar entre visão aproximada do polo e visão ampla do Estado de SP" class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
                                 <span id="lbl-visao-radar">🔭 Visão Estado SP</span>
                             </button>
+                            <button type="button" onclick="toggleEstenderMapaRadar()" id="btn-estender-radar" title="Estender ou recolher o mapa do radar na largura total da página" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1">
+                                <span id="icone-estender-radar">⤢</span>
+                                <span id="lbl-estender-radar">Estender Mapa</span>
+                            </button>
+                            <button type="button" onclick="toggleTelaCheiaRadarMapa()" id="btn-tela-cheia-radar" title="Abrir mapa do radar em tela cheia (ESC para sair)" class="text-xs bg-slate-900 hover:bg-black text-white border border-slate-800 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5">
+                                <span>⛶</span>
+                                <span id="lbl-tela-cheia-radar">Tela Cheia</span>
+                            </button>
                         </div>
                     </div>
                     
-                    <div class="relative w-full flex-grow min-h-[340px] sm:min-h-[400px] rounded-xl overflow-hidden border border-slate-200 shadow-inner">
-                        <div id="mapa-radar-clima" class="w-full h-full min-h-[340px] sm:min-h-[400px]"></div>
+                    <div id="radar-mapa-wrapper" class="relative w-full flex-1 flex flex-col min-h-[340px] sm:min-h-[400px] rounded-xl overflow-hidden border border-slate-200 shadow-inner transition-all duration-300">
+                        <div id="mapa-radar-clima" class="w-full flex-1 min-h-[340px] sm:min-h-[400px]"></div>
                         <!-- Canvas com animação de partículas e rajadas de vento (Estilo Windy) -->
                         <canvas id="canvas-animacao-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
                         
@@ -1989,11 +2001,16 @@
                                 <span class="w-2 h-2 rounded-[2px] bg-red-600 ml-1"></span> <span>&gt;28 km/h</span>
                             </div>
                         </div>
+
+                        <!-- Botão Flutuante de Fechar Tela Cheia do Radar (aparece apenas quando ativo) -->
+                        <button type="button" id="btn-fechar-tela-cheia-radar" onclick="toggleTelaCheiaRadarMapa()" class="hidden absolute bottom-3 right-3 z-[2000] bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-2xl border-2 border-white flex items-center gap-2 cursor-pointer transition">
+                            ✕ <span>Sair da Tela Cheia</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Histórico de Chuvas dos Últimos 14 Dias (Col 5) -->
-                <div class="lg:col-span-5 glass-panel p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col">
+                <!-- Histórico de Chuvas dos Últimos 14 Dias (Col 5 / Col 12 quando mapa estendido) -->
+                <div id="card-historico-chuvas-14d" class="lg:col-span-5 glass-panel p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col transition-all duration-300">
                     <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                         <div>
                             <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">
@@ -6649,6 +6666,10 @@
                 if (wrapper && wrapper.classList.contains('mapa-fullscreen-mode')) {
                     toggleTelaCheiaMapa();
                 }
+                const cardRadar = document.getElementById('card-radar-clima');
+                if (cardRadar && cardRadar.classList.contains('mapa-fullscreen-mode')) {
+                    toggleTelaCheiaRadarMapa();
+                }
             }
         });
 
@@ -6657,11 +6678,17 @@
             if (window.mapaVoosInstancia) {
                 window.mapaVoosInstancia.invalidateSize();
             }
+            if (typeof mapaRadarClimaInstancia !== 'undefined' && mapaRadarClimaInstancia) {
+                mapaRadarClimaInstancia.invalidateSize();
+            }
         });
         window.addEventListener('orientationchange', () => {
             setTimeout(() => {
                 if (window.mapaVoosInstancia) {
                     window.mapaVoosInstancia.invalidateSize();
+                }
+                if (typeof mapaRadarClimaInstancia !== 'undefined' && mapaRadarClimaInstancia) {
+                    mapaRadarClimaInstancia.invalidateSize();
                 }
             }, 300);
         });
@@ -8774,6 +8801,124 @@
 
             // Atualiza e plota as Estações Arable no Mapa Radar com tags minimalistas
             atualizarMarcadoresArableNoMapaRadar();
+        }
+
+        let isRadarEstendido = false;
+
+        function atualizarTamanhoMapaRadarComDelay() {
+            [120, 320].forEach((ms) => {
+                setTimeout(() => {
+                    if (mapaRadarClimaInstancia) {
+                        mapaRadarClimaInstancia.invalidateSize({ debounceMoveend: true });
+                    }
+                    if (animacaoVentoAtiva) iniciarLoopAnimacaoVento();
+                }, ms);
+            });
+        }
+
+        function aplicarLayoutTamanhoRadar() {
+            const cardRadar = document.getElementById('card-radar-clima');
+            const wrapper = document.getElementById('radar-mapa-wrapper');
+            const mapaEl = document.getElementById('mapa-radar-clima');
+            const cardHist = document.getElementById('card-historico-chuvas-14d');
+            const listaHist = document.getElementById('lista-historico-chuvas');
+            const btnEst = document.getElementById('btn-estender-radar');
+            const iconeEst = document.getElementById('icone-estender-radar');
+            const lblEst = document.getElementById('lbl-estender-radar');
+            const btnTela = document.getElementById('btn-tela-cheia-radar');
+            const lblTela = document.getElementById('lbl-tela-cheia-radar');
+            const btnFecharTela = document.getElementById('btn-fechar-tela-cheia-radar');
+            if (!cardRadar || !wrapper || !mapaEl) return;
+
+            const isFullscreen = cardRadar.classList.contains('mapa-fullscreen-mode');
+
+            if (isFullscreen) {
+                wrapper.classList.remove('min-h-[340px]', 'sm:min-h-[400px]', 'h-[64vh]', 'min-h-[520px]', 'sm:min-h-[640px]');
+                wrapper.classList.add('min-h-0', 'h-full');
+                mapaEl.classList.remove('min-h-[340px]', 'sm:min-h-[400px]', 'min-h-[520px]', 'sm:min-h-[640px]');
+                mapaEl.classList.add('min-h-0', 'h-full');
+                if (btnFecharTela) btnFecharTela.classList.remove('hidden');
+                if (lblTela) lblTela.innerText = 'Sair da Tela';
+                if (btnTela) {
+                    btnTela.className = 'text-xs bg-red-600 hover:bg-red-700 text-white border border-red-700 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5';
+                }
+            } else {
+                wrapper.classList.remove('min-h-0', 'h-full');
+                mapaEl.classList.remove('min-h-0', 'h-full');
+                if (btnFecharTela) btnFecharTela.classList.add('hidden');
+                if (lblTela) lblTela.innerText = 'Tela Cheia';
+                if (btnTela) {
+                    btnTela.className = 'text-xs bg-slate-900 hover:bg-black text-white border border-slate-800 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5';
+                }
+
+                if (isRadarEstendido) {
+                    cardRadar.classList.remove('lg:col-span-7');
+                    cardRadar.classList.add('lg:col-span-12');
+                    wrapper.classList.remove('min-h-[340px]', 'sm:min-h-[400px]');
+                    wrapper.classList.add('h-[64vh]', 'min-h-[520px]', 'sm:min-h-[640px]');
+                    mapaEl.classList.remove('min-h-[340px]', 'sm:min-h-[400px]');
+                    mapaEl.classList.add('min-h-[520px]', 'sm:min-h-[640px]');
+                    if (cardHist) {
+                        cardHist.classList.remove('lg:col-span-5');
+                        cardHist.classList.add('lg:col-span-12');
+                    }
+                    if (listaHist) {
+                        listaHist.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5';
+                    }
+                } else {
+                    cardRadar.classList.remove('lg:col-span-12');
+                    cardRadar.classList.add('lg:col-span-7');
+                    wrapper.classList.remove('h-[64vh]', 'min-h-[520px]', 'sm:min-h-[640px]');
+                    wrapper.classList.add('min-h-[340px]', 'sm:min-h-[400px]');
+                    mapaEl.classList.remove('min-h-[520px]', 'sm:min-h-[640px]');
+                    mapaEl.classList.add('min-h-[340px]', 'sm:min-h-[400px]');
+                    if (cardHist) {
+                        cardHist.classList.remove('lg:col-span-12');
+                        cardHist.classList.add('lg:col-span-5');
+                    }
+                    if (listaHist) {
+                        listaHist.className = 'overflow-y-auto max-h-[420px] flex-grow pr-1 space-y-2';
+                    }
+                }
+            }
+
+            if (btnEst && iconeEst && lblEst) {
+                if (isRadarEstendido) {
+                    iconeEst.innerText = '⤡';
+                    lblEst.innerText = 'Recolher Mapa';
+                    btnEst.className = 'text-xs bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1';
+                } else {
+                    iconeEst.innerText = '⤢';
+                    lblEst.innerText = 'Estender Mapa';
+                    btnEst.className = 'text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1';
+                }
+            }
+
+            atualizarTamanhoMapaRadarComDelay();
+        }
+
+        function toggleEstenderMapaRadar() {
+            const cardRadar = document.getElementById('card-radar-clima');
+            if (cardRadar && cardRadar.classList.contains('mapa-fullscreen-mode')) {
+                cardRadar.classList.remove('mapa-fullscreen-mode');
+                document.body.style.overflow = '';
+            }
+            isRadarEstendido = !isRadarEstendido;
+            aplicarLayoutTamanhoRadar();
+        }
+
+        function toggleTelaCheiaRadarMapa() {
+            const cardRadar = document.getElementById('card-radar-clima');
+            if (!cardRadar) return;
+            const isFullscreen = cardRadar.classList.contains('mapa-fullscreen-mode');
+            if (isFullscreen) {
+                cardRadar.classList.remove('mapa-fullscreen-mode');
+                document.body.style.overflow = '';
+            } else {
+                cardRadar.classList.add('mapa-fullscreen-mode');
+                document.body.style.overflow = 'hidden';
+            }
+            aplicarLayoutTamanhoRadar();
         }
 
         function centralizarRadarPoloAtual() {
