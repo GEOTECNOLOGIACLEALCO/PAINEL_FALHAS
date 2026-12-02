@@ -1854,6 +1854,72 @@ compilar_historico_falhas()
 # -------------------------------------------------------------
 # 7. SINCRONIZAÇÃO DE ESTAÇÕES CLIMÁTICAS ARABLE (IOT & METEOROLOGIA)
 # -------------------------------------------------------------
+def obter_era5_historico_cache(estacoes_coords):
+    """Obtém e faz cache local da precipitação diária ERA5 (Open-Meteo Archive) para meses pré-instalação Arable."""
+    import urllib.request
+    caminho_era5_cache = os.path.join(PASTA_BASE_ATUALIZAR, "cache_era5_clima.json")
+    cache_era5 = {}
+    if os.path.exists(caminho_era5_cache):
+        try:
+            with open(caminho_era5_cache, "r", encoding="utf-8") as fh:
+                cache_era5 = json.load(fh)
+        except Exception:
+            cache_era5 = {}
+
+    ano_inicio = min(2026, datetime.now().year - 1)
+    start_date = f"{ano_inicio}-01-01"
+    # Até ontem ou 31/05/2026 se todas as estações já cobrem depois disso; buscamos até ontem e filtramos só dias sem Arable
+    end_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    alterou_cache = False
+
+    for chave_coord, (lat, lng) in estacoes_coords.items():
+        if not lat or not lng:
+            continue
+        reg_atual = cache_era5.get(chave_coord, {})
+        # Atualiza somente se não tiver dados ou se a data final estiver desatualizada (> 3 dias atrás) para 2026-05-31
+        alvo_min_fim = "2026-05-31"
+        datas_existentes = sorted(reg_atual.get("precip_diaria", {}).keys())
+        if datas_existentes and datas_existentes[-1] >= min(end_date, alvo_min_fim) and datas_existentes[0] <= start_date:
+            continue
+        try:
+            url_arch = (
+                f"https://archive-api.open-meteo.com/v1/archive"
+                f"?latitude={lat:.4f}&longitude={lng:.4f}"
+                f"&start_date={start_date}&end_date={min(end_date, '2026-06-30')}"
+                f"&daily=precipitation_sum,et0_fao_evapotranspiration&timezone=America%2FSao_Paulo"
+            )
+            req_a = urllib.request.Request(url_arch, headers={'Accept': 'application/json'})
+            with urllib.request.urlopen(req_a, timeout=20) as resp_a:
+                data_a = json.loads(resp_a.read().decode("utf-8"))
+            daily_a = data_a.get("daily", {})
+            times_a = daily_a.get("time", [])
+            precips_a = daily_a.get("precipitation_sum", [])
+            et0_a = daily_a.get("et0_fao_evapotranspiration", [])
+            precip_map = reg_atual.get("precip_diaria", {})
+            et0_map = reg_atual.get("et0_diaria", {})
+            for idx_t, dt_s in enumerate(times_a):
+                if idx_t < len(precips_a) and precips_a[idx_t] is not None:
+                    precip_map[dt_s] = round(float(precips_a[idx_t]), 2)
+                if idx_t < len(et0_a) and et0_a[idx_t] is not None:
+                    et0_map[dt_s] = round(float(et0_a[idx_t]), 2)
+            cache_era5[chave_coord] = {
+                "lat": lat,
+                "lng": lng,
+                "precip_diaria": precip_map,
+                "et0_diaria": et0_map
+            }
+            alterou_cache = True
+        except Exception as e_era:
+            print(f"[ARABLE CLIMA] Aviso ao consultar histórico ERA5 ({chave_coord}): {e_era}")
+
+    if alterou_cache:
+        try:
+            with open(caminho_era5_cache, "w", encoding="utf-8") as fh:
+                json.dump(cache_era5, fh, ensure_ascii=False)
+        except Exception:
+            pass
+    return cache_era5
+
 def compilar_dados_arable_clima():
     import urllib.request
     from datetime import timezone
@@ -1883,9 +1949,24 @@ def compilar_dados_arable_clima():
             return
 
         now_utc = datetime.now(timezone.utc)
+        now_sp = datetime.now()
+        mes_atual_ym = now_sp.strftime('%Y-%m')
+        hoje_sp_iso = now_sp.strftime('%Y-%m-%d')
         start_14d = (now_utc - timedelta(days=14)).strftime('%Y-%m-%dT00:00:00Z')
         start_24h = now_utc - timedelta(hours=24)
+        start_48h = now_utc - timedelta(hours=48)
         start_7d_dt = now_utc - timedelta(days=7)
+        ano_hist_ini = min(2026, now_sp.year - 1)
+        start_safra_iso = f"{ano_hist_ini}-01-01T00:00:00Z"
+
+        # Coordenadas para complementar meses pré-instalação Arable via ERA5
+        coords_map = {}
+        for dev in items:
+            d_id = dev.get('name')
+            gps = dev.get('current_location', {}).get('gps', [0, 0])
+            if gps and len(gps) >= 2:
+                coords_map[d_id] = (gps[1], gps[0])
+        era5_cache = obter_era5_historico_cache(coords_map)
 
         estacoes = []
         for dev in items:
@@ -1908,7 +1989,16 @@ def compilar_dados_arable_clima():
                 with urllib.request.urlopen(req_d, timeout=20) as resp_d:
                     hourly_records = json.loads(resp_d.read().decode('utf-8'))
             except Exception as e_h:
-                print(f"[ARABLE CLIMA] Aviso ao obter histórico de {d_id}: {e_h}")
+                print(f"[ARABLE CLIMA] Aviso ao obter histórico horário de {d_id}: {e_h}")
+
+            url_daily = f"https://api.arable.cloud/api/v2/data/daily?device={d_id}&start_time={start_safra_iso}&limit=1500"
+            req_daily = urllib.request.Request(url_daily, headers=headers)
+            daily_records = []
+            try:
+                with urllib.request.urlopen(req_daily, timeout=25) as resp_dl:
+                    daily_records = json.loads(resp_dl.read().decode('utf-8'))
+            except Exception as e_dl:
+                print(f"[ARABLE CLIMA] Aviso ao obter histórico diário de {d_id}: {e_dl}")
 
             last_rec = hourly_records[-1] if hourly_records else {}
             
@@ -1916,6 +2006,7 @@ def compilar_dados_arable_clima():
             chuva_diaria = {}
             chuva_7d = 0.0
             chuva_24h = 0.0
+            chuva_48h = 0.0
             
             for r in hourly_records:
                 r_time_str = r.get('time', '')
@@ -1930,12 +2021,87 @@ def compilar_dados_arable_clima():
                         
                         if r_dt >= start_24h:
                             chuva_24h += p_val
+                        if r_dt >= start_48h:
+                            chuva_48h += p_val
                         if r_dt >= start_7d_dt:
                             chuva_7d += p_val
                     except: pass
                     
             chuva_24h = round(chuva_24h, 1)
+            chuva_48h = round(chuva_48h, 1)
             chuva_7d = round(chuva_7d, 1)
+
+            # Consolida histórico mensal real (Arable físico + complemento ERA5 pré-instalação)
+            arable_por_dia = {}
+            etc_por_dia = {}
+            vpd_atual = None
+            ndvi_atual = None
+            for dr in daily_records:
+                t_str = str(dr.get('time') or '')[:10]
+                if not t_str:
+                    continue
+                if t_str > hoje_sp_iso:
+                    continue
+                p_d = float(dr.get('precip') or 0.0)
+                etc_d = dr.get('etc')
+                arable_por_dia[t_str] = p_d
+                if etc_d is not None:
+                    etc_por_dia[t_str] = float(etc_d)
+                if dr.get('vpd') is not None:
+                    vpd_atual = round(float(dr.get('vpd')), 2)
+                if dr.get('ndvi') is not None:
+                    ndvi_atual = round(float(dr.get('ndvi')), 2)
+
+            # Garante que os últimos dias horários também reflitam no mês atual caso daily esteja atrasado
+            for dia_h, mm_h in chuva_diaria.items():
+                if dia_h <= hoje_sp_iso and (dia_h not in arable_por_dia or mm_h > arable_por_dia[dia_h]):
+                    if dia_h == hoje_sp_iso or mm_h > 0:
+                        arable_por_dia[dia_h] = max(arable_por_dia.get(dia_h, 0.0), mm_h)
+
+            era5_dev = era5_cache.get(d_id, {})
+            era5_precip = era5_dev.get("precip_diaria", {})
+            era5_et0 = era5_dev.get("et0_diaria", {})
+
+            historico_mensal = {}
+            # Meses desde ano_hist_ini-01 até mes_atual_ym
+            cur_y, cur_m = ano_hist_ini, 1
+            while f"{cur_y}-{cur_m:02d}" <= mes_atual_ym:
+                ym = f"{cur_y}-{cur_m:02d}"
+                dias_arable_mes = [dt_k for dt_k in arable_por_dia if dt_k.startswith(ym)]
+                soma_arable = sum(arable_por_dia[dt_k] for dt_k in dias_arable_mes)
+                soma_etc_arable = sum(etc_por_dia.get(dt_k, 0.0) for dt_k in dias_arable_mes)
+
+                dias_era5_mes = [
+                    dt_k for dt_k in era5_precip
+                    if dt_k.startswith(ym) and dt_k not in arable_por_dia
+                ]
+                # Só complementa com ERA5 se for antes da instalação Arable (ex: Jan-Mai/2026)
+                soma_era5 = sum(era5_precip[dt_k] for dt_k in dias_era5_mes) if ym <= "2026-05" else 0.0
+                qtd_era5 = len(dias_era5_mes) if ym <= "2026-05" else 0
+                soma_et0_era5 = sum(era5_et0.get(dt_k, 0.0) * 0.75 for dt_k in dias_era5_mes) if ym <= "2026-05" else 0.0
+
+                if len(dias_arable_mes) > 0 and qtd_era5 > 0:
+                    fonte_mes = "hibrido"
+                elif len(dias_arable_mes) > 0:
+                    fonte_mes = "arable"
+                else:
+                    fonte_mes = "era5"
+
+                historico_mensal[ym] = {
+                    "chuva_mm": round(soma_arable + soma_era5, 1),
+                    "etc_mm": round(soma_etc_arable + soma_et0_era5, 1),
+                    "fonte": fonte_mes,
+                    "dias_arable": len(dias_arable_mes),
+                    "dias_era5": qtd_era5
+                }
+
+                cur_m += 1
+                if cur_m > 12:
+                    cur_m = 1
+                    cur_y += 1
+
+            chuva_mes_atual = historico_mensal.get(mes_atual_ym, {}).get("chuva_mm", 0.0)
+            etc_mes_atual = historico_mensal.get(mes_atual_ym, {}).get("etc_mm", 0.0)
 
             temp = last_rec.get('tair')
             ur = round((last_rec.get('rh') or 0) * 100) if last_rec.get('rh') is not None else None
@@ -1956,22 +2122,79 @@ def compilar_dados_arable_clima():
                 "ultima_leitura": last_rec.get('time') or dev.get('last_seen'),
                 "temperatura": temp,
                 "umidade": ur,
+                "vpd_atual": vpd_atual,
+                "ndvi_atual": ndvi_atual,
                 "chuva_24h": chuva_24h,
+                "chuva_48h": chuva_48h,
                 "chuva_7d": chuva_7d,
+                "chuva_mes_atual": round(chuva_mes_atual, 1),
+                "etc_mes_atual": round(etc_mes_atual, 1),
                 "chuva_diaria": chuva_diaria,
+                "historico_mensal": historico_mensal,
                 "vento_kmh": vento_kmh,
                 "rajada_kmh": rajada_kmh,
                 "direcao_vento": dir_vento,
                 "favoravel_aplicacao": (vento_kmh <= 18 and (ur is None or ur >= 50) and (temp is None or temp <= 32))
             })
 
+        # Consolidado do Polo Geral (Média das estações físicas ativas)
+        consolidado_geral = {}
+        if estacoes:
+            temps = [e["temperatura"] for e in estacoes if e["temperatura"] is not None]
+            urs = [e["umidade"] for e in estacoes if e["umidade"] is not None]
+            vpds = [e["vpd_atual"] for e in estacoes if e["vpd_atual"] is not None]
+            ndvis = [e["ndvi_atual"] for e in estacoes if e["ndvi_atual"] is not None]
+
+            todas_datas = set()
+            todos_meses = set()
+            for e in estacoes:
+                todas_datas.update(e.get("chuva_diaria", {}).keys())
+                todos_meses.update(e.get("historico_mensal", {}).keys())
+
+            chuva_diaria_geral = {}
+            for d_iso in sorted(todas_datas):
+                vals = [e["chuva_diaria"][d_iso] for e in estacoes if d_iso in e.get("chuva_diaria", {})]
+                if vals:
+                    chuva_diaria_geral[d_iso] = round(sum(vals) / len(vals), 1)
+
+            hist_mensal_geral = {}
+            for ym in sorted(todos_meses):
+                vals_c = [e["historico_mensal"][ym]["chuva_mm"] for e in estacoes if ym in e.get("historico_mensal", {})]
+                vals_e = [e["historico_mensal"][ym]["etc_mm"] for e in estacoes if ym in e.get("historico_mensal", {})]
+                fontes = [e["historico_mensal"][ym]["fonte"] for e in estacoes if ym in e.get("historico_mensal", {})]
+                if vals_c:
+                    fonte_dom = "arable" if all(f == "arable" for f in fontes) else ("era5" if all(f == "era5" for f in fontes) else "hibrido")
+                    hist_mensal_geral[ym] = {
+                        "chuva_mm": round(sum(vals_c) / len(vals_c), 1),
+                        "etc_mm": round(sum(vals_e) / len(vals_e), 1) if vals_e else 0.0,
+                        "fonte": fonte_dom
+                    }
+
+            consolidado_geral = {
+                "unidade": "Consolidado 3 Estações Arable",
+                "temperatura": round(sum(temps) / len(temps), 1) if temps else None,
+                "umidade": round(sum(urs) / len(urs)) if urs else None,
+                "vpd_atual": round(sum(vpds) / len(vpds), 2) if vpds else None,
+                "ndvi_atual": round(sum(ndvis) / len(ndvis), 2) if ndvis else None,
+                "chuva_24h": round(sum(e["chuva_24h"] for e in estacoes) / len(estacoes), 1),
+                "chuva_48h": round(sum(e["chuva_48h"] for e in estacoes) / len(estacoes), 1),
+                "chuva_7d": round(sum(e["chuva_7d"] for e in estacoes) / len(estacoes), 1),
+                "chuva_mes_atual": round(sum(e["chuva_mes_atual"] for e in estacoes) / len(estacoes), 1),
+                "etc_mes_atual": round(sum(e["etc_mes_atual"] for e in estacoes) / len(estacoes), 1),
+                "vento_kmh": round(sum(e["vento_kmh"] for e in estacoes) / len(estacoes), 1),
+                "rajada_kmh": round(max(e["rajada_kmh"] for e in estacoes), 1),
+                "chuva_diaria": chuva_diaria_geral,
+                "historico_mensal": hist_mensal_geral
+            }
+
         HASHES_SYNC["arable_last_fetch_ts"] = time.time()
-        hash_clima = calcular_hash_objeto(estacoes)
+        hash_clima = calcular_hash_objeto({"estacoes": estacoes, "consolidado": consolidado_geral})
         if hash_clima != HASHES_SYNC.get("clima") or not os.path.exists(caminho_clima_js):
             payload_final = {
                 "atualizado_em": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
                 "total_estacoes": len(estacoes),
-                "estacoes": estacoes
+                "estacoes": estacoes,
+                "consolidado_polo_geral": consolidado_geral
             }
 
             json_str = json.dumps(payload_final, ensure_ascii=False)
