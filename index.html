@@ -2060,14 +2060,14 @@
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h3 id="titulo-grafico-safra" class="text-sm font-black text-slate-900 uppercase tracking-wide">
-                                    Precipitação Mensal Real (Arable) vs Média Histórica
+                                    Chuva Mensal Real vs Média Esperada
                                 </h3>
                                 <span id="badge-resumo-safra-chuva" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    Arable + ERA5
+                                    Estação + Satélite
                                 </span>
                             </div>
                             <p id="subtitulo-grafico-safra" class="text-[11px] text-slate-500 mt-0.5">
-                                Telemetria Física Arable (Jun-Atual) • Satélite ERA5 pré-instalação (Jan-Mai) • Normal CIIAGRO (~1.377 mm)
+                                Comparação entre o que choveu em cada mês e a média histórica da região
                             </p>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -2079,14 +2079,17 @@
                             </button>
                             <span class="text-slate-300">|</span>
                             <button type="button" onclick="alternarModoGraficoSafra('chuva')" id="btn-modo-chuva" class="text-[10px] font-black px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 cursor-pointer transition">
-                                Chuva
+                                Chuva x Média
                             </button>
                             <button type="button" onclick="alternarModoGraficoSafra('balanco')" id="btn-modo-balanco" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition">
-                                Balanço (ETc)
+                                Saldo de Água
                             </button>
                         </div>
                     </div>
-                    <div class="relative w-full h-64 sm:h-72">
+                    <!-- Legenda Intuitiva Personalizada (fácil leitura para campo e gestão) -->
+                    <div id="legenda-grafico-safra" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3 text-[11px] text-slate-700 bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-100">
+                    </div>
+                    <div class="relative w-full h-60 sm:h-64">
                         <canvas id="chart-balanco-safra"></canvas>
                     </div>
                 </div>
@@ -8032,11 +8035,19 @@
                 });
 
                 const saldoTot = somaChuva - somaEtc;
-                if (elTitulo) elTitulo.innerText = 'Balanço Hídrico Mensal (Chuva Real vs ETc Arable)';
-                if (elSub) elSub.innerText = 'Comparação entre precipitação real e evapotranspiração da cana (ETc)';
+                const elLegenda = document.getElementById('legenda-grafico-safra');
+                if (elTitulo) elTitulo.innerText = 'Saldo de Água na Lavoura (Chuva vs Consumo da Cana)';
+                if (elSub) elSub.innerText = 'Quanto choveu no mês comparado com o gasto de água da cana (ETc)';
+                if (elLegenda) {
+                    elLegenda.innerHTML = `
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span>Chuva que Caiu</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span>Água Gasta pela Cana (ETc)</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-4 h-0.5 bg-emerald-500 inline-block"></span>Saldo (Sobrou / Faltou)</span>
+                    `;
+                }
                 if (elBadgeResumo) {
                     const sinal = saldoTot >= 0 ? '+' : '';
-                    elBadgeResumo.innerText = `Saldo: ${sinal}${saldoTot.toFixed(0)} mm (${somaChuva.toFixed(0)} vs ${somaEtc.toFixed(0)} mm ETc)`;
+                    elBadgeResumo.innerText = `Saldo: ${sinal}${saldoTot.toFixed(0)} mm (Choveu ${somaChuva.toFixed(0)} / Gastou ${somaEtc.toFixed(0)} mm)`;
                     elBadgeResumo.className = saldoTot >= 0
                         ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
@@ -8048,21 +8059,21 @@
                         datasets: [
                             {
                                 type: 'bar',
-                                label: 'Chuva Real (mm)',
+                                label: 'Chuva que Caiu (mm)',
                                 data: dadosChuva,
-                                backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                                backgroundColor: 'rgba(37, 99, 235, 0.82)',
                                 borderRadius: 5
                             },
                             {
                                 type: 'bar',
-                                label: 'Consumo Cana / ETc (mm)',
+                                label: 'Água Gasta pela Cana (ETc)',
                                 data: dadosEtc,
-                                backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                                backgroundColor: 'rgba(245, 158, 11, 0.78)',
                                 borderRadius: 5
                             },
                             {
                                 type: 'line',
-                                label: 'Saldo Hídrico (Chuva - ETc)',
+                                label: 'Saldo de Água (Sobrou/Faltou)',
                                 data: dadosSaldo,
                                 borderColor: 'rgb(16, 185, 129)',
                                 backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -8078,7 +8089,7 @@
                         maintainAspectRatio: false,
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
-                            legend: { position: 'top', labels: { font: { size: 11, weight: 'bold' }, boxWidth: 12 } },
+                            legend: { display: false },
                             tooltip: {
                                 callbacks: {
                                     label: (context) => {
@@ -8100,7 +8111,7 @@
                 return;
             }
 
-            // Modo Padrão: Chuva Real (Arable + ERA5 pré-instalação) vs Normal Climatológica (CIIAGRO)
+            // Modo Padrão: Chuva Real (Estação Arable + Satélite pré-instalação) vs Média Histórica
             const dadosObs = [];
             const dadosPrevEmpilhada = [];
             const bgColorsObs = [];
@@ -8140,35 +8151,41 @@
                 if (s.ym === agoraYm) {
                     const prevVal = Math.max(0, Number((previsaoRestanteMes || 0).toFixed(1)));
                     dadosPrevEmpilhada.push(prevVal > 0 ? prevVal : null);
-                    bgColorsObs.push('rgba(227, 6, 19, 0.85)');
+                    bgColorsObs.push('rgba(220, 38, 38, 0.88)');
                     borderColorsObs.push('rgb(185, 28, 28)');
-                    fontesLabel.push('Arable Real até hoje');
+                    fontesLabel.push('Já choveu este mês (Estação Arable)');
                 } else {
                     dadosPrevEmpilhada.push(null);
-                    if (fnt === 'era5') {
-                        bgColorsObs.push('rgba(56, 189, 248, 0.50)');
-                        borderColorsObs.push('rgb(2, 132, 199)');
-                        fontesLabel.push('Satélite ERA5 (pré-Arable)');
-                    } else if (fnt === 'hibrido') {
-                        bgColorsObs.push('rgba(79, 70, 229, 0.72)');
-                        borderColorsObs.push('rgb(67, 56, 202)');
-                        fontesLabel.push('Híbrido (ERA5 + Arable)');
+                    if (fnt === 'era5' || fnt === 'hibrido') {
+                        bgColorsObs.push('rgba(125, 211, 252, 0.65)');
+                        borderColorsObs.push('rgb(14, 165, 233)');
+                        fontesLabel.push(fnt === 'hibrido' ? 'Satélite + Estação (início em Mai)' : 'Dados de Satélite (antes da estação)');
                     } else {
-                        bgColorsObs.push('rgba(37, 99, 235, 0.82)');
+                        bgColorsObs.push('rgba(37, 99, 235, 0.85)');
                         borderColorsObs.push('rgb(29, 78, 216)');
-                        fontesLabel.push('Telemetria Física Arable');
+                        fontesLabel.push('Medido na Fazenda (Estação Arable)');
                     }
                 }
             });
 
             const desvioPct = totalNormPeriodo > 0 ? (((totalObsPeriodo - totalNormPeriodo) / totalNormPeriodo) * 100) : 0;
             const sinalDesvio = desvioPct >= 0 ? '+' : '';
-            const nomePoloLabel = (poloClimaAtual === 'geral') ? 'Média 3 Estações Arable' : (estacaoArable?.unidade || 'Polo');
+            const nomePoloLabel = (poloClimaAtual === 'geral') ? 'Média das 3 Fazendas' : (estacaoArable?.unidade || 'Polo');
 
-            if (elTitulo) elTitulo.innerText = 'Precipitação Mensal Real (Arable) vs Média Histórica';
-            if (elSub) elSub.innerText = `${nomePoloLabel} • Azul escuro: Arable Físico | Azul claro: ERA5 (Jan-Mai) | Normal CIIAGRO`;
+            const elLegendaChuva = document.getElementById('legenda-grafico-safra');
+            if (elTitulo) elTitulo.innerText = 'Chuva Mensal Real vs Média Esperada';
+            if (elSub) elSub.innerText = `${nomePoloLabel} • Quanto choveu em cada mês comparado com o histórico da região`;
+            if (elLegendaChuva) {
+                elLegendaChuva.innerHTML = `
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva medida fisicamente pela estação Arable na fazenda"><span class="w-3 h-3 rounded-xs inline-block" style="background:rgba(37, 99, 235, 0.85)"></span>Medido na Fazenda</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Estimativa por satélite dos meses antes da instalação das estações"><span class="w-3 h-3 rounded-xs inline-block border border-sky-400" style="background:rgba(125, 211, 252, 0.65)"></span>Antes da Estação (Satélite)</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva já registrada neste mês até o momento"><span class="w-3 h-3 rounded-xs inline-block" style="background:rgba(220, 38, 38, 0.88)"></span>Já Choveu Este Mês</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Chuva prevista para os próximos 7 dias"><span class="w-3 h-3 rounded-xs inline-block border border-cyan-600" style="background:rgba(6, 182, 212, 0.30)"></span>Previsão 7 Dias</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold" title="Média histórica normal esperada para cada mês"><span class="w-4 h-0 border-t-2 border-dashed border-emerald-500 inline-block"></span>Média Esperada</span>
+                `;
+            }
             if (elBadgeResumo) {
-                elBadgeResumo.innerText = `Obs: ${totalObsPeriodo.toFixed(0)} mm vs Normal: ${totalNormPeriodo.toFixed(0)} mm (${sinalDesvio}${desvioPct.toFixed(0)}%)`;
+                elBadgeResumo.innerText = `Choveu: ${totalObsPeriodo.toFixed(0)} mm vs Esperado: ${totalNormPeriodo.toFixed(0)} mm (${sinalDesvio}${desvioPct.toFixed(0)}%)`;
                 elBadgeResumo.className = desvioPct >= -10
                     ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
@@ -8180,7 +8197,7 @@
                     datasets: [
                         {
                             type: 'bar',
-                            label: 'Observado Real (Arable / ERA5)',
+                            label: 'Chuva que Caiu',
                             data: dadosObs,
                             backgroundColor: bgColorsObs,
                             borderColor: borderColorsObs,
@@ -8190,7 +8207,7 @@
                         },
                         {
                             type: 'bar',
-                            label: 'Previsão Restante Mês (7d)',
+                            label: 'Previsão Próx. 7 Dias',
                             data: dadosPrevEmpilhada,
                             backgroundColor: 'rgba(6, 182, 212, 0.30)',
                             borderColor: 'rgba(8, 145, 178, 0.8)',
@@ -8200,7 +8217,7 @@
                         },
                         {
                             type: 'line',
-                            label: 'Normal Climatológica (CIIAGRO)',
+                            label: 'Média Esperada do Mês',
                             data: normais,
                             borderColor: 'rgb(16, 185, 129)',
                             borderWidth: 2.5,
@@ -8217,10 +8234,7 @@
                     maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { font: { size: 11, weight: 'bold' }, boxWidth: 12 }
-                        },
+                        legend: { display: false },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
@@ -8229,7 +8243,7 @@
                                     if (v === null || v === undefined) return '';
                                     if (context.datasetIndex === 0) {
                                         const fnt = fontesLabel[context.dataIndex] || '';
-                                        return `${l}: ${v.toFixed(1)} mm [${fnt}]`;
+                                        return `${l}: ${v.toFixed(1)} mm (${fnt})`;
                                     }
                                     return `${l}: ${v.toFixed(1)} mm`;
                                 }
