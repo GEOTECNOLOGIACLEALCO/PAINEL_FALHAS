@@ -402,6 +402,35 @@
             padding: 12px 16px !important;
             background-color: #ffffff !important;
         }
+        /* Blindagem de contraste do widget Pergunta a IA nos modos claro e noturno */
+        #btn-chatbot-clealco,
+        #chat-header-bar,
+        #chat-send-btn,
+        .chat-bubble-user {
+            background-color: #0F172A !important;
+            color: #FFFFFF !important;
+            border-color: #1E293B !important;
+        }
+        #btn-chatbot-clealco:hover,
+        #chat-send-btn:hover {
+            background-color: #1E293B !important;
+        }
+        #chat-header-title {
+            color: #FFFFFF !important;
+        }
+        .chat-header-pill {
+            background-color: #1E293B !important;
+            color: #E2E8F0 !important;
+            border: 1px solid #334155 !important;
+        }
+        .chat-header-pill:hover {
+            background-color: #334155 !important;
+            color: #FFFFFF !important;
+        }
+        #chat-config-bar input {
+            background-color: #0F172A !important;
+            color: #FFFFFF !important;
+        }
 
         /* Otimizações Leaflet para Touch / Celular e Tablet */
         .leaflet-touch .leaflet-control-layers-toggle {
@@ -10348,39 +10377,7 @@
             });
         }
 
-        // ================= ASSISTENTE OPERACIONAL LOCAL CLEALCO (CHATBOT) =================
-        const CHAT_CATEGORIAS = {
-            pos_voos: [
-                'Quantos ha faltam voar?',
-                'Qual o saldo de créditos InfoRow?',
-                'Resumo do Pós-Plantio',
-                'Situação da FA 200 / Terra Nova III',
-                'Postergados 2º corte',
-                'Prontos p/ Pós-Plantio'
-            ],
-            falhas: [
-                'Quais fazendas têm maior índice de falhas?',
-                'Resumo das falhas da safra',
-                'Talhões acima de 8%',
-                'Histórico de falhas (2021-2026)'
-            ],
-            clima: [
-                'Posso voar agora em Clementina?',
-                'Posso voar agora em Queiroz?',
-                'Posso voar agora em Penápolis?',
-                'Quanto choveu nos últimos 14 dias?',
-                'Rajada de vento e trafegabilidade',
-                'Previsão próximos 7 dias',
-                'Comparar 3 regiões'
-            ],
-            extras: [
-                'Resumo executivo completo',
-                'Últimos voos processados',
-                'Melhor horário de voo hoje',
-                'Ajuda / O que você faz?'
-            ]
-        };
-
+        // ================= PERGUNTA À IA CLEALCO (HIBRIDO: GEMINI + CONTINGENCIA LOCAL) =================
         const CHAT_AI_WORKER_URL_PADRAO = 'https://clealco-assistente-ia.fabianocastro93.workers.dev';
         const CHAT_STORAGE_WORKER_KEY = 'clealco_ai_worker_url';
         const chatTextosCopiar = {};
@@ -10401,11 +10398,15 @@
             const url = obterUrlWorkerChatbot();
             if (!badge) return;
             if (url) {
-                badge.innerText = 'IA Gemini';
-                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30';
+                badge.innerText = 'Gemini';
+                badge.style.backgroundColor = 'rgba(14, 165, 233, 0.22)';
+                badge.style.color = '#7DD3FC';
+                badge.style.borderColor = 'rgba(56, 189, 248, 0.35)';
             } else {
                 badge.innerText = 'Local';
-                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+                badge.style.backgroundColor = 'rgba(16, 185, 129, 0.22)';
+                badge.style.color = '#6EE7B7';
+                badge.style.borderColor = 'rgba(52, 211, 153, 0.35)';
             }
         }
 
@@ -10462,7 +10463,6 @@
             atualizarBadgeModoChatbot();
             if (!chatInicializado) {
                 chatInicializado = true;
-                selecionarCategoriaChipsChat('pos_voos');
                 limparChatbotClealco();
             }
         }
@@ -10485,52 +10485,40 @@
             }
         }
 
-        function selecionarCategoriaChipsChat(cat) {
-            document.querySelectorAll('.chat-cat-btn').forEach(b => {
-                b.className = 'chat-cat-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer transition';
-            });
-            const ativa = document.getElementById('chat-cat-' + cat);
-            if (ativa) {
-                ativa.className = 'chat-cat-btn text-[10px] font-black px-2.5 py-1 rounded-lg border border-slate-900 bg-slate-900 text-white whitespace-nowrap cursor-pointer transition';
-            }
-            const box = document.getElementById('chat-chips-sugestoes');
-            if (!box) return;
-            const lista = CHAT_CATEGORIAS[cat] || CHAT_CATEGORIAS.pos_voos;
-            box.innerHTML = '';
-            lista.forEach(txt => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'text-[10px] font-semibold px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 whitespace-nowrap cursor-pointer transition';
-                b.innerText = txt;
-                b.addEventListener('click', () => enviarPerguntaChatbot(txt));
-                box.appendChild(b);
-            });
-        }
-
         function limparChatbotClealco() {
             const box = document.getElementById('chat-mensagens');
             if (!box) return;
             chatHistoricoIA = [];
             box.innerHTML = '';
-            const modoIA = !!obterUrlWorkerChatbot();
-            const desc = modoIA
-                ? 'Modo <b>IA Generativa (Gemini)</b> ativo e travado somente nos dados reais do Painel Clealco, com contingência automática offline.'
-                : 'Consulto instantaneamente os dados ativos do painel (100% local após login). Para ligar a IA Generativa, configure seu Cloudflare Worker em <b>Config IA</b>.';
-            adicionarMensagemBot(
-                `<div class="font-black text-slate-900 mb-1">Assistente Operacional Clealco</div>
-                <p class="text-slate-600 leading-relaxed mb-2">${desc}</p>
-                <ul class="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
-                    <li><b>Pós-Plantio & Voos:</b> hectares que faltam voar, FA ou Fazenda, créditos InfoRow e postergados.</li>
-                    <li><b>Falhas:</b> ranking das fazendas com maior índice, resumo da safra e histórico 2021–2026.</li>
-                    <li><b>Clima & Drones:</b> condição de voo por polo, chuva 14d, vento/rajadas, solo 48h e comparativo.</li>
-                </ul>`,
-                [
-                    { label: 'Resumo Executivo', acao: 'perguntar', p1: 'Resumo executivo completo' },
-                    { label: 'Faltam Voar', acao: 'perguntar', p1: 'Quantos ha faltam voar?' },
-                    { label: 'Clima Agora', acao: 'perguntar', p1: 'Comparar 3 regiões' }
-                ],
-                null
-            );
+
+            const wrap = document.createElement('div');
+            wrap.className = 'space-y-3';
+            wrap.innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs text-xs text-slate-700 leading-relaxed">
+                    <div class="font-black text-slate-900 mb-1">Pergunta à IA • Painel Clealco</div>
+                    <p>Pergunte qualquer coisa sobre <b>voos</b>, <b>pós-plantio</b>, <b>backlog</b>, <b>falhas</b>, <b>créditos InfoRow</b> ou <b>clima</b> dos polos.</p>
+                </div>
+                <div id="chat-atalhos-iniciais" class="grid grid-cols-2 gap-1.5"></div>
+            `;
+            box.appendChild(wrap);
+
+            const grid = document.getElementById('chat-atalhos-iniciais');
+            const sugestoes = [
+                'Quantos ha faltam voar?',
+                'Resumo pós-plantio e falhas',
+                'Posso voar agora? (3 Polos)',
+                'Saldo InfoRow e resumo geral'
+            ];
+            if (grid) {
+                sugestoes.forEach(txt => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'text-left text-[11px] font-semibold p-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer transition leading-snug shadow-2xs';
+                    b.innerText = txt;
+                    b.addEventListener('click', () => enviarPerguntaChatbot(txt));
+                    grid.appendChild(b);
+                });
+            }
         }
 
         function adicionarMensagemUsuario(texto) {
@@ -10538,7 +10526,7 @@
             if (!box) return;
             const row = document.createElement('div');
             row.className = 'flex justify-end';
-            row.innerHTML = `<div class="max-w-[85%] bg-slate-900 text-white px-3 py-2 rounded-2xl rounded-br-sm text-xs font-medium shadow-xs">${escapeHtml(texto)}</div>`;
+            row.innerHTML = `<div class="chat-bubble-user max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm text-xs font-medium shadow-xs">${escapeHtml(texto)}</div>`;
             box.appendChild(row);
             box.scrollTop = box.scrollHeight;
         }
@@ -11744,32 +11732,24 @@
         <svg class="w-5 h-5 sm:w-6 sm:h-6 transform group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
     </button>
 
-    <!-- ================= ASSISTENTE OPERACIONAL LOCAL CLEALCO (CHATBOT) ================= -->
-    <button type="button" id="btn-chatbot-clealco" onclick="toggleChatbotClealco()" title="Abrir Assistente Operacional Clealco" class="hidden no-print fixed bottom-20 right-5 sm:right-6 z-[9500] bg-slate-900 hover:bg-slate-800 active:scale-95 text-white px-3.5 py-2.5 rounded-full shadow-2xl border border-slate-700 flex items-center gap-2 cursor-pointer transition-all duration-200">
+    <!-- ================= BOTÃO E JANELA PERGUNTA À IA CLEALCO ================= -->
+    <button type="button" id="btn-chatbot-clealco" onclick="toggleChatbotClealco()" title="Abrir Pergunta à IA" class="hidden no-print fixed bottom-20 right-5 sm:right-6 z-[9500] px-4 py-2.5 rounded-full shadow-2xl border flex items-center gap-2 cursor-pointer transition-all duration-200 active:scale-95">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
-        <span class="text-xs font-black tracking-wide">Assistente</span>
+        <span class="text-xs font-black tracking-wide">Pergunta à IA</span>
     </button>
 
-    <div id="painel-chatbot-clealco" class="hidden no-print fixed bottom-4 right-3 sm:bottom-6 sm:right-6 w-[calc(100vw-24px)] sm:w-[420px] h-[80vh] max-h-[630px] bg-white border border-slate-200 rounded-2xl shadow-2xl z-[9700] flex flex-col overflow-hidden">
-        <!-- Cabeçalho -->
-        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-sm font-black text-emerald-300 flex-shrink-0">
-                    IA
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h3 class="text-xs sm:text-sm font-black tracking-wide truncate">Assistente Clealco</h3>
-                        <span id="chat-badge-modo" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Local</span>
-                    </div>
-                    <p class="text-[10px] text-slate-300 truncate">Voos, Pós-Plantio, Falhas, InfoRow e Clima</p>
-                </div>
+    <div id="painel-chatbot-clealco" class="hidden no-print fixed bottom-4 right-3 sm:bottom-6 sm:right-6 w-[calc(100vw-24px)] sm:w-[390px] h-[76vh] max-h-[580px] bg-white border border-slate-200 rounded-2xl shadow-2xl z-[9700] flex flex-col overflow-hidden">
+        <!-- Cabeçalho limpo -->
+        <div id="chat-header-bar" class="px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0 border-b">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+                <h3 id="chat-header-title" class="text-sm font-black tracking-wide whitespace-nowrap">Pergunta à IA</h3>
+                <span id="chat-badge-modo" class="px-1.5 py-0.5 rounded text-[9px] font-bold border">Gemini</span>
             </div>
-            <div class="flex items-center gap-1 flex-shrink-0">
-                <button type="button" onclick="toggleConfigWorkerChat()" title="Configurar URL do Cloudflare Worker (IA Generativa)" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer transition">Config IA</button>
-                <button type="button" onclick="enviarPerguntaChatbot('Ajuda / O que você faz?')" title="Ver comandos e opções" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition">Ajuda</button>
-                <button type="button" onclick="limparChatbotClealco()" title="Reiniciar conversa" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition">Limpar</button>
-                <button type="button" onclick="toggleChatbotClealco(false)" title="Fechar assistente (ESC)" class="text-slate-300 hover:text-white hover:bg-slate-800 px-2 py-1 rounded-lg text-xs font-black cursor-pointer transition">✕</button>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" onclick="toggleConfigWorkerChat()" title="Configurar endpoint do Worker" class="chat-header-pill text-[11px] font-bold px-2 py-1 rounded-lg cursor-pointer transition">⚙</button>
+                <button type="button" onclick="limparChatbotClealco()" title="Nova conversa" class="chat-header-pill text-[10px] font-bold px-2.5 py-1 rounded-lg cursor-pointer transition">Limpar</button>
+                <button type="button" onclick="toggleChatbotClealco(false)" title="Fechar (ESC)" class="chat-header-pill text-xs font-black px-2 py-1 rounded-lg cursor-pointer transition">✕</button>
             </div>
         </div>
 
@@ -11785,25 +11765,14 @@
             </div>
         </div>
 
-        <!-- Categorias rápidas -->
-        <div class="bg-slate-50 border-b border-slate-200 px-3 py-2 flex-shrink-0 space-y-1.5">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                <button type="button" onclick="selecionarCategoriaChipsChat('pos_voos')" id="chat-cat-pos_voos" class="chat-cat-btn text-[10px] font-black px-2.5 py-1 rounded-lg border border-slate-900 bg-slate-900 text-white whitespace-nowrap cursor-pointer transition">Pós-Plantio & Voos</button>
-                <button type="button" onclick="selecionarCategoriaChipsChat('falhas')" id="chat-cat-falhas" class="chat-cat-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer transition">Falhas</button>
-                <button type="button" onclick="selecionarCategoriaChipsChat('clima')" id="chat-cat-clima" class="chat-cat-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer transition">Clima & Drones</button>
-                <button type="button" onclick="selecionarCategoriaChipsChat('extras')" id="chat-cat-extras" class="chat-cat-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer transition">Extras</button>
-            </div>
-            <div id="chat-chips-sugestoes" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-        </div>
-
         <!-- Histórico de Mensagens -->
-        <div id="chat-mensagens" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50/50 text-xs text-slate-800"></div>
+        <div id="chat-mensagens" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50/70 text-xs text-slate-800"></div>
 
         <!-- Entrada de Texto -->
         <form id="form-chatbot-clealco" onsubmit="submeterFormularioChatbot(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 flex-shrink-0">
-            <input type="text" id="input-chatbot-clealco" autocomplete="off" placeholder="Ex: Quantos ha faltam voar? FA 200? Posso voar em Queiroz?"
+            <input type="text" id="input-chatbot-clealco" autocomplete="off" placeholder="Digite sua pergunta sobre o painel..."
                    class="flex-1 text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition">
-            <button type="submit" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-black px-3.5 py-2 rounded-xl cursor-pointer transition flex-shrink-0">
+            <button type="submit" id="chat-send-btn" class="active:scale-95 text-xs font-black px-3.5 py-2 rounded-xl cursor-pointer transition flex-shrink-0">
                 Enviar
             </button>
         </form>
