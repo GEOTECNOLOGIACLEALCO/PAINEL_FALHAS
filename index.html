@@ -10381,9 +10381,72 @@
             ]
         };
 
+        const CHAT_AI_WORKER_URL_PADRAO = '';
+        const CHAT_STORAGE_WORKER_KEY = 'clealco_ai_worker_url';
         const chatTextosCopiar = {};
+        let chatHistoricoIA = [];
         let chatMsgSeq = 0;
         let chatInicializado = false;
+
+        function obterUrlWorkerChatbot() {
+            try {
+                const salva = (localStorage.getItem(CHAT_STORAGE_WORKER_KEY) || '').trim();
+                if (salva) return salva;
+            } catch (e) {}
+            return (CHAT_AI_WORKER_URL_PADRAO || '').trim();
+        }
+
+        function atualizarBadgeModoChatbot() {
+            const badge = document.getElementById('chat-badge-modo');
+            const url = obterUrlWorkerChatbot();
+            if (!badge) return;
+            if (url) {
+                badge.innerText = 'IA Gemini';
+                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30';
+            } else {
+                badge.innerText = 'Local';
+                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            }
+        }
+
+        function toggleConfigWorkerChat(forceState) {
+            const bar = document.getElementById('chat-config-bar');
+            const inp = document.getElementById('input-chat-worker-url');
+            if (!bar) return;
+            const abrir = (typeof forceState === 'boolean') ? forceState : bar.classList.contains('hidden');
+            if (abrir) {
+                bar.classList.remove('hidden');
+                if (inp) inp.value = obterUrlWorkerChatbot();
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function salvarUrlWorkerChatbot() {
+            const inp = document.getElementById('input-chat-worker-url');
+            if (!inp) return;
+            const val = (inp.value || '').trim();
+            try {
+                if (val) {
+                    if (!val.startsWith('https://') && !val.startsWith('http://')) {
+                        alert('Informe uma URL válida começando com https://');
+                        return;
+                    }
+                    localStorage.setItem(CHAT_STORAGE_WORKER_KEY, val);
+                } else {
+                    localStorage.removeItem(CHAT_STORAGE_WORKER_KEY);
+                }
+            } catch (e) {}
+            atualizarBadgeModoChatbot();
+            toggleConfigWorkerChat(false);
+            adicionarMensagemBot(
+                val
+                    ? `<div class="font-bold text-slate-900">IA Generativa conectada ao Worker</div><p class="text-[11px] text-slate-600 mt-0.5">As próximas perguntas usarão o modelo Gemini limitado aos dados do Painel Clealco, com contingência automática para o motor local.</p>`
+                    : `<div class="font-bold text-slate-900">Modo Local ativado</div><p class="text-[11px] text-slate-600 mt-0.5">URL do Worker removida. Consultas operando 100% no navegador.</p>`,
+                [],
+                null
+            );
+        }
 
         function chatNorm(s) {
             return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -10396,6 +10459,7 @@
         function habilitarChatbotClealco() {
             const btn = document.getElementById('btn-chatbot-clealco');
             if (btn) btn.classList.remove('hidden');
+            atualizarBadgeModoChatbot();
             if (!chatInicializado) {
                 chatInicializado = true;
                 selecionarCategoriaChipsChat('pos_voos');
@@ -10446,10 +10510,15 @@
         function limparChatbotClealco() {
             const box = document.getElementById('chat-mensagens');
             if (!box) return;
+            chatHistoricoIA = [];
             box.innerHTML = '';
+            const modoIA = !!obterUrlWorkerChatbot();
+            const desc = modoIA
+                ? 'Modo <b>IA Generativa (Gemini)</b> ativo e travado somente nos dados reais do Painel Clealco, com contingência automática offline.'
+                : 'Consulto instantaneamente os dados ativos do painel (100% local após login). Para ligar a IA Generativa, configure seu Cloudflare Worker em <b>Config IA</b>.';
             adicionarMensagemBot(
                 `<div class="font-black text-slate-900 mb-1">Assistente Operacional Clealco</div>
-                <p class="text-slate-600 leading-relaxed mb-2">Consulto instantaneamente os dados ativos do painel (100% local e seguro após login). Escolha um atalho acima ou pergunte diretamente sobre:</p>
+                <p class="text-slate-600 leading-relaxed mb-2">${desc}</p>
                 <ul class="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
                     <li><b>Pós-Plantio & Voos:</b> hectares que faltam voar, FA ou Fazenda, créditos InfoRow e postergados.</li>
                     <li><b>Falhas:</b> ranking das fazendas com maior índice, resumo da safra e histórico 2021–2026.</li>
@@ -11351,14 +11420,209 @@
             );
         }
 
+        function chatFormatarTextoIASeguro(texto) {
+            const safe = escapeHtml(String(texto || '').trim());
+            const linhas = safe.split(/\r?\n/);
+            return linhas.map(linha => {
+                const l = linha.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+                if (/^\s*[-*•]\s+/.test(l)) {
+                    return `<div class="pl-2.5 flex items-start gap-1.5"><span class="text-emerald-600 font-black">•</span><span>${l.replace(/^\s*[-*•]\s+/, '')}</span></div>`;
+                }
+                if (!l.trim()) return '<div class="h-1.5"></div>';
+                return `<div>${l}</div>`;
+            }).join('');
+        }
+
+        function chatSugerirAcoesParaTexto(texto) {
+            const q = chatNorm(texto);
+            const acoes = [];
+            const matches = chatBuscarFaOuFazenda(texto);
+            if (matches.length > 0) {
+                const m = matches[0];
+                const termo = m.fa || m.fazenda;
+                if (m.proc.length > 0) acoes.push({ label: 'Filtrar na Visão Geral', acao: 'buscar_visao', p1: termo });
+                if (m.backlog.length > 0) acoes.push({ label: 'Ver no Backlog', acao: 'buscar_backlog', p1: termo });
+            }
+            if (q.includes('backlog') || q.includes('faltam voar') || q.includes('falta voar')) {
+                acoes.push({ label: 'Abrir Backlog', acao: 'trocar_aba', p1: 'backlog' });
+            }
+            if (q.includes('pos plantio') || q.includes('pos-plantio') || q.includes('acompanhamento')) {
+                acoes.push({ label: 'Abrir Acompanhamento', acao: 'trocar_aba', p1: 'acompanhamento' });
+            }
+            if (q.includes('falha')) {
+                acoes.push({ label: 'Aba Falhas', acao: 'trocar_aba', p1: 'falhas' });
+            }
+            if (q.includes('clementina')) acoes.push({ label: 'Clima Clementina', acao: 'abrir_clima_polo', p1: 'clementina' });
+            else if (q.includes('queiroz')) acoes.push({ label: 'Clima Queiroz', acao: 'abrir_clima_polo', p1: 'queiroz' });
+            else if (q.includes('penapolis')) acoes.push({ label: 'Clima Penápolis', acao: 'abrir_clima_polo', p1: 'penapolis' });
+            else if (q.includes('clima') || q.includes('voar') || q.includes('chuva') || q.includes('vento') || q.includes('rajada') || q.includes('solo')) {
+                acoes.push({ label: 'Abrir Aba Clima', acao: 'trocar_aba', p1: 'clima' });
+            }
+            return acoes.slice(0, 3);
+        }
+
+        async function chatMontarContextoPainel(perguntaUsuario) {
+            const rPos = chatColetarResumoPosPlantio();
+            const bk = chatColetarResumoBacklog();
+            const rf = chatColetarResumoFalhas();
+            const post = (Array.isArray(dadosBase) ? dadosBase : []).filter(i => (i.linhas || '').toUpperCase().includes('POSTERGADO'));
+            const prontos = (typeof isAptoPosPlantio === 'function' && Array.isArray(dadosBase)) ? dadosBase.filter(isAptoPosPlantio) : [];
+            const faMatches = chatBuscarFaOuFazenda(perguntaUsuario);
+
+            const q = chatNorm(perguntaUsuario);
+            const incluirClimaDetalhado = q.includes('clementina') || q.includes('queiroz') || q.includes('penapolis') || q.includes('voar') || q.includes('clima') || q.includes('chuv') || q.includes('vento') || q.includes('rajada') || q.includes('solo') || q.includes('trafeg') || q.includes('previs') || q.includes('resumo') || q.includes('boletim') || q.includes('comparar');
+
+            let climaResumo = null;
+            if (incluirClimaDetalhado) {
+                const polos = q.includes('comparar') || q.includes('3 regioes') || q.includes('todas')
+                    ? ['clementina', 'queiroz', 'penapolis']
+                    : [extrairPoloPerguntaChat(q)];
+                const resClima = await Promise.all(polos.map(p => obterClimaPoloParaChat(p)));
+                climaResumo = resClima.map(c => ({
+                    polo: c.nome,
+                    semaforo_voo_drone: c.semaforo,
+                    vento_kmh: Number(c.vento.toFixed(1)),
+                    rajada_kmh: Number(c.rajada.toFixed(1)),
+                    direcao_vento: c.dirNome,
+                    chuva_hoje_mm: Number(c.chuvaHoje.toFixed(1)),
+                    prob_chuva_hoje_pct: c.probHoje,
+                    chuva_48h_mm: Number(c.chuva48h.toFixed(1)),
+                    trafegabilidade_solo: c.soloStatus,
+                    chuva_14d_mm: Number(c.chuva14d.toFixed(1)),
+                    chuva_mes_atual_mm: Number(c.chuvaMes.toFixed(1)),
+                    previsao_7d_mm: Number(c.chuva7d.toFixed(1)),
+                    melhor_janela_solar_hoje: c.melhoresHoras,
+                    temp_c: c.temp !== null ? Number(c.temp.toFixed(1)) : null,
+                    previsao_diaria: c.prevDias.slice(0, 5)
+                }));
+            } else if (window.DADOS_ARABLE_CLIMA) {
+                climaResumo = {
+                    estacoes_arable: (window.DADOS_ARABLE_CLIMA.estacoes || []).map(e => ({
+                        unidade: e.unidade, temp_atual: e.temp_atual, chuva_24h: e.chuva_24h, chuva_48h: e.chuva_48h,
+                        chuva_14d: e.chuva_14d, chuva_mes_atual: e.chuva_mes_atual, vento_kmh: e.vento_kmh, rajada_kmh: e.rajada_kmh
+                    }))
+                };
+            }
+
+            return {
+                data_compilacao: (window.DADOS_CLEALCO_EMBARCADOS && window.DADOS_CLEALCO_EMBARCADOS.data_compilacao) || '',
+                acompanhamento_2026: {
+                    metas_ha: rPos.metas,
+                    pos_plantio_oficial_bruno_ha: rPos.pos,
+                    voos_realizados_ha: rPos.voos,
+                    mosaico_processado_ha: rPos.mosaico
+                },
+                backlog_faltam_voar: {
+                    total_ha: Number(bk.total.toFixed(2)),
+                    proprias_ha: Number(bk.prop.toFixed(2)),
+                    terceiros_ha: Number(bk.terc.toFixed(2)),
+                    critico_ha: Number(bk.crit.toFixed(2)),
+                    atencao_ha: Number(bk.aten.toFixed(2)),
+                    no_prazo_ha: Number(bk.prazo.toFixed(2)),
+                    qtd_fas: bk.qtdFas,
+                    qtd_talhoes: bk.qtdTalhoes,
+                    top_12_fas_pendentes: bk.topFas.slice(0, 12).map(x => ({ fa: x.fa, fazenda: x.fazenda, ha: Number(x.ha.toFixed(2)), talhoes: x.talhoes, status: x.status }))
+                },
+                creditos_inforow: Number(typeof creditosInforow !== 'undefined' ? creditosInforow : 0) || 0,
+                postergados_2_corte: {
+                    qtd: post.length,
+                    area_ha: Number(post.reduce((s, x) => s + (parseNum(x.ha_voo) || parseNum(x.area_kml) || 0), 0).toFixed(2)),
+                    exemplos: post.slice(0, 8).map(x => ({ fa: x.fa, fazenda: x.fazenda, ha: x.ha_voo || x.area_kml }))
+                },
+                prontos_pos_plantio: {
+                    qtd: prontos.length,
+                    area_ha: Number(prontos.reduce((s, x) => s + (parseNum(x.ha_voo) || parseNum(x.area_kml) || 0), 0).toFixed(2))
+                },
+                ultimos_6_processamentos: (Array.isArray(dadosBase) ? dadosBase : []).slice(0, 6).map(x => ({
+                    fa: x.fa, fazenda: x.fazenda, ha_voo: x.ha_voo, data_proc: x.data_proc, tif: x.tif, linhas: x.linhas
+                })),
+                falhas_2026: {
+                    area_avaliada_ha: Number(rf.totalArea.toFixed(2)),
+                    total_talhoes: rf.totalTalhoes,
+                    km_linhas: Math.round(rf.totalL / 1000),
+                    media_geral_pct: Number(rf.pctGeral.toFixed(2)),
+                    proprias_pct: Number(rf.pctProp.toFixed(2)),
+                    terceiros_pct: Number(rf.pctTerc.toFixed(2)),
+                    padrao_aceitavel_limite_pct: 8.0,
+                    qtd_talhoes_acima_8pct: rf.criticos.length,
+                    top_12_fazendas_maior_falha: rf.fazendasRanking.slice(0, 12).map(f => ({
+                        fa: f.fa, fazenda: f.nome, tipo: f.tipo, area_ha: Number(f.area.toFixed(2)), talhoes: f.talhoes, falha_pct: Number(f.pct.toFixed(2))
+                    })),
+                    top_10_talhoes_criticos: rf.criticos.slice(0, 10).map(c => ({
+                        fa: c.fa, fazenda: c.nome, talhao: c.talhao, area_ha: Number(c.area.toFixed(2)), falha_pct: Number(c.pct.toFixed(2))
+                    }))
+                },
+                historico_falhas_anos: (window.DADOS_HISTORICO_FALHAS && window.DADOS_HISTORICO_FALHAS.resumo_anos) ? window.DADOS_HISTORICO_FALHAS.resumo_anos : {},
+                fas_ou_fazendas_consultadas: faMatches.map(m => ({
+                    fa: m.fa,
+                    fazenda: m.fazenda,
+                    tipo: m.tipo,
+                    processamentos: m.proc.slice(0, 10),
+                    backlog_pendente: m.backlog.slice(0, 15),
+                    falhas_2026: m.falhas.slice(0, 15).map(f => ({
+                        talhao: f.Talhao || f.talhao, area_ha: f.Area_Ha || f.area, linhas: f.Comp_Linhas || f.linhas, falhas: f.Comp_Falhas || f.falhas
+                    })),
+                    historico_anterior: m.hist.slice(0, 6)
+                })),
+                clima_e_drones: climaResumo
+            };
+        }
+
         async function enviarPerguntaChatbot(texto) {
             const pergunta = String(texto || '').trim();
             if (!pergunta) return;
             adicionarMensagemUsuario(pergunta);
-            await processarPerguntaChatbot(pergunta);
+
+            const urlWorker = obterUrlWorkerChatbot();
+            if (!urlWorker) {
+                await processarPerguntaChatbotLocal(pergunta);
+                return;
+            }
+
+            const loadingWrap = adicionarMensagemBot('<div class="text-slate-500 italic">Consultando IA do Painel Clealco...</div>', []);
+            try {
+                const contexto = await chatMontarContextoPainel(pergunta);
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 18000);
+                const resp = await fetch(urlWorker, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pergunta,
+                        contexto,
+                        historico: chatHistoricoIA.slice(-6)
+                    }),
+                    signal: ctrl.signal
+                });
+                clearTimeout(timer);
+
+                const data = await resp.json();
+                if (!resp.ok || !data || !data.ok || !data.resposta) {
+                    throw new Error((data && data.error) ? data.error : `HTTP ${resp.status}`);
+                }
+
+                if (loadingWrap && loadingWrap.parentNode) loadingWrap.parentNode.removeChild(loadingWrap);
+
+                chatHistoricoIA.push({ role: 'user', text: pergunta });
+                chatHistoricoIA.push({ role: 'model', text: data.resposta });
+                if (chatHistoricoIA.length > 6) chatHistoricoIA = chatHistoricoIA.slice(-6);
+
+                const htmlIA = `
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-700">Resposta IA • Painel Clealco</span>
+                        <span class="text-[9px] text-slate-400 font-semibold">${escapeHtml(data.modelo || 'gemini')}</span>
+                    </div>
+                    <div class="space-y-1 text-xs text-slate-800 leading-relaxed">${chatFormatarTextoIASeguro(data.resposta)}</div>
+                `;
+                adicionarMensagemBot(htmlIA, chatSugerirAcoesParaTexto(pergunta), data.resposta);
+            } catch (err) {
+                if (loadingWrap && loadingWrap.parentNode) loadingWrap.parentNode.removeChild(loadingWrap);
+                console.warn('Worker IA indisponível, acionando contingência local:', err);
+                await processarPerguntaChatbotLocal(pergunta);
+            }
         }
 
-        async function processarPerguntaChatbot(texto) {
+        async function processarPerguntaChatbotLocal(texto) {
             const q = chatNorm(texto);
 
             if (q.includes('ajuda') || q.includes('comando') || q.includes('o que voce faz') || q === 'menu') {
@@ -11496,15 +11760,28 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h3 class="text-xs sm:text-sm font-black tracking-wide truncate">Assistente Clealco</h3>
-                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Local</span>
+                        <span id="chat-badge-modo" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Local</span>
                     </div>
                     <p class="text-[10px] text-slate-300 truncate">Voos, Pós-Plantio, Falhas, InfoRow e Clima</p>
                 </div>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" onclick="toggleConfigWorkerChat()" title="Configurar URL do Cloudflare Worker (IA Generativa)" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer transition">Config IA</button>
                 <button type="button" onclick="enviarPerguntaChatbot('Ajuda / O que você faz?')" title="Ver comandos e opções" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition">Ajuda</button>
                 <button type="button" onclick="limparChatbotClealco()" title="Reiniciar conversa" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition">Limpar</button>
                 <button type="button" onclick="toggleChatbotClealco(false)" title="Fechar assistente (ESC)" class="text-slate-300 hover:text-white hover:bg-slate-800 px-2 py-1 rounded-lg text-xs font-black cursor-pointer transition">✕</button>
+            </div>
+        </div>
+
+        <!-- Barra Oculta de Configuração da URL do Cloudflare Worker -->
+        <div id="chat-config-bar" class="hidden bg-slate-800 text-white px-3 py-2 border-b border-slate-700 flex-shrink-0 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] text-slate-300">
+                <span class="font-bold">URL do Cloudflare Worker (IA Generativa):</span>
+                <button type="button" onclick="toggleConfigWorkerChat(false)" class="text-slate-400 hover:text-white cursor-pointer">Fechar</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <input type="url" id="input-chat-worker-url" placeholder="https://clealco-assistente-ia.seu-user.workers.dev" class="flex-1 text-[11px] bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+                <button type="button" onclick="salvarUrlWorkerChatbot()" class="bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg cursor-pointer transition">Salvar</button>
             </div>
         </div>
 
