@@ -78,6 +78,9 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 - O contexto real extraído em `chatMontarContextoPainel()` é enviado para `https://clealco-assistente-ia.fabianocastro93.workers.dev` (`W:\15-SETOR\FABIANO\Voo_e_processamentos_2.0\cloudflare_worker\worker.js`), onde `GEMINI_API_KEY` (Secret) e `GEMINI_MODEL=gemini-3.5-flash-lite` ficam protegidos na Cloudflare com CORS restrito e trava rígida apenas nos dados do painel.
 - Nunca expor chaves de API no `index.html`; em qualquer indisponibilidade de rede, o sistema cai automaticamente para `processarPerguntaChatbotLocal()`.
 
+### Regra 8: Confirmação Obrigatória de Backup em Alterações Grandes
+- Sempre que houver solicitação de alteração de grande porte (reestruturação visual/layout, arquitetura, segurança ou múltiplos arquivos críticos), perguntar primeiro ao usuário se deseja fazer um backup (cópia física + tag Git permanente) antes de aplicar as modificações no painel principal.
+
 ---
 
 ## 3. Comandos Rápidos com `pipeline_clealco.py`

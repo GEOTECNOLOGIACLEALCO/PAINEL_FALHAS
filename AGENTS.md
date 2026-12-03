@@ -85,9 +85,9 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 - Todo texto ou input digitado pelo usuário (como termos de busca e filtros do Backlog) deve ser tratado com `escapeHtml()` antes de ser inserido no DOM via `innerHTML`, eliminando riscos de Cross-Site Scripting (DOM XSS).
 - O modal de desbloqueio com senha deve operar com rate limiting (máximo de 5 tentativas consecutivas com bloqueio de 60 segundos) e um atraso deliberado de 400ms para mitigar ataques de enumeração e força bruta por análise de temporização (timing attacks).
 
-### 📦 Regra 8: Proteção de Planilhas Sensíveis e Backups Físicos
+### 📦 Regra 8: Proteção de Planilhas Sensíveis e Confirmação Obrigatória de Backup
 - Planilhas de planejamento com dados cadastrais de parceiros (`doc_planilhas/`) são restritas ao ambiente corporativo interno (`W:\15-SETOR\FABIANO\Voo_e_processamentos_2.0\Doc\Backup_Planilhas_Plantio_2026\`) e não devem ser rastreadas pelo Git.
-- Antes de qualquer modificação de grande porte na segurança ou arquitetura, deve ser gerado um backup físico completo em pasta dedicada e gravada uma tag Git permanente (ex: `backup-pre-seguranca`).
+- **PERGUNTA OBRIGATÓRIA ANTES DE ALTERAÇÃO GRANDE:** Sempre que uma solicitação envolver modificação de grande porte (layout/estrutura do painel, arquitetura, segurança, fluxos críticos ou múltiplos blocos do sistema), o agente **DEVE perguntar ao usuário antes de editar** se deseja gerar/atualizar o backup (cópia física dedicada + tag Git permanente, ex: `backup-pre-alteracao`) e aguardar a confirmação.
 
 ### 🧬 Regra 9: Autocura e Resiliência da Base (dados.xlsx)
 - O backend `2.0importos.py` lê as planilhas de planejamento diretamente de `W:\15-SETOR\FABIANO\Voo_e_processamentos_2.0\Doc\Backup_Planilhas_Plantio_2026` (com fallback ao backup mestre), preserva a aba `POSTERGADOS_2_CORTE` em `dados.xlsx` e filtra CSVs em `2026\Falhas` exigindo código numérico de FA (`^\d+`).
