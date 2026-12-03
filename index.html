@@ -529,6 +529,9 @@
             flex-shrink: 0;
             width: 22px;
             text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* Ocultar sidebar no modo TV e na impressão */
@@ -674,35 +677,35 @@
                 <span class="sidebar-section-title text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 py-1 block">Navegação</span>
                 
                 <button class="sidebar-btn tab-btn active" onclick="trocarAba('dashboard')" title="Visão Geral">
-                    <span class="sidebar-icon">🛸</span>
+                    <span class="sidebar-icon text-red-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="rgba(220,38,38,0.16)"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
                     <span class="sidebar-text truncate">Visão Geral</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('acompanhamento')" title="Acompanhamento">
-                    <span class="sidebar-icon">📊</span>
+                    <span class="sidebar-icon text-emerald-500"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="4" height="10" rx="1" fill="rgba(16,185,129,0.16)"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="7" width="4" height="13" rx="1"/></svg></span>
                     <span class="sidebar-text truncate">Acompanhamento</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('falhas')" title="Falhas de Plantio">
-                    <span class="sidebar-icon">📉</span>
+                    <span class="sidebar-icon text-amber-500"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L8 4M12 20L16 4"/><path d="M17 17l3 3m0-3l-3 3"/><path d="M3 12h10" stroke-dasharray="2 2"/></svg></span>
                     <span class="sidebar-text truncate">Falhas de Plantio</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('historico_falhas')" title="Histórico de Falhas (2021 - 2026)">
-                    <span class="sidebar-icon">📊</span>
+                    <span class="sidebar-icon text-blue-500"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
                     <span class="sidebar-text truncate">Histórico Falhas</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('backlog')" title="Backlog (Faltam Voar)">
-                    <span class="sidebar-icon">✈️</span>
+                    <span class="sidebar-icon text-indigo-500"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M6 6l4.2 4.2M18 6l-4.2 4.2M6 18l4.2-4.2M18 18l-4.2-4.2"/><circle cx="4.5" cy="4.5" r="2.1"/><circle cx="19.5" cy="4.5" r="2.1"/><circle cx="4.5" cy="19.5" r="2.1"/><circle cx="19.5" cy="19.5" r="2.1"/></svg></span>
                     <span class="sidebar-text truncate">Backlog (Faltam Voar)</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('mapa')" title="Mapa de Voos">
-                    <span class="sidebar-icon">🗺️</span>
+                    <span class="sidebar-icon text-teal-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" fill="rgba(13,148,136,0.12)"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
                     <span class="sidebar-text truncate">Mapa de Voos</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('clima')" title="Clima & Chuvas">
-                    <span class="sidebar-icon">🌧️</span>
+                    <span class="sidebar-icon text-sky-500"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" fill="rgba(14,165,233,0.12)"/><path d="M8 19v2M12 17v3M16 19v2"/></svg></span>
                     <span class="sidebar-text truncate">Clima & Chuvas</span>
                 </button>
                 <button class="sidebar-btn tab-btn" onclick="trocarAba('mapas_safra')" title="Mapas de Safra">
-                    <span class="sidebar-icon">📑</span>
+                    <span class="sidebar-icon text-slate-500"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
                     <span class="sidebar-text truncate">Mapas de Safra</span>
                 </button>
             </div>
@@ -714,28 +717,28 @@
                 <span class="sidebar-section-title text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 py-1 block">Ferramentas</span>
 
                 <button onclick="forcarLimpezaCacheEAtualizar()" id="btn-limpar-cache" class="sidebar-btn hover:text-emerald-700" title="Atualizar Dados e Limpar Cache">
-                    <span class="sidebar-icon text-emerald-600">🔄</span>
+                    <span class="sidebar-icon text-emerald-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
                     <span class="sidebar-text truncate">Atualizar Dados</span>
                 </button>
                 <button onclick="acionarInstalacaoApp()" id="btn-instalar-app" class="sidebar-btn hover:text-blue-700" title="Instalar no Celular, Tablet ou PC">
-                    <span class="sidebar-icon text-blue-600">📲</span>
+                    <span class="sidebar-icon text-blue-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg></span>
                     <span class="sidebar-text truncate">Instalar App</span>
                 </button>
                 <button onclick="toggleModoTV()" id="btn-modo-tv" class="sidebar-btn hover:text-purple-700" title="Modo Apresentação TV">
-                    <span class="sidebar-icon text-purple-600">📺</span>
+                    <span class="sidebar-icon text-purple-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
                     <span class="sidebar-text truncate">Modo TV</span>
                 </button>
                 <button onclick="gerarPDFExecutivo()" class="sidebar-btn hover:text-slate-900" title="Imprimir / Salvar PDF Executivo">
-                    <span class="sidebar-icon text-slate-600">🖨️</span>
+                    <span class="sidebar-icon text-slate-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></span>
                     <span class="sidebar-text truncate">PDF Executivo</span>
                 </button>
                 <button onclick="document.getElementById('file-input').click()" class="sidebar-btn hover:text-red-700 bg-red-50/50" title="Importar Planilha Excel Manual">
-                    <span class="sidebar-icon text-red-600">📁</span>
+                    <span class="sidebar-icon text-red-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="rgba(220,38,38,0.10)"/><path d="M12 11v6m0-6l-2.5 2.5M12 11l2.5 2.5"/></svg></span>
                     <span class="sidebar-text truncate font-bold text-red-600">Importar Planilha</span>
                 </button>
                 <input type="file" id="file-input" accept=".xlsx, .xls" class="hidden" onchange="carregarArquivoManual(event)">
                 <button onclick="bloquearPainel()" class="sidebar-btn hover:text-amber-800 text-amber-700 hover:bg-amber-50" title="Bloquear Painel / Sair da Sessão">
-                    <span class="sidebar-icon">🔒</span>
+                    <span class="sidebar-icon text-amber-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" fill="rgba(217,119,6,0.12)"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
                     <span class="sidebar-text truncate font-medium">Bloquear Acesso</span>
                 </button>
             </div>
@@ -4076,7 +4079,10 @@
             const btnTop = document.getElementById('btn-limpar-cache');
             const btnRec = document.getElementById('btn-recarregar');
             if (btnTop) {
-                btnTop.innerHTML = '⏳ <span>Limpando...</span>';
+                const lblTop = btnTop.querySelector('.sidebar-text');
+                const icoTop = btnTop.querySelector('.sidebar-icon svg');
+                if (lblTop) lblTop.innerText = 'Limpando...';
+                if (icoTop) icoTop.classList.add('animate-spin');
                 btnTop.classList.add('opacity-75');
             }
             if (btnRec) btnRec.classList.add('animate-spin');
@@ -4150,14 +4156,20 @@
 
             if (modoTVAtivo) {
                 body.classList.add('modo-tv');
-                if (btn) btn.innerHTML = '📺 <span>Sair da TV</span>';
+                if (btn) {
+                    const lblTv = btn.querySelector('.sidebar-text');
+                    if (lblTv) lblTv.innerText = 'Sair da TV';
+                }
                 if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
                     document.documentElement.requestFullscreen().catch(() => {});
                 }
                 iniciarCicloTV();
             } else {
                 body.classList.remove('modo-tv');
-                if (btn) btn.innerHTML = '📺 <span>Modo TV</span>';
+                if (btn) {
+                    const lblTv = btn.querySelector('.sidebar-text');
+                    if (lblTv) lblTv.innerText = 'Modo TV';
+                }
                 if (document.exitFullscreen && document.fullscreenElement) {
                     document.exitFullscreen().catch(() => {});
                 }
