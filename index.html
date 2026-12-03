@@ -4438,6 +4438,32 @@
             document.getElementById('bar-meta-geral').style.width = pctG + '%';
             document.getElementById('pct-meta-geral').innerText = pctG.replace('.', ',') + '% atingido';
 
+            // Card Atingimento de Metas 2026 (Modelo 1: Donut Consolidado + Barras Detalhadas)
+            const elTelDonutRing = document.getElementById('tel-donut-cons-ring');
+            const elTelDonutPct = document.getElementById('tel-donut-cons-pct');
+            const elTelDonutSub = document.getElementById('tel-donut-cons-sub');
+            if (elTelDonutRing) {
+                const circCons = 289.03; // 2 * Math.PI * 46
+                elTelDonutRing.setAttribute('stroke-dasharray', `${(circCons * Math.min(100, parseFloat(pctG)) / 100).toFixed(2)} ${circCons}`);
+            }
+            if (elTelDonutPct) elTelDonutPct.innerText = pctG.replace('.', ',') + '%';
+            if (elTelDonutSub) elTelDonutSub.innerText = `${Math.round(haGeral).toLocaleString('pt-BR')} / ${Math.round(metaGeral).toLocaleString('pt-BR')} ha`;
+
+            const fmtHa = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const elTelPctP = document.getElementById('tel-pct-prop');
+            const elTelBarP = document.getElementById('tel-bar-prop');
+            const elTelSubP = document.getElementById('tel-sub-prop');
+            if (elTelPctP) elTelPctP.innerText = pctP.replace('.', ',') + '%';
+            if (elTelBarP) elTelBarP.style.width = pctP + '%';
+            if (elTelSubP) elTelSubP.innerText = `${fmtHa(haProp)} ha realizado · Falta ${fmtHa(faltaProp)} ha`;
+
+            const elTelPctT = document.getElementById('tel-pct-terc');
+            const elTelBarT = document.getElementById('tel-bar-terc');
+            const elTelSubT = document.getElementById('tel-sub-terc');
+            if (elTelPctT) elTelPctT.innerText = pctT.replace('.', ',') + '%';
+            if (elTelBarT) elTelBarT.style.width = pctT + '%';
+            if (elTelSubT) elTelSubT.innerText = `${fmtHa(haTerc)} ha realizado · Falta ${fmtHa(faltaTerc)} ha`;
+
             atualizarContadorPosPlantio();
             filtrarLista();
         }
@@ -10512,10 +10538,7 @@
                 }
             }
 
-            // 2. Anéis Concêntricos de Metas
-            const metaCfg = (typeof dadosMetas !== 'undefined' && dadosMetas && dadosMetas['2026']) ? dadosMetas['2026'] : {};
-            const metaP = parseNum(metaCfg.acompanhamento_propria) || 3374.33;
-            const metaT = parseNum(metaCfg.acompanhamento_terceiros) || 11970.41;
+            // 2. Coleta áreas/falhas da base de falhas para velocímetros e tabela monitorada
             let fPropA = 0, fPropL = 0, fPropF = 0;
             let fTercA = 0, fTercL = 0, fTercF = 0;
             const mapaFaz = new Map();
@@ -10538,30 +10561,6 @@
                 const it = mapaFaz.get(key);
                 it.area += area; it.lin += lin; it.fal += fal;
             });
-
-            const pctMetaP = Math.min(100, (fPropA / metaP) * 100);
-            const pctMetaT = Math.min(100, (fTercA / metaT) * 100);
-            const rPropO = document.getElementById('tel-ring-prop-outer');
-            const rPropI = document.getElementById('tel-ring-prop-inner');
-            const rTercO = document.getElementById('tel-ring-terc-outer');
-            const rTercI = document.getElementById('tel-ring-terc-inner');
-            if (rPropO) rPropO.setAttribute('stroke-dasharray', `${(263.89 * pctMetaP / 100).toFixed(1)} 264`);
-            if (rPropI) rPropI.setAttribute('stroke-dasharray', `${(182.21 * Math.min(100, pctMetaP + 10) / 100).toFixed(1)} 183`);
-            if (rTercO) rTercO.setAttribute('stroke-dasharray', `${(263.89 * pctMetaT / 100).toFixed(1)} 264`);
-            if (rTercI) rTercI.setAttribute('stroke-dasharray', `${(182.21 * pctMetaT / 100).toFixed(1)} 183`);
-
-            const tRingP = document.getElementById('tel-ring-prop-txt');
-            const tRingT = document.getElementById('tel-ring-terc-txt');
-            if (tRingP) tRingP.innerText = Math.round(pctMetaP) + '%';
-            if (tRingT) tRingT.innerText = Math.round(pctMetaT) + '%';
-            const elTelPctP = document.getElementById('tel-pct-prop');
-            const elTelBarP = document.getElementById('tel-bar-prop');
-            const elTelPctT = document.getElementById('tel-pct-terc');
-            const elTelBarT = document.getElementById('tel-bar-terc');
-            if (elTelPctP) elTelPctP.innerText = pctMetaP.toFixed(1).replace('.', ',') + '%';
-            if (elTelBarP) elTelBarP.style.width = pctMetaP.toFixed(1) + '%';
-            if (elTelPctT) elTelPctT.innerText = pctMetaT.toFixed(1).replace('.', ',') + '%';
-            if (elTelBarT) elTelBarT.style.width = pctMetaT.toFixed(1) + '%';
 
             // 3. KPI Falha Real e 3 Velocímetros
             const totL = fPropL + fTercL;
