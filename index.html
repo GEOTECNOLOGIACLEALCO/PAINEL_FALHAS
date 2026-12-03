@@ -6661,16 +6661,22 @@
             }, 300);
         }
 
-        // Listener de tecla ESC para sair da Tela Cheia
+        // Listener de tecla ESC para sair da Tela Cheia ou fechar Assistente
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 const wrapper = document.getElementById('mapa-wrapper');
                 if (wrapper && wrapper.classList.contains('mapa-fullscreen-mode')) {
                     toggleTelaCheiaMapa();
+                    return;
                 }
                 const cardRadar = document.getElementById('card-radar-clima');
                 if (cardRadar && cardRadar.classList.contains('mapa-fullscreen-mode')) {
                     toggleTelaCheiaRadarMapa();
+                    return;
+                }
+                const chatPanel = document.getElementById('painel-chatbot-clealco');
+                if (chatPanel && !chatPanel.classList.contains('hidden')) {
+                    toggleChatbotClealco(false);
                 }
             }
         });
@@ -10340,6 +10346,1119 @@
                     window.location.reload();
                 }
             });
+        }
+
+        // ================= ASSISTENTE OPERACIONAL LOCAL CLEALCO (CHATBOT) =================
+        const CHAT_CATEGORIAS = {
+            pos_voos: [
+                'Quantos ha faltam voar?',
+                'Qual o saldo de créditos InfoRow?',
+                'Resumo do Pós-Plantio',
+                'Situação da FA 200 / Terra Nova III',
+                'Postergados 2º corte',
+                'Prontos p/ Pós-Plantio'
+            ],
+            falhas: [
+                'Quais fazendas têm maior índice de falhas?',
+                'Resumo das falhas da safra',
+                'Talhões acima de 8%',
+                'Histórico de falhas (2021-2026)'
+            ],
+            clima: [
+                'Posso voar agora em Clementina?',
+                'Posso voar agora em Queiroz?',
+                'Posso voar agora em Penápolis?',
+                'Quanto choveu nos últimos 14 dias?',
+                'Rajada de vento e trafegabilidade',
+                'Previsão próximos 7 dias',
+                'Comparar 3 regiões'
+            ],
+            extras: [
+                'Resumo executivo completo',
+                'Últimos voos processados',
+                'Melhor horário de voo hoje',
+                'Ajuda / O que você faz?'
+            ]
+        };
+
+        const chatTextosCopiar = {};
+        let chatMsgSeq = 0;
+        let chatInicializado = false;
+
+        function chatNorm(s) {
+            return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+
+        function chatFmt(v, dec = 2) {
+            return (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        }
+
+        function habilitarChatbotClealco() {
+            const btn = document.getElementById('btn-chatbot-clealco');
+            if (btn) btn.classList.remove('hidden');
+            if (!chatInicializado) {
+                chatInicializado = true;
+                selecionarCategoriaChipsChat('pos_voos');
+                limparChatbotClealco();
+            }
+        }
+
+        function toggleChatbotClealco(forceState) {
+            const painel = document.getElementById('painel-chatbot-clealco');
+            const btn = document.getElementById('btn-chatbot-clealco');
+            if (!painel) return;
+            const abrir = (typeof forceState === 'boolean') ? forceState : painel.classList.contains('hidden');
+            if (abrir) {
+                painel.classList.remove('hidden');
+                if (btn) btn.classList.add('hidden');
+                setTimeout(() => {
+                    const inp = document.getElementById('input-chatbot-clealco');
+                    if (inp) inp.focus();
+                }, 80);
+            } else {
+                painel.classList.add('hidden');
+                if (btn) btn.classList.remove('hidden');
+            }
+        }
+
+        function selecionarCategoriaChipsChat(cat) {
+            document.querySelectorAll('.chat-cat-btn').forEach(b => {
+                b.className = 'chat-cat-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer transition';
+            });
+            const ativa = document.getElementById('chat-cat-' + cat);
+            if (ativa) {
+                ativa.className = 'chat-cat-btn text-[10px] font-black px-2.5 py-1 rounded-lg border border-slate-900 bg-slate-900 text-white whitespace-nowrap cursor-pointer transition';
+            }
+            const box = document.getElementById('chat-chips-sugestoes');
+            if (!box) return;
+            const lista = CHAT_CATEGORIAS[cat] || CHAT_CATEGORIAS.pos_voos;
+            box.innerHTML = '';
+            lista.forEach(txt => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'text-[10px] font-semibold px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 whitespace-nowrap cursor-pointer transition';
+                b.innerText = txt;
+                b.addEventListener('click', () => enviarPerguntaChatbot(txt));
+                box.appendChild(b);
+            });
+        }
+
+        function limparChatbotClealco() {
+            const box = document.getElementById('chat-mensagens');
+            if (!box) return;
+            box.innerHTML = '';
+            adicionarMensagemBot(
+                `<div class="font-black text-slate-900 mb-1">Assistente Operacional Clealco</div>
+                <p class="text-slate-600 leading-relaxed mb-2">Consulto instantaneamente os dados ativos do painel (100% local e seguro após login). Escolha um atalho acima ou pergunte diretamente sobre:</p>
+                <ul class="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
+                    <li><b>Pós-Plantio & Voos:</b> hectares que faltam voar, FA ou Fazenda, créditos InfoRow e postergados.</li>
+                    <li><b>Falhas:</b> ranking das fazendas com maior índice, resumo da safra e histórico 2021–2026.</li>
+                    <li><b>Clima & Drones:</b> condição de voo por polo, chuva 14d, vento/rajadas, solo 48h e comparativo.</li>
+                </ul>`,
+                [
+                    { label: 'Resumo Executivo', acao: 'perguntar', p1: 'Resumo executivo completo' },
+                    { label: 'Faltam Voar', acao: 'perguntar', p1: 'Quantos ha faltam voar?' },
+                    { label: 'Clima Agora', acao: 'perguntar', p1: 'Comparar 3 regiões' }
+                ],
+                null
+            );
+        }
+
+        function adicionarMensagemUsuario(texto) {
+            const box = document.getElementById('chat-mensagens');
+            if (!box) return;
+            const row = document.createElement('div');
+            row.className = 'flex justify-end';
+            row.innerHTML = `<div class="max-w-[85%] bg-slate-900 text-white px-3 py-2 rounded-2xl rounded-br-sm text-xs font-medium shadow-xs">${escapeHtml(texto)}</div>`;
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function adicionarMensagemBot(htmlCorpo, acoes = [], textoCopiar = null) {
+            const box = document.getElementById('chat-mensagens');
+            if (!box) return null;
+            chatMsgSeq += 1;
+            const msgId = 'chat-msg-' + chatMsgSeq;
+            if (textoCopiar) chatTextosCopiar[msgId] = textoCopiar;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'flex justify-start';
+
+            const card = document.createElement('div');
+            card.className = 'max-w-[95%] w-full bg-white border border-slate-200 rounded-2xl rounded-bl-sm p-3 shadow-xs space-y-2';
+            card.innerHTML = `<div class="text-xs text-slate-800 leading-relaxed">${htmlCorpo}</div>`;
+
+            if ((acoes && acoes.length > 0) || textoCopiar) {
+                const bar = document.createElement('div');
+                bar.className = 'pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5';
+                (acoes || []).forEach(a => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 cursor-pointer transition';
+                    b.innerText = a.label;
+                    b.addEventListener('click', () => executarAcaoChat(a.acao, a.p1, a.p2));
+                    bar.appendChild(b);
+                });
+                if (textoCopiar) {
+                    const bc = document.createElement('button');
+                    bc.type = 'button';
+                    bc.className = 'ml-auto text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer transition';
+                    bc.innerText = 'Copiar texto';
+                    bc.addEventListener('click', () => copiarRespostaChat(msgId, bc));
+                    bar.appendChild(bc);
+                }
+                card.appendChild(bar);
+            }
+
+            wrap.appendChild(card);
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+            return wrap;
+        }
+
+        function copiarRespostaChat(msgId, btn) {
+            const txt = chatTextosCopiar[msgId];
+            if (!txt) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => {
+                    const orig = btn.innerText;
+                    btn.innerText = 'Copiado!';
+                    setTimeout(() => { btn.innerText = orig; }, 1600);
+                }).catch(() => {});
+            }
+        }
+
+        function executarAcaoChat(acao, p1, p2) {
+            if (acao === 'trocar_aba') {
+                if (typeof trocarAba === 'function') trocarAba(p1);
+            } else if (acao === 'buscar_visao') {
+                if (typeof trocarAba === 'function') trocarAba('dashboard');
+                if (typeof setFiltro === 'function') {
+                    const btnTodos = Array.from(document.querySelectorAll('.filtro-pill')).find(el => (el.getAttribute('onclick') || '').includes("'todos'"));
+                    setFiltro('todos', btnTodos || null);
+                }
+                const inp = document.getElementById('input-busca');
+                if (inp) {
+                    inp.value = p1 || '';
+                    if (typeof filtrarLista === 'function') filtrarLista();
+                    setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+                }
+            } else if (acao === 'buscar_backlog') {
+                if (typeof trocarAba === 'function') trocarAba('backlog');
+                const inpBk = document.getElementById('input-busca-backlog');
+                if (inpBk) {
+                    inpBk.value = p1 || '';
+                    if (typeof renderizarBacklog === 'function') renderizarBacklog();
+                }
+            } else if (acao === 'abrir_clima_polo') {
+                if (typeof trocarAba === 'function') trocarAba('clima');
+                if (p1 && typeof selecionarPoloClima === 'function') {
+                    setTimeout(() => selecionarPoloClima(p1), 100);
+                }
+            } else if (acao === 'filtro_pos_plantio') {
+                if (typeof trocarAba === 'function') trocarAba('dashboard');
+                if (typeof ativarFiltroPosPlantio === 'function') setTimeout(() => ativarFiltroPosPlantio(), 100);
+            } else if (acao === 'filtro_postergados') {
+                if (typeof trocarAba === 'function') trocarAba('dashboard');
+                const pill = document.getElementById('pill-postergados');
+                if (typeof setFiltro === 'function') setTimeout(() => setFiltro('postergados_2_corte', pill || null), 100);
+            } else if (acao === 'abrir_boletim') {
+                if (typeof abrirModalBoletimDiario === 'function') abrirModalBoletimDiario();
+            } else if (acao === 'abrir_pdf') {
+                if (typeof gerarPDFExecutivo === 'function') gerarPDFExecutivo();
+            } else if (acao === 'perguntar') {
+                enviarPerguntaChatbot(p1);
+            }
+        }
+
+        function submeterFormularioChatbot(ev) {
+            if (ev) ev.preventDefault();
+            const inp = document.getElementById('input-chatbot-clealco');
+            if (!inp) return;
+            const txt = (inp.value || '').trim();
+            if (!txt) return;
+            inp.value = '';
+            enviarPerguntaChatbot(txt);
+        }
+
+        function chatColetarResumoPosPlantio() {
+            const metaCfg = (typeof dadosMetas !== 'undefined' && dadosMetas && dadosMetas['2026']) ? dadosMetas['2026'] : {};
+            const metaProp = (typeof parseNum === 'function' ? parseNum(metaCfg.acompanhamento_propria) : 0) || 3374.33;
+            const metaTerc = (typeof parseNum === 'function' ? parseNum(metaCfg.acompanhamento_terceiros) : 0) || 11970.41;
+            const metaCons = metaProp + metaTerc;
+
+            const ac = (typeof dadosAcompanhamento !== 'undefined' && Array.isArray(dadosAcompanhamento))
+                ? dadosAcompanhamento.filter(i => String(i.Ano || '').trim() === '2026')
+                : [];
+            const buscarCat = (catNome) => {
+                const res = { p: 0, t: 0, c: 0 };
+                ['Própria', 'Fornecedores', 'Consolidado'].forEach(seg => {
+                    const it = ac.find(x => chatNorm(x.Categoria) === chatNorm(catNome) && chatNorm(x.Segmento) === chatNorm(seg));
+                    if (it) {
+                        const val = parseNum(it.Realizado);
+                        if (seg === 'Própria') res.p = val;
+                        else if (seg === 'Fornecedores') res.t = val;
+                        else res.c = val;
+                    }
+                });
+                if (res.c === 0 && (res.p > 0 || res.t > 0)) res.c = res.p + res.t;
+                return res;
+            };
+
+            const pos = buscarCat('Pós-Plantio');
+            const voos = buscarCat('Voos realizados');
+            const mosaico = buscarCat('Mosaico processado');
+            if (Array.isArray(dadosBase) && dadosBase.length > 0) {
+                let vp = 0, vt = 0, mp = 0, mt = 0;
+                dadosBase.forEach(b => {
+                    const ha = parseNum(b.ha_voo) || parseNum(b.area_kml) || 0;
+                    if (ha <= 0) return;
+                    if (isFaPropria(b.fa, b.tipo)) {
+                        vp += ha;
+                        if (String(b.tif || '').toUpperCase().includes('FEITO')) mp += ha;
+                    } else {
+                        vt += ha;
+                        if (String(b.tif || '').toUpperCase().includes('FEITO')) mt += ha;
+                    }
+                });
+                if (vp + vt > 0) { voos.p = vp; voos.t = vt; voos.c = vp + vt; }
+                if (mp + mt > 0) { mosaico.p = mp; mosaico.t = mt; mosaico.c = mp + mt; }
+            }
+
+            return { metas: { p: metaProp, t: metaTerc, c: metaCons }, pos, voos, mosaico };
+        }
+
+        function chatColetarResumoBacklog() {
+            const lista = Array.isArray(dadosBacklog) ? dadosBacklog : [];
+            let prop = 0, terc = 0, crit = 0, aten = 0, prazo = 0;
+            const porFa = {};
+            lista.forEach(b => {
+                const ha = Number(b.ha) || 0;
+                if (isFaPropria(b.fa, b.tipo)) prop += ha;
+                else terc += ha;
+                const st = chatNorm(b.status_prazo);
+                if (st.includes('crit')) crit += ha;
+                else if (st.includes('aten')) aten += ha;
+                else prazo += ha;
+
+                const fa = String(b.fa || '').trim();
+                if (!porFa[fa]) porFa[fa] = { fa, fazenda: b.fazenda || '', tipo: b.tipo || '', ha: 0, talhoes: 0, status: b.status_prazo || 'No Prazo' };
+                porFa[fa].ha += ha;
+                porFa[fa].talhoes += 1;
+            });
+            const total = prop + terc;
+            const topFas = Object.values(porFa).sort((a, b) => b.ha - a.ha);
+            return { total, prop, terc, crit, aten, prazo, qtdTalhoes: lista.length, qtdFas: topFas.length, topFas };
+        }
+
+        function chatColetarResumoFalhas() {
+            const lista = (Array.isArray(dadosFalhas) ? dadosFalhas : []).filter(f => {
+                const fa = String(f.FA || f.fa || '').trim();
+                return fa && !fa.toLowerCase().includes('comparativo') && !fa.toLowerCase().includes('valores_coluna');
+            });
+            let propArea = 0, propL = 0, propF = 0, propQ = 0;
+            let tercArea = 0, tercL = 0, tercF = 0, tercQ = 0;
+            const mapaFaz = new Map();
+            const criticos = [];
+
+            lista.forEach(f => {
+                const fa = String(f.FA || f.fa || '').trim();
+                const nome = String(f.Fazenda || f.nome || '').trim();
+                const area = parseFloat(f.Area_Ha || f.area) || 0;
+                const linhas = parseFloat(f.Comp_Linhas || f.linhas) || 0;
+                const falhas = parseFloat(f.Comp_Falhas || f.falhas) || 0;
+                const pctInd = linhas > 0 ? (falhas / linhas * 100) : 0;
+                const prop = isFaPropria(fa, f.Tipo || f.tipo);
+                if (prop) { propArea += area; propL += linhas; propF += falhas; propQ += 1; }
+                else { tercArea += area; tercL += linhas; tercF += falhas; tercQ += 1; }
+
+                const key = fa + ' - ' + nome;
+                if (!mapaFaz.has(key)) mapaFaz.set(key, { fa, nome, tipo: prop ? 'Própria' : 'Terceiro', area: 0, linhas: 0, falhas: 0, talhoes: 0 });
+                const m = mapaFaz.get(key);
+                m.area += area; m.linhas += linhas; m.falhas += falhas; m.talhoes += 1;
+
+                if (pctInd > 8.0) {
+                    criticos.push({ fa, nome, talhao: f.Talhao || f.talhao || '-', area, pct: pctInd });
+                }
+            });
+
+            const totalArea = propArea + tercArea;
+            const totalL = propL + tercL;
+            const totalF = propF + tercF;
+            const pctGeral = totalL > 0 ? (totalF / totalL * 100) : 0;
+            const pctProp = propL > 0 ? (propF / propL * 100) : 0;
+            const pctTerc = tercL > 0 ? (tercF / tercL * 100) : 0;
+
+            const fazendasRanking = Array.from(mapaFaz.values()).map(item => ({
+                ...item,
+                pct: item.linhas > 0 ? (item.falhas / item.linhas * 100) : 0
+            })).sort((a, b) => b.pct - a.pct);
+
+            criticos.sort((a, b) => b.pct - a.pct);
+
+            return {
+                totalArea, totalL, totalF, totalTalhoes: propQ + tercQ,
+                propArea, pctProp, tercArea, pctTerc, pctGeral,
+                fazendasRanking, criticos
+            };
+        }
+
+        async function obterClimaPoloParaChat(poloId) {
+            const polo = (typeof POLOS_CLEALCO !== 'undefined' && POLOS_CLEALCO[poloId]) ? POLOS_CLEALCO[poloId] : { nome: 'Polo Geral Clealco', lat: -21.5792, lng: -50.4324 };
+            const cacheKey = `${polo.lat.toFixed(4)}_${polo.lng.toFixed(4)}`;
+            let omData = (typeof dadosClimaCache !== 'undefined' && dadosClimaCache[cacheKey]) ? dadosClimaCache[cacheKey].data : null;
+            if (!omData) {
+                try {
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${polo.lat}&longitude=${polo.lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&hourly=precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&past_days=14&timezone=America%2FSao_Paulo`;
+                    const resp = await fetch(url);
+                    if (resp.ok) {
+                        omData = await resp.json();
+                        if (typeof dadosClimaCache !== 'undefined') {
+                            dadosClimaCache[cacheKey] = { timestamp: Date.now(), data: omData };
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            const arable = (typeof obterDadosArablePorChave === 'function') ? obterDadosArablePorChave(poloId) : null;
+            const current = (omData && omData.current) ? omData.current : {};
+            const daily = (omData && omData.daily) ? omData.daily : {};
+            const hourly = (omData && omData.hourly) ? omData.hourly : {};
+            const times = daily.time || [];
+            const nowDt = new Date();
+            const hojeIso = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}-${String(nowDt.getDate()).padStart(2, '0')}`;
+            let hojeIdx = times.indexOf(hojeIso);
+            if (hojeIdx < 0) hojeIdx = Math.max(0, times.length - 7);
+
+            const temp = (arable && arable.temp_atual != null) ? Number(arable.temp_atual) : (current.temperature_2m != null ? Number(current.temperature_2m) : null);
+            const vento = (arable && arable.vento_kmh != null) ? Number(arable.vento_kmh) : (Number(current.wind_speed_10m) || 0);
+            const rajada = (arable && arable.rajada_kmh != null) ? Number(arable.rajada_kmh) : (Number(current.wind_gusts_10m) || vento);
+            const dirGraus = Number(current.wind_direction_10m) || 0;
+            const dirNome = (typeof decodificarPontoCardeal === 'function') ? decodificarPontoCardeal(dirGraus) : '--';
+
+            let chuvaHoje = (daily.precipitation_sum && daily.precipitation_sum[hojeIdx] != null) ? Number(daily.precipitation_sum[hojeIdx]) : (Number(current.precipitation) || 0);
+            if (arable && arable.chuva_24h != null) chuvaHoje = Number(arable.chuva_24h);
+            const probHoje = (daily.precipitation_probability_max && daily.precipitation_probability_max[hojeIdx] != null) ? Number(daily.precipitation_probability_max[hojeIdx]) : 0;
+
+            let chuva48h = 0;
+            if (arable && arable.chuva_48h != null) chuva48h = Number(arable.chuva_48h);
+            else if (hojeIdx >= 1) chuva48h = (Number(daily.precipitation_sum[hojeIdx]) || 0) + (Number(daily.precipitation_sum[hojeIdx - 1]) || 0);
+
+            let chuva14d = 0;
+            if (times.length > 0) {
+                for (let i = hojeIdx; i >= Math.max(0, hojeIdx - 13); i--) {
+                    const dIso = times[i];
+                    if (arable && arable.chuva_diaria && arable.chuva_diaria[dIso] !== undefined) {
+                        chuva14d += Number(arable.chuva_diaria[dIso]);
+                    } else {
+                        chuva14d += Number((daily.precipitation_sum || [])[i] || 0);
+                    }
+                }
+            } else if (arable && arable.chuva_14d != null) {
+                chuva14d = Number(arable.chuva_14d);
+            }
+
+            let chuvaMes = 0;
+            if (arable && arable.chuva_mes_atual != null) {
+                chuvaMes = Number(arable.chuva_mes_atual);
+            } else {
+                const mAtual = nowDt.getMonth();
+                const aAtual = nowDt.getFullYear();
+                times.forEach((t, idx) => {
+                    if (idx <= hojeIdx) {
+                        const d = new Date(t + 'T12:00:00');
+                        if (d.getMonth() === mAtual && d.getFullYear() === aAtual) {
+                            chuvaMes += Number((daily.precipitation_sum || [])[idx] || 0);
+                        }
+                    }
+                });
+            }
+
+            let chuva7d = 0, diasChuva7d = 0;
+            const prevDias = [];
+            for (let i = hojeIdx; i < Math.min(hojeIdx + 7, times.length); i++) {
+                const v = Number((daily.precipitation_sum || [])[i] || 0);
+                chuva7d += v;
+                if (v >= 1.0) diasChuva7d++;
+                prevDias.push({
+                    data: times[i],
+                    chuva: v,
+                    prob: Number((daily.precipitation_probability_max || [])[i] || 0),
+                    tMin: Math.round((daily.temperature_2m_min || [])[i] || 18),
+                    tMax: Math.round((daily.temperature_2m_max || [])[i] || 30)
+                });
+            }
+
+            let semaforo = 'FAVORÁVEL';
+            let corSemaforo = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+            if (vento > 28 || rajada > 35 || chuvaHoje >= 2.0) {
+                semaforo = 'RESTRITO / PROIBIDO';
+                corSemaforo = 'text-red-700 bg-red-50 border-red-200';
+            } else if (vento >= 20 || rajada >= 26 || probHoje >= 40) {
+                semaforo = 'ATENÇÃO / CAUTELA';
+                corSemaforo = 'text-amber-700 bg-amber-50 border-amber-200';
+            }
+
+            let soloStatus = 'FIRME / SECO';
+            let corSolo = 'text-emerald-700';
+            if (chuva48h >= 25) { soloStatus = 'ENCHARCADO'; corSolo = 'text-red-700'; }
+            else if (chuva48h >= 8) { soloStatus = 'ÚMIDO / LISO'; corSolo = 'text-amber-700'; }
+
+            // Melhores horas de voo hoje (06h-18h)
+            const hTimes = hourly.time || [];
+            const hWind = hourly.wind_speed_10m || [];
+            const hProb = hourly.precipitation_probability || [];
+            const hRain = hourly.precipitation || [];
+            const horasIdeais = [];
+            for (let i = 0; i < hTimes.length; i++) {
+                if (hTimes[i].startsWith(hojeIso)) {
+                    const hr = parseInt((hTimes[i].split('T')[1] || '12').slice(0, 2), 10);
+                    if (hr >= 7 && hr <= 17) {
+                        const elev = (typeof calcularElevacaoSolar === 'function') ? calcularElevacaoSolar(polo.lat, polo.lng, new Date(hTimes[i])) : 35;
+                        const w = Number(hWind[i] || 0);
+                        const pr = Number(hProb[i] || 0);
+                        const rn = Number(hRain[i] || 0);
+                        if (elev >= 25 && w < 22 && pr < 35 && rn < 0.5) {
+                            horasIdeais.push(`${String(hr).padStart(2, '0')}h`);
+                        }
+                    }
+                }
+            }
+
+            return {
+                poloId, nome: polo.nome, arable, temp, vento, rajada, dirGraus, dirNome,
+                chuvaHoje, probHoje, chuva48h, chuva14d, chuvaMes, chuva7d, diasChuva7d,
+                prevDias, semaforo, corSemaforo, soloStatus, corSolo,
+                melhoresHoras: horasIdeais.length > 0 ? `${horasIdeais[0]} às ${horasIdeais[horasIdeais.length - 1]}` : 'Sem janela limpa ideal hoje'
+            };
+        }
+
+        function chatBuscarFaOuFazenda(textoOriginal) {
+            const normQ = chatNorm(textoOriginal);
+            const stop = new Set([
+                'qual', 'quais', 'situacao', 'status', 'como', 'esta', 'estao', 'da', 'de', 'do', 'das', 'dos',
+                'na', 'no', 'nas', 'nos', 'em', 'para', 'por', 'com', 'sem', 'sobre', 'ou', 'e', 'a', 'o',
+                'fazenda', 'fa', 'talhao', 'talhoes', 'voo', 'voos', 'falha', 'falhas', 'pos', 'plantio',
+                'area', 'hectare', 'hectares', 'ha', 'buscar', 'procurar', 'consultar', 'ver', 'me', 'mostra'
+            ]);
+
+            // 1. Extrai números explícitos de FA (2 a 6 dígitos)
+            const faCandidatas = new Set();
+            const matchesNum = normQ.match(/\b\d{2,6}\b/g) || [];
+            matchesNum.forEach(num => {
+                faCandidatas.add(num);
+                faCandidatas.add(num.replace(/^0+/, '') || num);
+                if (num === '202817') faCandidatas.add('302817');
+                if (num === '302817') faCandidatas.add('202817');
+                if (typeof dadosFasAlteradas === 'object' && dadosFasAlteradas) {
+                    Object.entries(dadosFasAlteradas).forEach(([nova, antiga]) => {
+                        if (String(nova) === num || String(antiga) === num) {
+                            faCandidatas.add(String(nova));
+                            faCandidatas.add(String(antiga));
+                        }
+                    });
+                }
+            });
+
+            // 2. Tokens textuais para casar nome de fazenda
+            const palavras = normQ.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !stop.has(w) && !/^\d+$/.test(w));
+
+            if (faCandidatas.size === 0 && palavras.length === 0) return [];
+
+            const resultados = new Map();
+            const registrar = (faRaw, fazRaw) => {
+                const fa = String(faRaw || '').trim();
+                const faz = String(fazRaw || '').trim();
+                const key = (fa || faz).toUpperCase();
+                if (!key) return null;
+                if (!resultados.has(key)) {
+                    resultados.set(key, {
+                        fa,
+                        fazenda: faz || 'Não informada',
+                        tipo: isFaPropria(fa, '') ? 'Própria' : 'Terceiro',
+                        proc: [],
+                        backlog: [],
+                        falhas: [],
+                        hist: []
+                    });
+                } else if (faz && resultados.get(key).fazenda === 'Não informada') {
+                    resultados.get(key).fazenda = faz;
+                }
+                return resultados.get(key);
+            };
+
+            const casaRegistro = (faRaw, fazRaw) => {
+                const faStr = String(faRaw || '').trim();
+                const faClean = faStr.replace(/^0+/, '');
+                const fazNorm = chatNorm(fazRaw);
+                if (faCandidatas.has(faStr) || (faClean && faCandidatas.has(faClean))) return true;
+                if (palavras.length > 0 && fazNorm) {
+                    const hits = palavras.filter(p => fazNorm.includes(p)).length;
+                    if (palavras.length === 1 && hits === 1) return true;
+                    if (palavras.length >= 2 && hits >= 2) return true;
+                }
+                return false;
+            };
+
+            (Array.isArray(dadosBase) ? dadosBase : []).forEach(b => {
+                if (casaRegistro(b.fa, b.fazenda)) {
+                    const r = registrar(b.fa, b.fazenda);
+                    if (r) r.proc.push(b);
+                }
+            });
+
+            (Array.isArray(dadosBacklog) ? dadosBacklog : []).forEach(b => {
+                if (casaRegistro(b.fa, b.fazenda)) {
+                    const r = registrar(b.fa, b.fazenda);
+                    if (r) r.backlog.push(b);
+                }
+            });
+
+            (Array.isArray(dadosFalhas) ? dadosFalhas : []).forEach(f => {
+                const fa = String(f.FA || f.fa || '').trim();
+                if (!fa || fa.toLowerCase().includes('comparativo') || fa.toLowerCase().includes('valores')) return;
+                const faz = f.Fazenda || f.nome || '';
+                if (casaRegistro(fa, faz)) {
+                    const r = registrar(fa, faz);
+                    if (r) r.falhas.push(f);
+                }
+            });
+
+            const histFaz = (window.DADOS_HISTORICO_FALHAS && Array.isArray(window.DADOS_HISTORICO_FALHAS.fazendas)) ? window.DADOS_HISTORICO_FALHAS.fazendas : [];
+            histFaz.forEach(h => {
+                if (casaRegistro(h.fa, h.nome || h.fazenda)) {
+                    const r = registrar(h.fa, h.nome || h.fazenda);
+                    if (r) r.hist.push(h);
+                }
+            });
+
+            return Array.from(resultados.values()).slice(0, 4);
+        }
+
+        function extrairPoloPerguntaChat(normQ) {
+            if (normQ.includes('clementina')) return 'clementina';
+            if (normQ.includes('queiroz')) return 'queiroz';
+            if (normQ.includes('penapolis')) return 'penapolis';
+            if (normQ.includes('polo geral') || normQ.includes('todos os polos')) return 'geral';
+            return (typeof poloClimaAtual !== 'undefined' && poloClimaAtual) ? poloClimaAtual : 'geral';
+        }
+
+        function chatResponderBacklog() {
+            const bk = chatColetarResumoBacklog();
+            const topHtml = bk.topFas.slice(0, 6).map(f => `
+                <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-0">
+                    <span class="truncate pr-2"><b>FA ${escapeHtml(f.fa)}</b> • ${escapeHtml(f.fazenda || 'S/N')} <span class="text-slate-400">(${f.talhoes} talh.)</span></span>
+                    <span class="font-black text-slate-900 whitespace-nowrap">${chatFmt(f.ha)} ha</span>
+                </div>
+            `).join('');
+
+            const txtCopy = `Backlog (Faltam Voar): ${chatFmt(bk.total)} ha em ${bk.qtdFas} FAs (${bk.qtdTalhoes} talhões) | Próprias: ${chatFmt(bk.prop)} ha | Terceiros: ${chatFmt(bk.terc)} ha | Crítico: ${chatFmt(bk.crit)} ha.`;
+            const html = `
+                <div class="font-black text-slate-900 mb-1.5">Backlog Operacional (Faltam Voar)</div>
+                <div class="grid grid-cols-2 gap-1.5 mb-2">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Total Pendente</div>
+                        <div class="text-sm font-black text-slate-900">${chatFmt(bk.total)} ha</div>
+                        <div class="text-[10px] text-slate-500">${bk.qtdFas} FAs • ${bk.qtdTalhoes} talhões</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Segmento</div>
+                        <div class="text-[11px] font-bold text-slate-800">Próprias: ${chatFmt(bk.prop)} ha</div>
+                        <div class="text-[11px] font-bold text-slate-800">Terceiros: ${chatFmt(bk.terc)} ha</div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-700 mb-2">
+                    <b>Por prazo:</b> Crítico ${chatFmt(bk.crit)} ha · Atenção ${chatFmt(bk.aten)} ha · No prazo ${chatFmt(bk.prazo)} ha
+                </div>
+                ${topHtml ? `<div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-1.5"><div class="text-[10px] font-black uppercase text-slate-500 mb-1">Maiores FAs pendentes</div>${topHtml}</div>` : ''}
+            `;
+            adicionarMensagemBot(html, [
+                { label: 'Abrir Backlog', acao: 'trocar_aba', p1: 'backlog' },
+                { label: 'Ver no Mapa', acao: 'trocar_aba', p1: 'mapa' }
+            ], txtCopy);
+        }
+
+        function chatResponderCreditosInfoRow() {
+            const cr = Number(typeof creditosInforow !== 'undefined' ? creditosInforow : 0) || 0;
+            const dt = (window.DADOS_CLEALCO_EMBARCADOS && window.DADOS_CLEALCO_EMBARCADOS.data_compilacao) ? window.DADOS_CLEALCO_EMBARCADOS.data_compilacao : 'recente';
+            const bk = chatColetarResumoBacklog();
+            const txtCopy = `Créditos InfoRow: ${chatFmt(cr)} cr. (Atualizado: ${dt}). Backlog atual pendente: ${chatFmt(bk.total)} ha.`;
+            const html = `
+                <div class="font-black text-slate-900 mb-1">Saldo de Créditos InfoRow</div>
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 mb-2">
+                    <div class="text-lg font-black text-sky-800">${chatFmt(cr)} cr.</div>
+                    <div class="text-[10px] text-sky-700 font-semibold">Fonte raiz: creditos_inforow.txt • Atualizado em ${escapeHtml(dt)}</div>
+                </div>
+                <p class="text-[11px] text-slate-600">Backlog atual aguardando voo: <b>${chatFmt(bk.total)} ha</b> (${bk.qtdFas} FAs).</p>
+            `;
+            adicionarMensagemBot(html, [
+                { label: 'Ir para Visão Geral', acao: 'trocar_aba', p1: 'dashboard' },
+                { label: 'Ver Backlog', acao: 'trocar_aba', p1: 'backlog' }
+            ], txtCopy);
+        }
+
+        function chatResponderPosPlantioResumo() {
+            const r = chatColetarResumoPosPlantio();
+            const faltamPos = Math.max(0, r.metas.c - r.pos.c);
+            const pctPos = r.metas.c > 0 ? (r.pos.c / r.metas.c * 100) : 0;
+            const pctVoos = r.metas.c > 0 ? (r.voos.c / r.metas.c * 100) : 0;
+            const pctMos = r.metas.c > 0 ? (r.mosaico.c / r.metas.c * 100) : 0;
+
+            const txtCopy = `Acompanhamento 2026: Pós-Plantio ${chatFmt(r.pos.c)} ha (${chatFmt(pctPos, 1)}% da meta ${chatFmt(r.metas.c)} ha; Próprias ${chatFmt(r.pos.p)} ha | Terceiros ${chatFmt(r.pos.t)} ha) | Voos ${chatFmt(r.voos.c)} ha (${chatFmt(pctVoos, 1)}%) | Mosaicos ${chatFmt(r.mosaico.c)} ha (${chatFmt(pctMos, 1)}%).`;
+            const html = `
+                <div class="font-black text-slate-900 mb-1.5">Pós-Plantio & Avanço da Safra 2026</div>
+                <div class="space-y-1.5 text-[11px]">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                        <div class="flex justify-between font-black text-emerald-900"><span>Pós-Plantio (Base Bruno)</span><span>${chatFmt(r.pos.c)} ha (${chatFmt(pctPos, 1)}%)</span></div>
+                        <div class="text-emerald-800 mt-0.5">Próprias: <b>${chatFmt(r.pos.p)} ha</b> · Fornecedores: <b>${chatFmt(r.pos.t)} ha</b></div>
+                        <div class="text-[10px] text-emerald-700 mt-0.5">Meta: ${chatFmt(r.metas.c)} ha · Faltam: ${chatFmt(faltamPos)} ha</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">Voos Realizados</div>
+                            <div class="font-black text-slate-900">${chatFmt(r.voos.c)} ha</div>
+                            <div class="text-[10px] text-slate-600">${chatFmt(pctVoos, 1)}% da meta</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">Mosaicos TIF</div>
+                            <div class="font-black text-slate-900">${chatFmt(r.mosaico.c)} ha</div>
+                            <div class="text-[10px] text-slate-600">${chatFmt(pctMos, 1)}% da meta</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            adicionarMensagemBot(html, [
+                { label: 'Abrir Acompanhamento', acao: 'trocar_aba', p1: 'acompanhamento' },
+                { label: 'Ver Faltam Voar', acao: 'perguntar', p1: 'Quantos ha faltam voar?' }
+            ], txtCopy);
+        }
+
+        function chatResponderPostergadosOuProntos(foco) {
+            const lista = Array.isArray(dadosBase) ? dadosBase : [];
+            const post = lista.filter(i => (i.linhas || '').toUpperCase().includes('POSTERGADO'));
+            const prontos = (typeof isAptoPosPlantio === 'function') ? lista.filter(isAptoPosPlantio) : [];
+
+            if (foco === 'postergados') {
+                const areaP = post.reduce((s, x) => s + (parseNum(x.ha_voo) || parseNum(x.area_kml) || 0), 0);
+                const itens = post.slice(0, 6).map(x => `<div class="text-[11px] py-1 border-b border-slate-100 last:border-0"><b>FA ${escapeHtml(x.fa)}</b> • ${escapeHtml(x.fazenda)} (${chatFmt(x.ha_voo || x.area_kml)} ha)</div>`).join('');
+                adicionarMensagemBot(
+                    `<div class="font-black text-slate-900 mb-1">Postergados para 2º Corte</div>
+                    <p class="text-[11px] text-slate-700 mb-2">Total encontrado: <b>${post.length} registros</b> (${chatFmt(areaP)} ha).</p>
+                    ${itens ? `<div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-1.5">${itens}</div>` : ''}`,
+                    [{ label: 'Filtrar Postergados na Visão Geral', acao: 'filtro_postergados' }],
+                    `Postergados 2º Corte: ${post.length} registros (${chatFmt(areaP)} ha).`
+                );
+            } else {
+                const areaPr = prontos.reduce((s, x) => s + (parseNum(x.ha_voo) || parseNum(x.area_kml) || 0), 0);
+                const itens = prontos.slice(0, 6).map(x => `<div class="text-[11px] py-1 border-b border-slate-100 last:border-0"><b>FA ${escapeHtml(x.fa)}</b> • ${escapeHtml(x.fazenda)} (${chatFmt(x.ha_voo || x.area_kml)} ha)</div>`).join('');
+                adicionarMensagemBot(
+                    `<div class="font-black text-slate-900 mb-1">Prontos para Pós-Plantio</div>
+                    <p class="text-[11px] text-slate-700 mb-2">Total apto (TIF pronto e pendente de linhas): <b>${prontos.length} registros</b> (${chatFmt(areaPr)} ha).</p>
+                    ${itens ? `<div class="bg-emerald-50/60 rounded-xl border border-emerald-200 px-2.5 py-1.5">${itens}</div>` : ''}`,
+                    [{ label: 'Abrir Prontos na Visão Geral', acao: 'filtro_pos_plantio' }],
+                    `Prontos p/ Pós-Plantio: ${prontos.length} registros (${chatFmt(areaPr)} ha).`
+                );
+            }
+        }
+
+        function chatResponderUltimosVoos() {
+            const lista = (Array.isArray(dadosBase) ? dadosBase : []).slice(0, 6);
+            const itens = lista.map(x => `
+                <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-0">
+                    <span class="truncate pr-2"><b>FA ${escapeHtml(x.fa)}</b> • ${escapeHtml(x.fazenda)} <span class="text-slate-400">(${escapeHtml(x.data_proc || x.data_voo || '-')})</span></span>
+                    <span class="font-bold text-slate-800 whitespace-nowrap">${chatFmt(x.ha_voo || x.area_kml)} ha</span>
+                </div>
+            `).join('');
+            adicionarMensagemBot(
+                `<div class="font-black text-slate-900 mb-1">Últimos Voos / Processamentos</div>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-1.5">${itens || '<div class="text-slate-400">Sem registros recentes.</div>'}</div>`,
+                [{ label: 'Ir para Visão Geral', acao: 'trocar_aba', p1: 'dashboard' }],
+                null
+            );
+        }
+
+        function chatResponderResumoFalhas() {
+            const rf = chatColetarResumoFalhas();
+            const padraoOk = rf.pctGeral <= 8.0;
+            const txtCopy = `Resumo Falhas Safra: Área avaliada ${chatFmt(rf.totalArea)} ha (${rf.totalTalhoes} talhões, ${Math.round(rf.totalL / 1000)} km de linhas) | Média Geral: ${chatFmt(rf.pctGeral)}% (${padraoOk ? 'Dentro do padrão <8%' : 'Acima de 8%'}) | Próprias: ${chatFmt(rf.pctProp)}% | Fornecedores: ${chatFmt(rf.pctTerc)}%.`;
+            const html = `
+                <div class="font-black text-slate-900 mb-1.5">Resumo das Falhas de Plantio</div>
+                <div class="grid grid-cols-2 gap-1.5 mb-2">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Média Geral</div>
+                        <div class="text-base font-black ${padraoOk ? 'text-emerald-700' : 'text-red-700'}">${chatFmt(rf.pctGeral)}%</div>
+                        <div class="text-[10px] font-bold ${padraoOk ? 'text-emerald-700' : 'text-amber-700'}">${padraoOk ? 'Padrão aceitável (< 8%)' : 'Acima do padrão (> 8%)'}</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Área Auditada</div>
+                        <div class="text-sm font-black text-slate-900">${chatFmt(rf.totalArea)} ha</div>
+                        <div class="text-[10px] text-slate-500">${rf.totalTalhoes} talhões · ${Math.round(rf.totalL / 1000).toLocaleString('pt-BR')} km</div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-700 space-y-0.5">
+                    <div><b>Próprias:</b> ${chatFmt(rf.pctProp)}% (${chatFmt(rf.propArea)} ha avaliados)</div>
+                    <div><b>Fornecedores:</b> ${chatFmt(rf.pctTerc)}% (${chatFmt(rf.tercArea)} ha avaliados)</div>
+                    <div><b>Talhões críticos (&gt; 8%):</b> ${rf.criticos.length} talhões</div>
+                </div>
+            `;
+            adicionarMensagemBot(html, [
+                { label: 'Ver Aba Falhas', acao: 'trocar_aba', p1: 'falhas' },
+                { label: 'Top Piores Fazendas', acao: 'perguntar', p1: 'Quais fazendas têm maior índice de falhas?' }
+            ], txtCopy);
+        }
+
+        function chatResponderRankingFalhas(apenasCriticos = false) {
+            const rf = chatColetarResumoFalhas();
+            if (apenasCriticos) {
+                const topCrit = rf.criticos.slice(0, 8);
+                const linhas = topCrit.map(c => `
+                    <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-0">
+                        <span class="truncate pr-2"><b>FA ${escapeHtml(c.fa)}</b> • ${escapeHtml(c.nome)} (T.${escapeHtml(c.talhao)})</span>
+                        <span class="font-black text-red-700 whitespace-nowrap">${chatFmt(c.pct)}%</span>
+                    </div>
+                `).join('');
+                adicionarMensagemBot(
+                    `<div class="font-black text-slate-900 mb-1">Talhões Críticos (&gt; 8% de falha)</div>
+                    <p class="text-[11px] text-slate-600 mb-2">Encontrados <b>${rf.criticos.length} talhões</b> acima de 8% na base atual.</p>
+                    <div class="bg-red-50/40 rounded-xl border border-red-200 px-2.5 py-1.5">${linhas || '<div class="text-emerald-700 font-bold">Nenhum talhão acima de 8%!</div>'}</div>`,
+                    [{ label: 'Ver Aba Falhas', acao: 'trocar_aba', p1: 'falhas' }],
+                    `Talhões > 8% de falha: ${rf.criticos.length}. Maior: ${topCrit[0] ? `FA ${topCrit[0].fa} ${topCrit[0].nome} T.${topCrit[0].talhao} (${chatFmt(topCrit[0].pct)}%)` : 'nenhum'}.`
+                );
+                return;
+            }
+
+            const top = rf.fazendasRanking.slice(0, 8);
+            const linhas = top.map((f, idx) => `
+                <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-0">
+                    <span class="truncate pr-2">${idx + 1}. <b>FA ${escapeHtml(f.fa)}</b> • ${escapeHtml(f.nome)} <span class="text-slate-400">(${chatFmt(f.area, 1)} ha)</span></span>
+                    <span class="font-black ${f.pct > 8 ? 'text-red-700' : (f.pct > 5 ? 'text-amber-700' : 'text-slate-900')} whitespace-nowrap">${chatFmt(f.pct)}%</span>
+                </div>
+            `).join('');
+            const txtCopy = 'Top Fazendas Maior Falha: ' + top.slice(0, 5).map(f => `FA ${f.fa} ${f.nome}: ${chatFmt(f.pct)}%`).join(' | ');
+            adicionarMensagemBot(
+                `<div class="font-black text-slate-900 mb-1">Fazendas com Maior Índice de Falhas</div>
+                <p class="text-[11px] text-slate-600 mb-2">Ranking ponderado (Comprimento Falhas / Linhas):</p>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-1.5">${linhas || '<div class="text-slate-400">Sem dados de falhas carregados.</div>'}</div>`,
+                [
+                    { label: 'Ver Aba Falhas', acao: 'trocar_aba', p1: 'falhas' },
+                    { label: 'Talhões > 8%', acao: 'perguntar', p1: 'Talhões acima de 8%' }
+                ],
+                txtCopy
+            );
+        }
+
+        function chatResponderHistoricoFalhas() {
+            const data = window.DADOS_HISTORICO_FALHAS;
+            if (!data || !data.resumo_anos) {
+                adicionarMensagemBot('Base de histórico multi-safra ainda não foi desbloqueada.', []);
+                return;
+            }
+            const anos = Object.keys(data.resumo_anos).sort().reverse();
+            const linhas = anos.map(ano => {
+                const r = data.resumo_anos[ano];
+                const pct = r.km_linhas > 0 ? (r.km_falhas / r.km_linhas * 100) : (r.media_falha || 0);
+                return `
+                    <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-0">
+                        <span><b>Safra ${escapeHtml(ano)}</b> <span class="text-slate-400">(${chatFmt(r.ha_total, 0)} ha · ${r.qtd_fazendas || 0} faz.)</span></span>
+                        <span class="font-black ${pct > 8 ? 'text-red-700' : 'text-slate-900'}">${chatFmt(pct)}%</span>
+                    </div>
+                `;
+            }).join('');
+            adicionarMensagemBot(
+                `<div class="font-black text-slate-900 mb-1">Histórico de Falhas (2021 – 2026)</div>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-1.5">${linhas}</div>`,
+                [{ label: 'Abrir Histórico Falhas', acao: 'trocar_aba', p1: 'historico_falhas' }],
+                null
+            );
+        }
+
+        function chatResponderFaOuFazenda(matches) {
+            matches.forEach(m => {
+                let procHtml = '<div class="text-[11px] text-slate-500">Sem registro na fila/base de voos voados.</div>';
+                let ultimaData = '';
+                if (m.proc.length > 0) {
+                    const haV = m.proc.reduce((s, x) => s + (parseNum(x.ha_voo) || parseNum(x.area_kml) || 0), 0);
+                    const tifsOk = m.proc.filter(x => x.tif === 'FEITO').length;
+                    const linOk = m.proc.filter(x => x.linhas === 'FEITO').length;
+                    const post = m.proc.filter(x => (x.linhas || '').toUpperCase().includes('POSTERGADO')).length;
+                    ultimaData = m.proc[0].data_proc || m.proc[0].data_voo || '';
+                    procHtml = `<div class="text-[11px] text-slate-800"><b>Processamentos:</b> ${m.proc.length} registro(s) (${chatFmt(haV)} ha) · TIF ${tifsOk}/${m.proc.length} · Linhas ${linOk}/${m.proc.length}${post > 0 ? ` · <span class="text-purple-700 font-bold">${post} Postergado(s)</span>` : ''}</div>`;
+                }
+
+                let bkHtml = '<div class="text-[11px] text-emerald-700 font-semibold">Backlog: nenhum talhão pendente de voo.</div>';
+                if (m.backlog.length > 0) {
+                    const haB = m.backlog.reduce((s, x) => s + (Number(x.ha) || 0), 0);
+                    bkHtml = `<div class="text-[11px] text-amber-800 font-semibold">Backlog (Falta Voar): ${m.backlog.length} talhão(ões) • ${chatFmt(haB)} ha (${escapeHtml(m.backlog[0].status_prazo || 'No Prazo')})</div>`;
+                }
+
+                let falHtml = '<div class="text-[11px] text-slate-500">Falhas 2026: ainda sem talhões auditados.</div>';
+                if (m.falhas.length > 0) {
+                    const areaF = m.falhas.reduce((s, x) => s + (parseFloat(x.Area_Ha || x.area) || 0), 0);
+                    const lF = m.falhas.reduce((s, x) => s + (parseFloat(x.Comp_Linhas || x.linhas) || 0), 0);
+                    const fF = m.falhas.reduce((s, x) => s + (parseFloat(x.Comp_Falhas || x.falhas) || 0), 0);
+                    const pct = lF > 0 ? (fF / lF * 100) : 0;
+                    falHtml = `<div class="text-[11px] text-slate-800"><b>Falhas 2026:</b> ${chatFmt(pct)}% (${m.falhas.length} talh. · ${chatFmt(areaF)} ha)</div>`;
+                }
+
+                const acoes = [];
+                const termoFiltro = m.fa || m.fazenda;
+                if (m.proc.length > 0) acoes.push({ label: 'Filtrar na Visão Geral', acao: 'buscar_visao', p1: termoFiltro });
+                if (m.backlog.length > 0) acoes.push({ label: 'Ver no Backlog', acao: 'buscar_backlog', p1: termoFiltro });
+                if (m.falhas.length > 0) acoes.push({ label: 'Aba Falhas', acao: 'trocar_aba', p1: 'falhas' });
+
+                const html = `
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-black text-slate-900">FA ${escapeHtml(m.fa || '-')} • ${escapeHtml(m.fazenda)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(m.tipo)}</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
+                        ${procHtml}
+                        ${bkHtml}
+                        ${falHtml}
+                        ${ultimaData ? `<div class="text-[10px] text-slate-500">Última data registrada: ${escapeHtml(ultimaData)}</div>` : ''}
+                    </div>
+                `;
+                adicionarMensagemBot(html, acoes, `FA ${m.fa} (${m.fazenda}) [${m.tipo}] - Proc: ${m.proc.length} | Backlog: ${m.backlog.length} talhões | Falhas: ${m.falhas.length} talhões.`);
+            });
+        }
+
+        async function chatResponderClimaPolo(poloId, foco = 'geral') {
+            const loadingWrap = adicionarMensagemBot('<div class="text-slate-500 italic">Consultando telemetria Arable e previsão meteorológica...</div>', []);
+            const c = await obterClimaPoloParaChat(poloId);
+            if (loadingWrap && loadingWrap.parentNode) loadingWrap.parentNode.removeChild(loadingWrap);
+
+            const mAtual = (new Date()).getMonth();
+            const mediaNormalMes = (typeof NORMAIS_CLIMATOLOGICAS_REGIAO !== 'undefined') ? NORMAIS_CLIMATOLOGICAS_REGIAO.medias[mAtual] : 158;
+            const prevLista = c.prevDias.slice(0, 5).map(d => {
+                const dt = new Date(d.data + 'T12:00:00');
+                const lbl = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                return `<div class="flex justify-between text-[11px] py-0.5 border-b border-slate-100 last:border-0"><span>${lbl} (${d.tMin}°–${d.tMax}°C)</span><span class="font-bold text-blue-700">${chatFmt(d.chuva, 1)} mm (${d.prob}%)</span></div>`;
+            }).join('');
+
+            const txtCopy = `${c.nome}: Voo ${c.semaforo} | Vento ${chatFmt(c.vento, 1)} km/h (Rajada ${chatFmt(c.rajada, 1)} km/h, ${c.dirNome}) | Solo 48h: ${c.soloStatus} (${chatFmt(c.chuva48h, 1)} mm) | Chuva 14d: ${chatFmt(c.chuva14d, 1)} mm | Mês: ${chatFmt(c.chuvaMes, 1)} mm.`;
+
+            const html = `
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="font-black text-slate-900">${escapeHtml(c.nome)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black border ${c.corSemaforo}">${escapeHtml(c.semaforo)}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 mb-2 text-[11px]">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">Vento & Rajadas (Teto 28)</div>
+                        <div class="font-black text-slate-900">${chatFmt(c.vento, 1)} km/h · Raj ${chatFmt(c.rajada, 1)}</div>
+                        <div class="text-[10px] text-slate-500">Origem: ${escapeHtml(c.dirNome)} (${Math.round(c.dirGraus)}°)</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">Trafegabilidade Solo (48h)</div>
+                        <div class="font-black ${c.corSolo}">${escapeHtml(c.soloStatus)}</div>
+                        <div class="text-[10px] text-slate-500">Chuva 48h: ${chatFmt(c.chuva48h, 1)} mm</div>
+                    </div>
+                </div>
+                <div class="bg-blue-50/50 border border-blue-200 rounded-xl p-2 text-[11px] space-y-0.5 mb-2">
+                    <div><b>Chuva Hoje:</b> ${chatFmt(c.chuvaHoje, 1)} mm (Prob. ${c.probHoje}%) · <b>Últimos 14 dias:</b> ${chatFmt(c.chuva14d, 1)} mm</div>
+                    <div><b>Acumulado Mês:</b> ${chatFmt(c.chuvaMes, 1)} mm (Normal regional: ${mediaNormalMes} mm)</div>
+                    <div><b>Melhor Janela Solar Hoje:</b> ${escapeHtml(c.melhoresHoras)}${c.temp !== null ? ` · <b>Temp:</b> ${chatFmt(c.temp, 1)}°C` : ''}</div>
+                </div>
+                ${(foco === 'previsao' || foco === 'geral') && prevLista ? `<div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5"><div class="text-[10px] font-black uppercase text-slate-500 mb-1">Próximos dias (Total 7d: ${chatFmt(c.chuva7d, 1)} mm)</div>${prevLista}</div>` : ''}
+            `;
+
+            adicionarMensagemBot(html, [
+                { label: 'Abrir Aba Clima', acao: 'abrir_clima_polo', p1: poloId },
+                { label: 'Comparar 3 Regiões', acao: 'perguntar', p1: 'Comparar 3 regiões' }
+            ], txtCopy);
+        }
+
+        async function chatResponderComparar3Regioes() {
+            const loadingWrap = adicionarMensagemBot('<div class="text-slate-500 italic">Comparando Clementina, Queiroz e Penápolis...</div>', []);
+            const res = await Promise.all([
+                obterClimaPoloParaChat('clementina'),
+                obterClimaPoloParaChat('queiroz'),
+                obterClimaPoloParaChat('penapolis')
+            ]);
+            if (loadingWrap && loadingWrap.parentNode) loadingWrap.parentNode.removeChild(loadingWrap);
+
+            const rows = res.map(c => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-[11px]">
+                    <div class="flex items-center justify-between mb-0.5">
+                        <b>${escapeHtml(c.nome.replace('Unidade ', '').replace('Polo ', ''))}</b>
+                        <span class="px-1.5 py-0.2 rounded text-[9px] font-black border ${c.corSemaforo}">${escapeHtml(c.semaforo)}</span>
+                    </div>
+                    <div class="text-slate-700">Vento ${chatFmt(c.vento, 1)} / Raj ${chatFmt(c.rajada, 1)} km/h · Solo: <b>${escapeHtml(c.soloStatus)}</b></div>
+                    <div class="text-slate-600">Hoje ${chatFmt(c.chuvaHoje, 1)} mm · 14d ${chatFmt(c.chuva14d, 1)} mm · Mês ${chatFmt(c.chuvaMes, 1)} mm</div>
+                </div>
+            `).join('');
+
+            const txtCopy = res.map(c => `${c.nome}: ${c.semaforo} | Vento ${chatFmt(c.vento, 1)}/Raj ${chatFmt(c.rajada, 1)} km/h | Chuva 14d ${chatFmt(c.chuva14d, 1)} mm | Solo ${c.soloStatus}`).join('\n');
+            adicionarMensagemBot(
+                `<div class="font-black text-slate-900 mb-1.5">Comparativo das 3 Regiões Clealco</div><div class="space-y-1.5">${rows}</div>`,
+                [
+                    { label: 'Ver Clementina', acao: 'abrir_clima_polo', p1: 'clementina' },
+                    { label: 'Ver Queiroz', acao: 'abrir_clima_polo', p1: 'queiroz' },
+                    { label: 'Ver Penápolis', acao: 'abrir_clima_polo', p1: 'penapolis' }
+                ],
+                txtCopy
+            );
+        }
+
+        async function chatResponderBoletimExecutivo() {
+            const rPos = chatColetarResumoPosPlantio();
+            const bk = chatColetarResumoBacklog();
+            const rf = chatColetarResumoFalhas();
+            const cr = Number(typeof creditosInforow !== 'undefined' ? creditosInforow : 0) || 0;
+            const c = await obterClimaPoloParaChat('geral');
+
+            const dt = (window.DADOS_CLEALCO_EMBARCADOS && window.DADOS_CLEALCO_EMBARCADOS.data_compilacao) ? window.DADOS_CLEALCO_EMBARCADOS.data_compilacao : '';
+            const txtCopy =
+`*BOLETIM OPERACIONAL CLEALCO* (${dt || 'Atual'})
+- Pós-Plantio 2026: ${chatFmt(rPos.pos.c)} ha (Próprias ${chatFmt(rPos.pos.p)} | Terceiros ${chatFmt(rPos.pos.t)})
+- Voos Realizados: ${chatFmt(rPos.voos.c)} ha | Mosaicos TIF: ${chatFmt(rPos.mosaico.c)} ha
+- Backlog (Faltam Voar): ${chatFmt(bk.total)} ha (${bk.qtdFas} FAs / ${bk.qtdTalhoes} talhões)
+- Créditos InfoRow: ${chatFmt(cr)} cr.
+- Falhas Safra: ${chatFmt(rf.pctGeral)}% em ${chatFmt(rf.totalArea)} ha (Próprias ${chatFmt(rf.pctProp)}% | Fornec ${chatFmt(rf.pctTerc)}%)
+- Clima Polo Geral: Voo ${c.semaforo} | Vento ${chatFmt(c.vento, 1)} km/h (Raj ${chatFmt(c.rajada, 1)}) | Solo ${c.soloStatus} | Chuva 14d ${chatFmt(c.chuva14d, 1)} mm`;
+
+            const html = `
+                <div class="font-black text-slate-900 mb-1.5">Resumo Executivo Completo</div>
+                <div class="space-y-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <div><b>Pós-Plantio:</b> ${chatFmt(rPos.pos.c)} ha (Próprias ${chatFmt(rPos.pos.p)} · Terceiros ${chatFmt(rPos.pos.t)})</div>
+                    <div><b>Voos / Mosaicos:</b> ${chatFmt(rPos.voos.c)} ha voados · ${chatFmt(rPos.mosaico.c)} ha TIF</div>
+                    <div><b>Faltam Voar (Backlog):</b> ${chatFmt(bk.total)} ha (${bk.qtdFas} FAs)</div>
+                    <div><b>Créditos InfoRow:</b> ${chatFmt(cr)} cr.</div>
+                    <div><b>Falhas:</b> Média ${chatFmt(rf.pctGeral)}% em ${chatFmt(rf.totalArea)} ha (${rf.criticos.length} talhões &gt; 8%)</div>
+                    <div><b>Clima & Drones:</b> ${escapeHtml(c.semaforo)} · Vento ${chatFmt(c.vento, 1)} km/h · Solo ${escapeHtml(c.soloStatus)} · Chuva 14d ${chatFmt(c.chuva14d, 1)} mm</div>
+                </div>
+            `;
+            adicionarMensagemBot(html, [
+                { label: 'Boletim A4', acao: 'abrir_boletim' },
+                { label: 'PDF Executivo', acao: 'abrir_pdf' }
+            ], txtCopy);
+        }
+
+        function chatResponderAjuda() {
+            adicionarMensagemBot(
+                `<div class="font-black text-slate-900 mb-1">O que o Assistente Clealco faz</div>
+                <div class="space-y-1.5 text-[11px] text-slate-700">
+                    <div><b>1. Pós-Plantio & Voos:</b> digite <i>"quantos ha faltam voar"</i>, <i>"créditos inforow"</i>, <i>"resumo pós-plantio"</i>, <i>"postergados"</i> ou qualquer código de FA / nome de fazenda (ex.: <i>"FA 200"</i>, <i>"Terra Nova III"</i>).</div>
+                    <div><b>2. Falhas:</b> digite <i>"fazendas com maior falha"</i>, <i>"resumo das falhas"</i>, <i>"talhões acima de 8%"</i> ou <i>"histórico de falhas"</i>.</div>
+                    <div><b>3. Clima & Drones:</b> pergunte <i>"posso voar em Clementina/Queiroz/Penápolis?"</i>, <i>"chuva 14 dias"</i>, <i>"rajada e trafegabilidade"</i>, <i>"previsão 7 dias"</i> ou <i>"comparar 3 regiões"</i>.</div>
+                    <div><b>4. Resumo p/ WhatsApp:</b> use <i>"resumo executivo completo"</i> ou clique em <b>Copiar texto</b> em qualquer resposta.</div>
+                </div>`,
+                [
+                    { label: 'Resumo Executivo', acao: 'perguntar', p1: 'Resumo executivo completo' },
+                    { label: 'Comparar 3 Regiões', acao: 'perguntar', p1: 'Comparar 3 regiões' }
+                ],
+                null
+            );
+        }
+
+        async function enviarPerguntaChatbot(texto) {
+            const pergunta = String(texto || '').trim();
+            if (!pergunta) return;
+            adicionarMensagemUsuario(pergunta);
+            await processarPerguntaChatbot(pergunta);
+        }
+
+        async function processarPerguntaChatbot(texto) {
+            const q = chatNorm(texto);
+
+            if (q.includes('ajuda') || q.includes('comando') || q.includes('o que voce faz') || q === 'menu') {
+                chatResponderAjuda();
+                return;
+            }
+            if (q.includes('resumo executivo') || q.includes('boletim') || q.includes('panorama geral')) {
+                await chatResponderBoletimExecutivo();
+                return;
+            }
+            if (q.includes('comparar') && (q.includes('regioes') || q.includes('polo') || q.includes('clementina') || q.includes('queiroz') || q.includes('penapolis'))) {
+                await chatResponderComparar3Regioes();
+                return;
+            }
+
+            // Busca explícita de FA / Fazenda (ex.: "FA 200", "Terra Nova III") quando não é pergunta de ranking geral
+            const isRankingFalhas = q.includes('maior indice') || q.includes('piores') || q.includes('ranking') || q.includes('quais fazendas');
+            if (!isRankingFalhas) {
+                const matchesFaFaz = chatBuscarFaOuFazenda(texto);
+                if (matchesFaFaz.length > 0 && (q.includes('fa ') || /\b\d{2,6}\b/.test(q) || q.includes('fazenda') || q.includes('situacao') || q.includes('status'))) {
+                    chatResponderFaOuFazenda(matchesFaFaz);
+                    return;
+                }
+            }
+
+            if (q.includes('inforow') || q.includes('credito')) {
+                chatResponderCreditosInfoRow();
+                return;
+            }
+
+            if (q.includes('clementina') || q.includes('queiroz') || q.includes('penapolis') || q.includes('posso voar') || q.includes('voar agora') || q.includes('vento') || q.includes('rajada') || q.includes('trafegab') || q.includes('solo') || q.includes('chuv') || q.includes('14 dia') || q.includes('7 dia') || q.includes('previs') || q.includes('clima') || q.includes('tempo') || q.includes('arable') || q.includes('horario')) {
+                const poloId = extrairPoloPerguntaChat(q);
+                const foco = (q.includes('previs') || q.includes('7 dia')) ? 'previsao' : 'geral';
+                await chatResponderClimaPolo(poloId, foco);
+                return;
+            }
+
+            if (q.includes('faltam voar') || q.includes('falta voar') || q.includes('backlog') || q.includes('aguardando voo')) {
+                chatResponderBacklog();
+                return;
+            }
+
+            if (q.includes('postergad') || q.includes('2 corte') || q.includes('segundo corte')) {
+                chatResponderPostergadosOuProntos('postergados');
+                return;
+            }
+
+            if (q.includes('prontos') || q.includes('apto')) {
+                chatResponderPostergadosOuProntos('prontos');
+                return;
+            }
+
+            if (q.includes('ultimo') && (q.includes('voo') || q.includes('process'))) {
+                chatResponderUltimosVoos();
+                return;
+            }
+
+            if (q.includes('historico') && (q.includes('falha') || q.includes('2021') || q.includes('2022') || q.includes('2023') || q.includes('2024') || q.includes('2025'))) {
+                chatResponderHistoricoFalhas();
+                return;
+            }
+
+            if (q.includes('acima de 8') || q.includes('> 8') || (q.includes('talh') && q.includes('critic'))) {
+                chatResponderRankingFalhas(true);
+                return;
+            }
+
+            if (isRankingFalhas || (q.includes('falha') && (q.includes('maior') || q.includes('pior') || q.includes('top') || q.includes('critic')))) {
+                chatResponderRankingFalhas(false);
+                return;
+            }
+
+            if (q.includes('falha')) {
+                chatResponderResumoFalhas();
+                return;
+            }
+
+            if (q.includes('pos plantio') || q.includes('pos-plantio') || q.includes('acompanhamento') || q.includes('meta')) {
+                chatResponderPosPlantioResumo();
+                return;
+            }
+
+            // Fallback: tenta achar nome parcial de fazenda/FA mesmo sem palavra "FA" ou "fazenda"
+            const fallbackMatches = chatBuscarFaOuFazenda(texto);
+            if (fallbackMatches.length > 0) {
+                chatResponderFaOuFazenda(fallbackMatches);
+                return;
+            }
+
+            adicionarMensagemBot(
+                `<div class="font-bold text-slate-900 mb-1">Não encontrei um tópico exato para "${escapeHtml(texto)}"</div>
+                <p class="text-[11px] text-slate-600 mb-1">Tente informar o número da FA, o nome da fazenda, ou escolha uma das opções abaixo:</p>`,
+                [
+                    { label: 'Quantos ha faltam voar?', acao: 'perguntar', p1: 'Quantos ha faltam voar?' },
+                    { label: 'Resumo de Falhas', acao: 'perguntar', p1: 'Resumo das falhas da safra' },
+                    { label: 'Clima / Posso Voar?', acao: 'perguntar', p1: 'Comparar 3 regiões' },
+                    { label: 'Ajuda', acao: 'perguntar', p1: 'Ajuda / Comandos' }
+                ],
+                null
+            );
         }
 
         // ================= CONTROLE DO BOTÃO VOLTAR AO TOPO =================
