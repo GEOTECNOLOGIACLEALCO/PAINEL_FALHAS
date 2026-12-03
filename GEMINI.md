@@ -67,11 +67,16 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 - **PROIBIÇÃO ABSOLUTA:** Nunca alterar, salvar, mover ou excluir a planilha do Bruno. Ler sempre por cópia temporária (`openpyxl(..., read_only=True, data_only=True)`).
 - Filtrar estritamente `Tipo Operação == "PÓS-PLANTIO"` (ignorar `PRÉ-PLANTIO` e `TOTAL`), aplicar conversão de FA `202817 -> 302817` e classificar Própria vs Terceiros via `eh_fa_propria()`. A planilha legada `Banco de dados de atividades.xlsm` não vincula mais o acumulado de Pós-Plantio.
 
-### Regra 6: Clima Arable + ERA5, Notificação HTML e Publicação por Hash
+### Regra 6: Clima Arable + ERA5, Radar Ampliável, Notificação HTML e Hash
 - `atualizar_dados.py` coleta séries diárias reais via Arable Cloud `api/v2/data/daily` (`D010038` Clementina, `D010089` Queiroz e `D010071` Penápolis), calcula `consolidado_polo_geral` como média das 3 estações e complementa os meses pré-instalação (Jan–Mai/2026) com Open-Meteo Archive **ERA5** em cache local (`cache_era5_clima.json`, ignorado no `.gitignore`).
-- No portal `index.html` (`Clima & Chuvas`), o card `Acumulado Mês` exibe apenas precipitação observada real, a trafegabilidade 48h prioriza telemetria Arable e o gráfico mensal oferece legenda simplificada para leigos, seletor de região e modos `Ano 2026`, `Safra 26/27`, `Saldo de Água (ETc)` e `Comparar 3 Regiões`.
+- No portal `index.html` (`Clima & Chuvas`), o card `Acumulado Mês` exibe apenas precipitação observada real, a trafegabilidade 48h prioriza telemetria Arable, o gráfico mensal oferece legenda simplificada, seletor de região e modos `Ano 2026`, `Safra 26/27`, `Saldo de Água (ETc)` e `Comparar 3 Regiões`, e o Radar oferece **Estender Mapa**, **Tela Cheia** (saída no cabeçalho ou `ESC`) e legenda completa com **Garoa** (cinza) e **Tempestade / Granizo** (rosa).
 - `2.0importos.py` envia avisos de conclusão de mosaico `.tif` em formato HTML corporativo (`mail.HTMLBody`).
-- A publicação de dados no GitHub segue controle determinístico por SHA-256 (`cache_sync_hashes.json`), alinhada às Regras 1 a 12 definidas em `AGENTS.md`.
+- A publicação de dados no GitHub segue controle determinístico por SHA-256 (`cache_sync_hashes.json`), alinhada às Regras 1 a 13 definidas em `AGENTS.md`.
+
+### Regra 7: Assistente "Pergunta à IA" (Cloudflare Worker + Gemini + Contingência Local)
+- O widget **Pergunta à IA** (`btn-chatbot-clealco`) fica disponível após o login com layout minimalista (4 atalhos iniciais) e CSS protegido do tema claro.
+- O contexto real extraído em `chatMontarContextoPainel()` é enviado para `https://clealco-assistente-ia.fabianocastro93.workers.dev` (`W:\15-SETOR\FABIANO\Voo_e_processamentos_2.0\cloudflare_worker\worker.js`), onde `GEMINI_API_KEY` (Secret) e `GEMINI_MODEL=gemini-3.5-flash-lite` ficam protegidos na Cloudflare com CORS restrito e trava rígida apenas nos dados do painel.
+- Nunca expor chaves de API no `index.html`; em qualquer indisponibilidade de rede, o sistema cai automaticamente para `processarPerguntaChatbotLocal()`.
 
 ---
 

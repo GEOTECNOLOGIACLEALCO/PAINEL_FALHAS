@@ -103,10 +103,17 @@ Este documento define a arquitetura, regras de ouro, fluxos de dados e comandos 
 - **Filtros obrigatórios:** Aceitar apenas linhas com `Tipo Operação == "PÓS-PLANTIO"` (ignorar `PRÉ-PLANTIO` e linhas de `TOTAL`), aplicar conversão de FA `202817 -> 302817` e classificar Própria vs Terceiros via `eh_fa_propria()`.
 - A planilha legada `Banco de dados de atividades.xlsm` não vincula mais o acumulado de Pós-Plantio (permanecendo apenas como fallback caso haja necessidade de série semanal/mensal histórica).
 
-### Regra 12: Clima & Chuvas (Arable Cloud + ERA5) e Notificação HTML
+### Regra 12: Clima & Chuvas (Arable Cloud + ERA5), Radar Ampliável e Notificação HTML
 - `atualizar_dados.py` consulta a `api/v2/data/daily` das estações físicas Arable (`D010038` Clementina, `D010089` Queiroz e `D010071` Penápolis) e complementa os meses pré-instalação (Jan–Mai/2026) com histórico de satélite **ERA5** em cache local (`cache_era5_clima.json`, ignorado no `.gitignore`), consolidando também a média em `consolidado_polo_geral`.
 - No painel `Clima & Chuvas` (`index.html`), o Polo Geral usa a média das 3 estações, o card `Acumulado Mês` exibe somente chuva observada real (sem somar previsão futura), a trafegabilidade 48h prioriza telemetria física Arable e o gráfico mensal oferece visão `Ano 2026`, `Safra 26/27`, `Saldo de Água` (ETc), `Comparar 3 Regiões` e legenda simplificada.
+- O Radar Meteorológico conta com os botões **Estender Mapa** (`lg:col-span-7` para `lg:col-span-12` + ajuste do Histórico 14d em grade) e **Tela Cheia** (reutilizando `.mapa-fullscreen-mode`, saída no topo ou `ESC`), além da legenda completa RainViewer Universal Blue incluindo **Garoa** (cinza) e **Tempestade / Granizo** (rosa).
 - `2.0importos.py` envia notificações corporativas de conclusão de mosaico `.tif` via Outlook usando template `mail.HTMLBody` em paleta institucional Clealco.
+
+### Regra 13: Assistente "Pergunta à IA" (Híbrido: Gemini Travado no Painel + Motor Local)
+- O portal exibe o botão flutuante **Pergunta à IA** (`btn-chatbot-clealco`) somente após o desbloqueio AES-GCM em `habilitarChatbotClealco()`, com CSS blindado contra sobrescritas de `body.light-theme` e layout enxuto (saudação curta + 4 atalhos iniciais).
+- As perguntas passam por `chatMontarContextoPainel()`, que extrai somente números reais da sessão (Pós-Plantio Base Bruno, Backlog, FAs/Fazendas detectadas, InfoRow, Falhas 2026 + Histórico 2021–2026 e Clima/Arable) e envia ao Cloudflare Worker `https://clealco-assistente-ia.fabianocastro93.workers.dev` (`W:\15-SETOR\FABIANO\Voo_e_processamentos_2.0\cloudflare_worker\worker.js`).
+- **Segurança obrigatória:** `GEMINI_API_KEY` fica protegida como `Secret` na Cloudflare (nunca no `index.html`/GitHub), CORS restrito a `https://geotecnologiaclealco.github.io`, modelo `GEMINI_MODEL=gemini-3.5-flash-lite` e `SYSTEM_INSTRUCTION` travada no servidor proibindo inventar valores ou responder assuntos fora do painel.
+- Em caso de falha de rede ou cota, `enviarPerguntaChatbot()` aciona automaticamente a contingência offline via `processarPerguntaChatbotLocal()`.
 
 ---
 

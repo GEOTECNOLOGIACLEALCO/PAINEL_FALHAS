@@ -1304,7 +1304,7 @@ flowchart LR
                         <div class="callout callout-ouro">
                             <span>🌦️</span>
                             <div>
-                                <strong>Compilação Automática:</strong> As séries diárias das 3 estações Arable e do consolidado geral são gravadas em <code>dados_arable_clima.js</code> a cada ciclo com alteração detectada (SHA-256) e apresentadas na aba <strong>Clima & Chuvas</strong> com seletor explícito de região.
+                                <strong>Compilação Automática & Visualização Ampliada:</strong> As séries diárias das 3 estações Arable e do consolidado geral são gravadas em <code>dados_arable_clima.js</code> a cada ciclo com alteração detectada (SHA-256). No mapa do radar, os botões <strong>Estender Mapa</strong> (largura total <code>12 colunas</code>) e <strong>Tela Cheia</strong> (saída pelo topo ou tecla <code>ESC</code>) ampliam a área de análise mantendo a legenda completa RainViewer (incluindo <strong>Garoa</strong> em cinza e <strong>Tempestade / Granizo</strong> em rosa).
                             </div>
                         </div>
                     </div>
@@ -1448,6 +1448,49 @@ flowchart LR
                                 <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
                                     Registrada permanentemente nas ferramentas do Antigravity, capacitando a IA a responder de forma contextualizada sobre qualquer rotina de drone, falhas ou mapas da Clealco automaticamente.
                                 </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASSO 14: PERGUNTA À IA (HÍBRIDO CLOUDFLARE + GEMINI + CONTINGÊNCIA LOCAL) -->
+                <div class="step-card" id="passo-14-pergunta-ia">
+                    <div class="step-num-col" style="background: rgba(56, 189, 248, 0.15);">
+                        <div class="step-num" style="color: #38bdf8;">14</div>
+                        <div class="step-num-lbl">Pergunta à IA</div>
+                    </div>
+                    <div class="step-body">
+                        <div class="step-title">
+                            <span>Assistente "Pergunta à IA" (Gemini Travado no Painel + Contingência Local)</span>
+                            <span class="step-tag tag-auto">Proxy Seguro</span>
+                        </div>
+                        <p>
+                            Após o login AES-GCM, o portal libera o botão flutuante <strong>Pergunta à IA</strong> com layout enxuto e arquitetura híbrida para consultas sobre Pós-Plantio (Base Bruno), Backlog, FAs/Fazendas, Créditos InfoRow, Falhas (2026 e 2021–2026) e Clima/Drones:
+                        </p>
+                        <div class="grid-3">
+                            <div class="card card-destaque">
+                                <b style="color:var(--ouro);">1. Contexto Real (Grounding)</b>
+                                <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
+                                    O navegador extrai apenas números reais carregados na sessão (<code>chatMontarContextoPainel</code>) e envia junto com a pergunta.
+                                </p>
+                            </div>
+                            <div class="card card-plasma">
+                                <b style="color:var(--plasma);">2. Proxy Cloudflare + Gemini</b>
+                                <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
+                                    O Worker <code>clealco-assistente-ia</code> protege <code>GEMINI_API_KEY</code> (Secret) e usa <code>gemini-3.5-flash-lite</code> travado apenas no escopo do painel via CORS e System Instruction.
+                                </p>
+                            </div>
+                            <div class="card card-verde">
+                                <b style="color:var(--verde-claro);">3. Contingência Offline</b>
+                                <p style="font-size:0.85rem; margin-top:5px; color:var(--texto-sec);">
+                                    Sem internet em campo ou sem cota, o chat aciona automaticamente o motor local (<code>processarPerguntaChatbotLocal</code>) com resposta instantânea e botão copiar.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="callout callout-ouro">
+                            <span>🔐</span>
+                            <div>
+                                <strong>Segurança Zero-Key no GitHub:</strong> Nenhuma chave de IA é salva no repositório público. O código do proxy fica em <code>W:\15-SETOR\FABIANO\Voo_e_processamentos_2.0\cloudflare_worker\worker.js</code> e o guia de manutenção em <code>PASSO_A_PASSO_CLOUDFLARE_GEMINI.md</code>.
                             </div>
                         </div>
                     </div>
@@ -1817,7 +1860,7 @@ flowchart LR
                     </tr>
                     <tr>
                         <td><strong>Gestão de Segredos & Chaves</strong></td>
-                        <td>Credenciais desacopladas em config_seguranca_local.json. Zero chaves versionadas no Git.</td>
+                        <td>Credenciais corporativas desacopladas em <code>config_seguranca_local.json</code> e <code>GEMINI_API_KEY</code> protegida como Secret no Cloudflare Worker (<code>worker.js</code> + trava CORS). Zero chaves versionadas no Git.</td>
                         <td><span style="color:#4caf50; font-weight:bold;">● Aprovado / Blindado</span></td>
                     </tr>
                     <tr>
