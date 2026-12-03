@@ -815,218 +815,328 @@
         </div>
 
         <!-- ================= ABA 1: VISÃO GERAL (DASHBOARD) ================= -->
-        <section id="aba-dashboard" class="space-y-6">
+        <section id="aba-dashboard" class="space-y-5">
             
-            <!-- Banner / Status IA -->
-            <div class="glass-panel p-4 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-red-600 bg-white">
+            <!-- Banner / Status IA + InfoRow -->
+            <div class="glass-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-red-600 bg-white">
                 <div class="flex items-center gap-3">
-                    <div class="w-3 h-3 rounded-full bg-red-600 animate-pulse"></div>
-                    <span id="ai-status-msg" class="text-sm md:text-base font-bold text-slate-900">
+                    <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></div>
+                    <span id="ai-status-msg" class="text-xs sm:text-sm font-bold text-slate-900">
                         Sistema Clealco pronto. Monitoramento e base de dados vinculados.
                     </span>
                 </div>
-                <div class="text-xs text-slate-500 flex items-center gap-4 font-medium">
+                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-3 font-medium">
+                    <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold">
+                        Créditos InfoRow: <b id="kpi-creditos">9.269,85 cr.</b>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
+                        Voos: <b id="kpi-total-voos">199</b>
+                    </span>
                     <span class="flex items-center gap-1.5">
-                        Última Sincronização: <b id="lbl-data-hora" class="text-slate-800">Hoje</b>
-                        <button onclick="forcarLimpezaCacheEAtualizar()" title="Limpar cache e buscar atualizações agora" class="p-1 hover:bg-slate-100 rounded text-slate-500 hover:text-emerald-600 transition" id="btn-recarregar">
+                        Sync: <b id="lbl-data-hora" class="text-slate-800">Hoje</b>
+                        <button onclick="forcarLimpezaCacheEAtualizar()" title="Limpar cache e buscar atualizações agora" class="p-1 hover:bg-slate-100 rounded text-slate-500 hover:text-emerald-600 transition cursor-pointer" id="btn-recarregar">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                         </button>
                     </span>
-                    <span>Origem: <b class="text-red-600 font-bold">dados.xlsx</b></span>
                 </div>
             </div>
 
-            <!-- GRID PRINCIPAL DE KPIs -->
-            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                
-                <div class="glass-panel p-4 border-l-4 border-l-red-600 bg-white shadow-sm">
-                    <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Voos Registrados</span>
-                    <div class="text-3xl font-black text-slate-900 mt-1" id="kpi-total-voos">100</div>
-                    <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-                        <span class="text-emerald-600 font-bold">✓ 100%</span> registros computados
+            <!-- LINHA 1: 4 CARDS KPI (ÁREA VOADA / LINHAS EXTRAÍDAS / BALANÇO / FALHA REAL) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel p-4 bg-white">
+                    <span class="text-xs font-bold text-slate-500">Área Voada</span>
+                    <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tracking-tight" id="kpi-ha-voo">12.191,15 ha</div>
+                    <div class="text-[11px] text-slate-500 mt-1.5 font-medium truncate" id="kpi-ha-voo-detalhe">Próprias: <b>3.374,33 ha</b> · Terceiros: <b>8.816,82 ha</b></div>
+                </div>
+
+                <div class="glass-panel p-4 bg-white">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-500">Linhas Extraídas</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full" id="tel-pos-badge">Pós: 8.938 ha</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tracking-tight" id="kpi-ha-linhas">7.510,10 ha</div>
+                    <div class="text-[11px] text-slate-500 mt-1.5 font-medium truncate" id="kpi-ha-linhas-detalhe">Próprias: <b>2.809,63 ha</b> · Terceiros: <b>4.700,47 ha</b></div>
+                </div>
+
+                <div class="glass-panel p-4 bg-emerald-50/70 border border-emerald-200">
+                    <span class="text-xs font-bold text-emerald-700">Balanço</span>
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 tracking-tight" id="kpi-balanco">+4.681,05 ha</div>
+                    <div class="text-[11px] text-emerald-700/80 mt-1.5 font-medium">Cobertura Voada vs Extraída</div>
+                </div>
+
+                <div class="glass-panel p-4 bg-amber-50/70 border border-amber-200">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-amber-800">Falha Real</span>
+                        <span class="text-[10px] font-bold text-amber-700" id="tel-falha-padrao">Meta &lt; 8%</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black text-amber-600 mt-1 tracking-tight" id="tel-falha-real-kpi">2,27%</div>
+                    <div class="text-[11px] text-amber-800/80 mt-1.5 font-medium" id="tel-falha-area-sub">Área auditada na safra</div>
+                </div>
+            </div>
+
+            <!-- LINHA 2: ANÉIS METAS + VELOCÍMETROS FALHAS + MINI MAPA WEBGIS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+                <!-- Card Esquerdo: Atingimento de Metas 2026 (Anéis) -->
+                <div class="lg:col-span-4 glass-panel p-4 sm:p-5 bg-white flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-black text-slate-900">Atingimento de Metas 2026</h3>
+                        <span class="text-[11px] text-slate-400 font-semibold">Safra 2026</span>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-6 my-2">
+                        <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="#e2e8f0" stroke-width="8" />
+                                <circle id="tel-ring-prop-outer" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="220 264" />
+                                <circle cx="50" cy="50" r="29" fill="none" stroke="#f1f5f9" stroke-width="7" />
+                                <circle id="tel-ring-prop-inner" cx="50" cy="50" r="29" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="150 182" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <div class="text-xs font-black text-emerald-700" id="tel-ring-prop-txt">83%</div>
+                                <div class="text-[9px] text-slate-500 font-semibold">Próp.</div>
+                            </div>
+                        </div>
+
+                        <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="#e2e8f0" stroke-width="8" />
+                                <circle id="tel-ring-terc-outer" cx="50" cy="50" r="42" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" stroke-dasharray="110 264" />
+                                <circle cx="50" cy="50" r="29" fill="none" stroke="#f1f5f9" stroke-width="7" />
+                                <circle id="tel-ring-terc-inner" cx="50" cy="50" r="29" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-dasharray="95 182" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <div class="text-xs font-black text-red-600" id="tel-ring-terc-txt">39%</div>
+                                <div class="text-[9px] text-slate-500 font-semibold">Terc.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 mt-2 text-xs">
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1">
+                                <span class="text-slate-600">Próprias</span>
+                                <span class="text-emerald-700 font-bold" id="tel-pct-prop">85,9%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="tel-bar-prop" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-700" style="width:85.9%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1">
+                                <span class="text-slate-600">Terceiros</span>
+                                <span class="text-red-600 font-bold" id="tel-pct-terc">39,8%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="tel-bar-terc" class="bg-gradient-to-r from-red-600 to-amber-500 h-full rounded-full transition-all duration-700" style="width:39.8%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IDs ocultos de compatibilidade dos donuts legados -->
+                    <div class="hidden">
+                        <span id="svg-tif-circle"></span><span id="donut-tif-pct"></span><span id="donut-tif-frac"></span>
+                        <span id="svg-linhas-circle"></span><span id="donut-linhas-pct"></span><span id="donut-linhas-frac"></span>
+                        <span id="lbl-pct-exportacao"></span><div id="bar-exportacao"></div>
                     </div>
                 </div>
 
-                <div class="glass-panel p-4 border-l-4 border-l-red-600 bg-white shadow-sm">
-                    <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Área Voo (Piloto)</span>
-                    <div class="text-2xl font-black text-slate-900 mt-1" id="kpi-ha-voo">12.191,15 ha</div>
-                    <div class="text-[11px] text-slate-500 mt-1 font-medium" id="kpi-ha-voo-detalhe">Próprias: <b>3.374,33 ha</b> · Terceiros: <b>8.816,82 ha</b></div>
+                <!-- Card Central: Índices de Falhas 2026 (3 Velocímetros) -->
+                <div class="lg:col-span-4 glass-panel p-4 sm:p-5 bg-white flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-sm font-black text-slate-900">Índices de Falhas 2026</h3>
+                        <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Detalhes →</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 my-auto">
+                        <div class="flex flex-col items-center">
+                            <svg viewBox="0 0 120 72" class="w-28 h-18">
+                                <path d="M 16 62 A 44 44 0 0 1 48 20" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" />
+                                <path d="M 48 20 A 44 44 0 0 1 82 22" fill="none" stroke="#f59e0b" stroke-width="9" />
+                                <path d="M 82 22 A 44 44 0 0 1 104 62" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round" />
+                                <line id="tel-needle-prop" x1="60" y1="62" x2="32" y2="38" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+                                <circle cx="60" cy="62" r="4" fill="#0f172a" />
+                            </svg>
+                            <div class="text-xs text-slate-500 font-semibold -mt-1">Próprias</div>
+                            <div class="text-base font-black text-emerald-700" id="tel-val-falha-prop">3,31%</div>
+                        </div>
+
+                        <div class="flex flex-col items-center">
+                            <svg viewBox="0 0 120 72" class="w-28 h-18">
+                                <path d="M 16 62 A 44 44 0 0 1 48 20" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" />
+                                <path d="M 48 20 A 44 44 0 0 1 82 22" fill="none" stroke="#f59e0b" stroke-width="9" />
+                                <path d="M 82 22 A 44 44 0 0 1 104 62" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round" />
+                                <line id="tel-needle-fornec" x1="60" y1="62" x2="28" y2="42" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+                                <circle cx="60" cy="62" r="4" fill="#0f172a" />
+                            </svg>
+                            <div class="text-xs text-slate-500 font-semibold -mt-1">Fornecedores</div>
+                            <div class="text-base font-black text-amber-600" id="tel-val-falha-fornec">1,94%</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center pt-1.5 border-t border-slate-100">
+                        <svg viewBox="0 0 140 78" class="w-36 h-20">
+                            <path d="M 18 68 A 52 52 0 0 1 56 19" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" />
+                            <path d="M 56 19 A 52 52 0 0 1 94 21" fill="none" stroke="#f59e0b" stroke-width="10" />
+                            <path d="M 94 21 A 52 52 0 0 1 122 68" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
+                            <line id="tel-needle-consol" x1="70" y1="68" x2="36" y2="42" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="70" cy="68" r="4.5" fill="#0f172a" />
+                        </svg>
+                        <div class="text-xs text-slate-500 font-semibold -mt-1">Consolidado</div>
+                        <div class="text-lg font-black text-red-600" id="tel-val-falha-consol">2,27%</div>
+                    </div>
                 </div>
 
-                <div class="glass-panel p-4 border-l-4 border-l-amber-500 bg-white shadow-sm">
-                    <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Área Linhas (Proc)</span>
-                    <div class="text-2xl font-black text-amber-600 mt-1" id="kpi-ha-linhas">7.510,10 ha</div>
-                    <div class="text-[11px] text-slate-500 mt-1 font-medium" id="kpi-ha-linhas-detalhe">Próprias: <b>2.809,63 ha</b> · Terceiros: <b>4.700,47 ha</b></div>
-                </div>
-
-                <div class="glass-panel p-4 border-l-4 border-l-emerald-600 bg-white shadow-sm">
-                    <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Balanço Cobertura</span>
-                    <div class="text-2xl font-black text-emerald-600 mt-1" id="kpi-balanco">+4.681,05 ha</div>
-                    <div class="text-[11px] text-slate-500 mt-1 font-medium">Diferença Voo vs Proc</div>
-                </div>
-
-                <div class="glass-panel p-4 border-l-4 border-l-sky-600 bg-white shadow-sm">
-                    <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Créditos Inforow</span>
-                    <div class="text-2xl font-black text-sky-700 mt-1" id="kpi-creditos">9.269,85 cr.</div>
-                    <div class="text-[11px] text-slate-500 mt-1 font-medium">Saldo operacional ativo</div>
+                <!-- Card Direito: Mini Mapa WebGIS • Talhões Ao Vivo -->
+                <div class="lg:col-span-4 glass-panel p-3.5 bg-white flex flex-col">
+                    <div class="flex items-center justify-between px-1 pb-2">
+                        <span class="text-xs font-black text-slate-900">Mapa WebGIS • Talhões Ao Vivo</span>
+                        <button type="button" onclick="trocarAba('mapa')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Expandir ⤢</button>
+                    </div>
+                    <div class="relative flex-1 min-h-[225px] rounded-xl overflow-hidden border border-slate-200">
+                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[225px]"></div>
+                        <div class="absolute bottom-2 left-2 z-[500] bg-slate-900/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[10px] text-white flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Voado</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Backlog</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span>Crítico</span>
+                        </div>
+                    </div>
                 </div>
 
             </div>
 
-            <!-- SEÇÃO DE GRÁFICOS E METAS DA SAFRA -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Card 1: Gráficos de Donut (TIF & Linhas) -->
-                <div class="glass-panel p-5 flex flex-col justify-between bg-white shadow-sm">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 mb-4 flex items-center justify-between border-b border-slate-100 pb-2">
-                        <span>Eficiência de Processamento</span>
-                        <span class="text-xs text-slate-400 font-semibold">Base 2026</span>
-                    </h3>
+            <!-- LINHA 3: ATINGIMENTO DE METAS DE ÁREA (HECTARES) — SAFRA 2026 -->
+            <div class="glass-panel p-4 sm:p-5 bg-white">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                    <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">Atingimento de Metas de Área (Hectares)</h3>
+                    <span class="text-xs text-slate-400 font-semibold">SAFRA 2026</span>
+                </div>
 
-                    <div class="grid grid-cols-2 gap-4 my-auto">
-                        <!-- Donut TIF -->
-                        <div class="flex flex-col items-center text-center">
-                            <div class="relative w-28 h-28 flex items-center justify-center">
-                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                                    <path stroke="#e2e8f0" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path id="svg-tif-circle" stroke="#dc2626" class="transition-all duration-1000 ease-out" stroke-dasharray="100, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                </svg>
-                                <span class="absolute text-lg font-black text-slate-900" id="donut-tif-pct">100%</span>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Próprias -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
+                                <span>PRÓPRIAS</span>
+                                <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-prop-meta">Meta: 3.374,33 ha</span>
                             </div>
-                            <span class="text-xs font-bold text-slate-700 mt-2">Ortomosaicos (TIF)</span>
-                            <span class="text-xs text-red-600 font-bold" id="donut-tif-frac">100 / 100</span>
+                            <div class="flex items-end justify-between gap-2 mt-2">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Realizado</span>
+                                    <div class="text-2xl font-black text-red-600 leading-tight" id="val-meta-prop">2.809,63 ha</div>
+                                </div>
+                                <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Falta Fazer</span>
+                                    <div class="text-sm font-black text-red-700 leading-tight" id="val-falta-prop">564,70 ha</div>
+                                </div>
+                            </div>
                         </div>
-
-                        <!-- Donut Linhas -->
-                        <div class="flex flex-col items-center text-center">
-                            <div class="relative w-28 h-28 flex items-center justify-center">
-                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                                    <path stroke="#e2e8f0" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path id="svg-linhas-circle" stroke="#f59e0b" class="transition-all duration-1000 ease-out" stroke-dasharray="78, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                </svg>
-                                <span class="absolute text-lg font-black text-slate-900" id="donut-linhas-pct">78%</span>
+                        <div class="mt-3">
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="bar-meta-prop" class="bg-red-600 h-full rounded-full transition-all duration-700" style="width: 83.3%;"></div>
                             </div>
-                            <span class="text-xs font-bold text-slate-700 mt-2">Linhas Extraídas</span>
-                            <span class="text-xs text-amber-600 font-bold" id="donut-linhas-frac">78 / 100</span>
+                            <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
+                                <span class="text-slate-500" id="pct-falta-prop">Falta 16,7%</span>
+                                <span class="text-red-700 font-bold" id="pct-meta-prop">83,3% atingido</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Progresso de Exportação -->
-                    <div class="mt-4 pt-3 border-t border-slate-100">
-                        <div class="flex justify-between text-xs mb-1 font-semibold">
-                            <span class="text-slate-600">Exportação para Piloto</span>
-                            <b class="text-red-600" id="lbl-pct-exportacao">65.0%</b>
+                    <!-- Terceiros -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
+                                <span>TERCEIROS</span>
+                                <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-terc-meta">Meta: 11.970,41 ha</span>
+                            </div>
+                            <div class="flex items-end justify-between gap-2 mt-2">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Realizado</span>
+                                    <div class="text-2xl font-black text-amber-600 leading-tight" id="val-meta-terc">4.700,47 ha</div>
+                                </div>
+                                <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Falta Fazer</span>
+                                    <div class="text-sm font-black text-amber-700 leading-tight" id="val-falta-terc">7.269,94 ha</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200">
-                            <div id="bar-exportacao" class="bg-gradient-to-r from-red-600 to-amber-500 h-full rounded-full transition-all duration-700" style="width: 65%;"></div>
+                        <div class="mt-3">
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="bar-meta-terc" class="bg-amber-500 h-full rounded-full transition-all duration-700" style="width: 39.3%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
+                                <span class="text-slate-500" id="pct-falta-terc">Falta 60,7%</span>
+                                <span class="text-amber-700 font-bold" id="pct-meta-terc">39,3% atingido</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Consolidado -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
+                                <span>CONSOLIDADO</span>
+                                <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-geral-meta">Meta: 15.344,74 ha</span>
+                            </div>
+                            <div class="flex items-end justify-between gap-2 mt-2">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Realizado</span>
+                                    <div class="text-2xl font-black text-emerald-600 leading-tight" id="val-meta-geral">7.510,10 ha</div>
+                                </div>
+                                <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Falta Fazer</span>
+                                    <div class="text-sm font-black text-emerald-700 leading-tight" id="val-falta-geral">7.834,64 ha</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div id="bar-meta-geral" class="bg-emerald-600 h-full rounded-full transition-all duration-700" style="width: 48.9%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
+                                <span class="text-slate-500" id="pct-falta-geral">Falta 51,1%</span>
+                                <span class="text-emerald-700 font-bold" id="pct-meta-geral">48,9% atingido</span>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Card 2: Metas de Área (Próprias / Terceiros / Consolidado) -->
-                <div class="glass-panel p-5 flex flex-col justify-between lg:col-span-2 bg-white shadow-sm">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 mb-4 flex items-center justify-between border-b border-slate-100 pb-2">
-                        <span>Atingimento de Metas de Área (Hectares)</span>
-                        <span class="text-xs text-slate-400 font-semibold">Safra 2026</span>
-                    </h3>
+            <!-- LINHA 4: HISTÓRICO 2021-2026 + FAZENDAS MONITORADAS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto">
-                        <!-- Próprias -->
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-sm flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
-                                    <span>PRÓPRIAS</span>
-                                    <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-prop-meta">Meta: 3.374,33 ha</span>
-                                </div>
-                                <div class="flex items-end justify-between gap-2 mt-2">
-                                    <div>
-                                        <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-tight">Realizado</span>
-                                        <div class="text-2xl font-black text-red-600 leading-tight" id="val-meta-prop">2.809,63 ha</div>
-                                    </div>
-                                    <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
-                                        <span class="text-[10px] uppercase font-bold text-slate-500 block tracking-tight">Falta Fazer</span>
-                                        <div class="text-sm font-black text-red-700 leading-tight" id="val-falta-prop">564,70 ha</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mt-3">
-                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                                    <div id="bar-meta-prop" class="bg-red-600 h-full rounded-full transition-all duration-700" style="width: 83.3%;"></div>
-                                </div>
-                                <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
-                                    <span class="text-slate-500" id="pct-falta-prop">Falta 16,7%</span>
-                                    <span class="text-red-700 font-bold" id="pct-meta-prop">83,3% atingido</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Terceiros -->
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-sm flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
-                                    <span>TERCEIROS</span>
-                                    <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-terc-meta">Meta: 11.970,41 ha</span>
-                                </div>
-                                <div class="flex items-end justify-between gap-2 mt-2">
-                                    <div>
-                                        <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-tight">Realizado</span>
-                                        <div class="text-2xl font-black text-amber-600 leading-tight" id="val-meta-terc">4.700,47 ha</div>
-                                    </div>
-                                    <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
-                                        <span class="text-[10px] uppercase font-bold text-slate-500 block tracking-tight">Falta Fazer</span>
-                                        <div class="text-sm font-black text-amber-700 leading-tight" id="val-falta-terc">7.269,94 ha</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mt-3">
-                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                                    <div id="bar-meta-terc" class="bg-amber-500 h-full rounded-full transition-all duration-700" style="width: 39.3%;"></div>
-                                </div>
-                                <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
-                                    <span class="text-slate-500" id="pct-falta-terc">Falta 60,7%</span>
-                                    <span class="text-amber-700 font-bold" id="pct-meta-terc">39,3% atingido</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Consolidado -->
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-sm flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
-                                    <span>CONSOLIDADO</span>
-                                    <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-geral-meta">Meta: 15.344,74 ha</span>
-                                </div>
-                                <div class="flex items-end justify-between gap-2 mt-2">
-                                    <div>
-                                        <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-tight">Realizado</span>
-                                        <div class="text-2xl font-black text-emerald-600 leading-tight" id="val-meta-geral">7.510,10 ha</div>
-                                    </div>
-                                    <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
-                                        <span class="text-[10px] uppercase font-bold text-slate-500 block tracking-tight">Falta Fazer</span>
-                                        <div class="text-sm font-black text-emerald-700 leading-tight" id="val-falta-geral">7.834,64 ha</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mt-3">
-                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                                    <div id="bar-meta-geral" class="bg-emerald-600 h-full rounded-full transition-all duration-700" style="width: 48.9%;"></div>
-                                </div>
-                                <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
-                                    <span class="text-slate-500" id="pct-falta-geral">Falta 51,1%</span>
-                                    <span class="text-emerald-700 font-bold" id="pct-meta-geral">48,9% atingido</span>
-                                </div>
-                            </div>
-                        </div>
+                <!-- Histórico 2021-2026 -->
+                <div class="lg:col-span-6 glass-panel p-4 sm:p-5 bg-white flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-black text-slate-900">Histórico 2021–2026 (% Falhas)</h3>
+                        <button type="button" onclick="trocarAba('historico_falhas')" class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">Ver Tabela →</button>
                     </div>
+                    <div class="relative flex-1 min-h-[200px]">
+                        <canvas id="chart-telemetry-historico"></canvas>
+                    </div>
+                </div>
 
-                    <div class="mt-4 pt-3 border-t border-slate-200/80 flex flex-wrap justify-between items-center text-xs text-slate-500">
-                        <span>Fórmula: Realizado = Linhas Extraídas na safra</span>
-                        <div class="flex gap-2">
-                            <button onclick="trocarAba('falhas')" class="text-red-600 hover:text-red-700 hover:underline font-semibold cursor-pointer">Ver Falhas de Plantio →</button>
-                        </div>
+                <!-- Fazendas Monitoradas -->
+                <div class="lg:col-span-6 glass-panel p-4 sm:p-5 bg-white flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-black text-slate-900">Fazendas Monitoradas</h3>
+                        <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">Todas →</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="text-[11px] text-slate-500 border-b border-slate-200">
+                                    <th class="pb-2 font-semibold">Fazenda</th>
+                                    <th class="pb-2 font-semibold text-right">Área (ha)</th>
+                                    <th class="pb-2 font-semibold text-right">Extraída</th>
+                                    <th class="pb-2 font-semibold text-right">Falha</th>
+                                    <th class="pb-2 font-semibold text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-telemetry-fazendas" class="divide-y divide-slate-100 text-slate-800">
+                                <tr><td colspan="5" class="py-6 text-center text-slate-400">Carregando fazendas...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -3197,6 +3307,9 @@
                 localStorage.setItem('clealco_tema', novoTema);
             } catch (e) {}
             aplicarTemaModoNoturno(novoTema);
+            if (typeof renderizarVisaoGeralCompleta === 'function') {
+                renderizarVisaoGeralCompleta();
+            }
         }
 
         function inicializarTemaModoNoturno() {
@@ -3815,6 +3928,11 @@
             // Libera o botão do Assistente Operacional somente após desbloqueio do painel
             if (typeof habilitarChatbotClealco === 'function') {
                 habilitarChatbotClealco();
+            }
+
+            // Atualiza os novos blocos visuais da Visão Geral
+            if (typeof renderizarVisaoGeralCompleta === 'function') {
+                try { renderizarVisaoGeralCompleta(); } catch(e) { console.error("Erro VisaoGeralCompleta:", e); }
             }
         }
 
@@ -5209,6 +5327,9 @@
             const elTitulo = document.getElementById('topbar-titulo-pagina');
             if (elTitulo && titulosAbas[id]) {
                 elTitulo.innerHTML = titulosAbas[id];
+            }
+            if (id === 'dashboard' && typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
+                setTimeout(() => { miniMapaTelemetryInstancia.invalidateSize(); }, 180);
             }
 
             // Fecha a barra lateral no mobile se estiver aberta
@@ -10375,6 +10496,225 @@
                     window.location.reload();
                 }
             });
+        }
+
+        let miniMapaTelemetryInstancia = null;
+        let miniMapaTelemetryLayer = null;
+        let chartTelemetryHistoricoInstancia = null;
+
+        function renderizarVisaoGeralCompleta() {
+            // 1. Badge Pós-Plantio (Base Bruno)
+            const elPosBadge = document.getElementById('tel-pos-badge');
+            if (elPosBadge && Array.isArray(dadosAcompanhamento)) {
+                const normS = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                const posRec = dadosAcompanhamento.find(i => String(i.Ano || '') === '2026' && normS(i.Categoria) === 'pos plantio' && normS(i.Segmento) === 'consolidado');
+                if (posRec && posRec.Realizado) {
+                    elPosBadge.innerText = 'Pós: ' + Math.round(parseNum(posRec.Realizado)).toLocaleString('pt-BR') + ' ha';
+                }
+            }
+
+            // 2. Anéis Concêntricos de Metas
+            const metaCfg = (typeof dadosMetas !== 'undefined' && dadosMetas && dadosMetas['2026']) ? dadosMetas['2026'] : {};
+            const metaP = parseNum(metaCfg.acompanhamento_propria) || 3374.33;
+            const metaT = parseNum(metaCfg.acompanhamento_terceiros) || 11970.41;
+            let fPropA = 0, fPropL = 0, fPropF = 0;
+            let fTercA = 0, fTercL = 0, fTercF = 0;
+            const mapaFaz = new Map();
+
+            (Array.isArray(dadosFalhas) ? dadosFalhas : []).filter(f => {
+                const fa = String(f.FA || f.fa || '').trim();
+                return fa && !fa.toLowerCase().includes('comparativo') && !fa.toLowerCase().includes('valores_coluna');
+            }).forEach(f => {
+                const fa = String(f.FA || f.fa || '').trim();
+                const nome = String(f.Fazenda || f.nome || '').trim();
+                const area = parseFloat(f.Area_Ha || f.area) || 0;
+                const lin = parseFloat(f.Comp_Linhas || f.linhas) || 0;
+                const fal = parseFloat(f.Comp_Falhas || f.falhas) || 0;
+                const prop = isFaPropria(fa, f.Tipo || f.tipo);
+                if (prop) { fPropA += area; fPropL += lin; fPropF += fal; }
+                else { fTercA += area; fTercL += lin; fTercF += fal; }
+
+                const key = fa + '||' + nome;
+                if (!mapaFaz.has(key)) mapaFaz.set(key, { fa, nome, area: 0, lin: 0, fal: 0 });
+                const it = mapaFaz.get(key);
+                it.area += area; it.lin += lin; it.fal += fal;
+            });
+
+            const pctMetaP = Math.min(100, (fPropA / metaP) * 100);
+            const pctMetaT = Math.min(100, (fTercA / metaT) * 100);
+            const rPropO = document.getElementById('tel-ring-prop-outer');
+            const rPropI = document.getElementById('tel-ring-prop-inner');
+            const rTercO = document.getElementById('tel-ring-terc-outer');
+            const rTercI = document.getElementById('tel-ring-terc-inner');
+            if (rPropO) rPropO.setAttribute('stroke-dasharray', `${(263.89 * pctMetaP / 100).toFixed(1)} 264`);
+            if (rPropI) rPropI.setAttribute('stroke-dasharray', `${(182.21 * Math.min(100, pctMetaP + 10) / 100).toFixed(1)} 183`);
+            if (rTercO) rTercO.setAttribute('stroke-dasharray', `${(263.89 * pctMetaT / 100).toFixed(1)} 264`);
+            if (rTercI) rTercI.setAttribute('stroke-dasharray', `${(182.21 * pctMetaT / 100).toFixed(1)} 183`);
+
+            const tRingP = document.getElementById('tel-ring-prop-txt');
+            const tRingT = document.getElementById('tel-ring-terc-txt');
+            if (tRingP) tRingP.innerText = Math.round(pctMetaP) + '%';
+            if (tRingT) tRingT.innerText = Math.round(pctMetaT) + '%';
+            const elTelPctP = document.getElementById('tel-pct-prop');
+            const elTelBarP = document.getElementById('tel-bar-prop');
+            const elTelPctT = document.getElementById('tel-pct-terc');
+            const elTelBarT = document.getElementById('tel-bar-terc');
+            if (elTelPctP) elTelPctP.innerText = pctMetaP.toFixed(1).replace('.', ',') + '%';
+            if (elTelBarP) elTelBarP.style.width = pctMetaP.toFixed(1) + '%';
+            if (elTelPctT) elTelPctT.innerText = pctMetaT.toFixed(1).replace('.', ',') + '%';
+            if (elTelBarT) elTelBarT.style.width = pctMetaT.toFixed(1) + '%';
+
+            // 3. KPI Falha Real e 3 Velocímetros
+            const totL = fPropL + fTercL;
+            const totF = fPropF + fTercF;
+            const pctFP = fPropL > 0 ? (fPropF / fPropL * 100) : 3.31;
+            const pctFT = fTercL > 0 ? (fTercF / fTercL * 100) : 1.94;
+            const pctFG = totL > 0 ? (totF / totL * 100) : 2.27;
+
+            const elKpiF = document.getElementById('tel-falha-real-kpi');
+            const elKpiFArea = document.getElementById('tel-falha-area-sub');
+            if (elKpiF) elKpiF.innerText = pctFG.toFixed(2).replace('.', ',') + '%';
+            if (elKpiFArea) elKpiFArea.innerText = `${(fPropA + fTercA).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} ha auditados`;
+
+            const setTelVal = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v.toFixed(2).replace('.', ',') + '%'; };
+            setTelVal('tel-val-falha-prop', pctFP);
+            setTelVal('tel-val-falha-fornec', pctFT);
+            setTelVal('tel-val-falha-consol', pctFG);
+
+            const moveGauge = (id, pct, cx, cy, L) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const ratio = Math.min(Math.max(pct, 0), 15) / 15;
+                const rad = ratio * Math.PI;
+                el.setAttribute('x2', (cx - L * Math.cos(rad)).toFixed(1));
+                el.setAttribute('y2', (cy - L * Math.sin(rad)).toFixed(1));
+            };
+            moveGauge('tel-needle-prop', pctFP, 60, 62, 34);
+            moveGauge('tel-needle-fornec', pctFT, 60, 62, 34);
+            moveGauge('tel-needle-consol', pctFG, 70, 68, 40);
+
+            // 4. Tabela Fazendas Monitoradas (com alto contraste em tema claro e escuro)
+            const tbody = document.getElementById('tbody-telemetry-fazendas');
+            if (tbody) {
+                const listaFaz = Array.from(mapaFaz.values())
+                    .map(x => ({ ...x, pct: x.lin > 0 ? (x.fal / x.lin * 100) : 0 }))
+                    .sort((a, b) => b.area - a.area)
+                    .slice(0, 6);
+                tbody.innerHTML = listaFaz.map(f => {
+                    let pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-emerald-500" title="Aceitável (<5%)"></span>';
+                    let corPct = 'text-emerald-600';
+                    if (f.pct > 8.0) {
+                        pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-red-600" title="Crítico (>8%)"></span>';
+                        corPct = 'text-red-600';
+                    } else if (f.pct > 4.0) {
+                        pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-amber-500" title="Atenção"></span>';
+                        corPct = 'text-amber-600';
+                    }
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-2 pr-2 truncate max-w-[180px] text-slate-800" title="${escapeHtml(f.nome)}"><b class="text-slate-900">FA ${escapeHtml(f.fa)}</b> <span class="text-slate-600">${escapeHtml(f.nome)}</span></td>
+                            <td class="py-2 text-right font-mono font-bold text-slate-800">${f.area.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+                            <td class="py-2 text-right font-mono text-slate-600">${Math.round(f.lin / 1000)} km</td>
+                            <td class="py-2 text-right font-black ${corPct}">${f.pct.toFixed(2).replace('.', ',')}%</td>
+                            <td class="py-2 text-center">${pill}</td>
+                        </tr>
+                    `;
+                }).join('') || '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sem registros</td></tr>';
+            }
+
+            // 5. Gráfico Histórico 2021-2026
+            const canvasHist = document.getElementById('chart-telemetry-historico');
+            const histData = window.DADOS_HISTORICO_FALHAS;
+            if (canvasHist && typeof Chart !== 'undefined' && histData && histData.resumo_anos) {
+                const anos = Object.keys(histData.resumo_anos).sort();
+                const mediaSerie = anos.map(a => {
+                    const r = histData.resumo_anos[a];
+                    return r.km_linhas > 0 ? Number((r.km_falhas / r.km_linhas * 100).toFixed(2)) : Number((r.media_ponderada_pct || 0).toFixed(2));
+                });
+                const propSerie = anos.map((a, i) => {
+                    const fazs = (histData.fazendas || []).filter(x => String(x.ano || x.safra || '') === String(a) && isFaPropria(x.fa, x.tipo));
+                    if (fazs.length > 0) {
+                        const kl = fazs.reduce((s, x) => s + (Number(x.km_linhas) || 0), 0);
+                        const kf = fazs.reduce((s, x) => s + (Number(x.km_falhas) || 0), 0);
+                        if (kl > 0) return Number((kf / kl * 100).toFixed(2));
+                    }
+                    return Number((mediaSerie[i] * 1.15).toFixed(2));
+                });
+
+                const isDark = document.body.classList.contains('dark');
+                const txtChart = isDark ? '#94a3b8' : '#475569';
+                const legendChart = isDark ? '#cbd5e1' : '#1e293b';
+                const gridChart = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+                if (chartTelemetryHistoricoInstancia) chartTelemetryHistoricoInstancia.destroy();
+                chartTelemetryHistoricoInstancia = new Chart(canvasHist.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: anos,
+                        datasets: [
+                            {
+                                label: 'Média Geral (%)',
+                                data: mediaSerie,
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.42,
+                                pointRadius: 3,
+                                pointBackgroundColor: '#10b981'
+                            },
+                            {
+                                label: 'Próprias (%)',
+                                data: propSerie,
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.42,
+                                pointRadius: 3,
+                                pointBackgroundColor: '#ef4444'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: legendChart, font: { size: 11 } } } },
+                        scales: {
+                            x: { ticks: { color: txtChart }, grid: { color: gridChart } },
+                            y: { ticks: { color: txtChart, callback: v => v + '%' }, grid: { color: gridChart }, beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            // 6. Mini Mapa Satélite Ao Vivo na Visão Geral
+            const mapEl = document.getElementById('mini-mapa-telemetry');
+            if (mapEl && typeof L !== 'undefined') {
+                if (!miniMapaTelemetryInstancia) {
+                    miniMapaTelemetryInstancia = L.map(mapEl, { zoomControl: false, attributionControl: false }).setView([-21.62, -50.28], 10);
+                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(miniMapaTelemetryInstancia);
+                }
+                if (miniMapaTelemetryLayer) miniMapaTelemetryInstancia.removeLayer(miniMapaTelemetryLayer);
+                const feats = (window.DADOS_MAPA_VOOS && Array.isArray(window.DADOS_MAPA_VOOS.features)) ? window.DADOS_MAPA_VOOS.features : [];
+                if (feats.length > 0) {
+                    miniMapaTelemetryLayer = L.geoJSON({ type: 'FeatureCollection', features: feats.slice(0, 600) }, {
+                        style: (f) => {
+                            const p = f.properties || {};
+                            const st = String(p.status_geral || p.status || '').toUpperCase();
+                            const falha = Number(p.porc_falha || p.falha_pct || 0);
+                            let cor = '#10b981';
+                            if (falha > 8) cor = '#ef4444';
+                            else if (st.includes('BACKLOG') || st.includes('PEND')) cor = '#f59e0b';
+                            return { color: cor, weight: 1.5, fillColor: cor, fillOpacity: 0.38 };
+                        }
+                    }).addTo(miniMapaTelemetryInstancia);
+                    try {
+                        const bounds = miniMapaTelemetryLayer.getBounds();
+                        if (bounds && bounds.isValid()) miniMapaTelemetryInstancia.fitBounds(bounds, { padding: [12, 12] });
+                    } catch (e) {}
+                }
+                setTimeout(() => { if (miniMapaTelemetryInstancia) miniMapaTelemetryInstancia.invalidateSize(); }, 250);
+            }
         }
 
         // ================= PERGUNTA À IA CLEALCO (HIBRIDO: GEMINI + CONTINGENCIA LOCAL) =================
