@@ -940,49 +940,98 @@
                     </div>
                 </div>
 
-                <!-- Card Central: Índices de Falhas 2026 (3 Velocímetros) -->
+                <!-- Card Central: Índices de Falhas 2026 (Modelo 4: 3 Velocímetros de Precisão 0%-12%) -->
                 <div class="lg:col-span-4 glass-panel p-4 sm:p-5 bg-white flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
                         <h3 class="text-sm font-black text-slate-900">Índices de Falhas 2026</h3>
                         <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Detalhes →</button>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 my-auto">
                         <div class="flex flex-col items-center">
-                            <svg viewBox="0 0 120 72" class="w-28 h-18">
-                                <path d="M 16 62 A 44 44 0 0 1 48 20" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" />
-                                <path d="M 48 20 A 44 44 0 0 1 82 22" fill="none" stroke="#f59e0b" stroke-width="9" />
-                                <path d="M 82 22 A 44 44 0 0 1 104 62" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round" />
-                                <line id="tel-needle-prop" x1="60" y1="62" x2="32" y2="38" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
-                                <circle cx="60" cy="62" r="4" fill="#0f172a" />
+                            <svg viewBox="0 0 130 78" class="w-32 h-[76px]">
+                                <path d="M 19.0 62.0 A 46 46 0 0 1 40.45 23.1" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round" />
+                                <path d="M 43.58 21.29 A 46 46 0 0 1 86.42 21.29" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" />
+                                <path d="M 89.55 23.1 A 46 46 0 0 1 111.0 62.0" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" />
+                                <path d="M 26 62 A 39 39 0 0 1 104 62" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                                <line x1="31.0" y1="62.0" x2="26.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
+                                <line x1="30.23" y1="52.68" x2="27.33" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="33.82" y1="44.0" x2="31.23" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="39.54" y1="36.54" x2="37.42" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="48.0" y1="32.56" x2="45.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
+                                <line x1="55.68" y1="27.23" x2="54.91" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="65.0" y1="26.0" x2="65.0" y2="23.0" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="74.32" y1="27.23" x2="75.09" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="82.0" y1="32.56" x2="84.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
+                                <line x1="90.46" y1="36.54" x2="92.58" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="96.18" y1="44.0" x2="98.77" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="99.77" y1="52.68" x2="102.67" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="99.0" y1="62.0" x2="104.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
+                                <text x="19" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">0%</text>
+                                <text x="111" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">12%</text>
+                                <line id="tel-needle-prop" x1="65" y1="62" x2="43.0" y2="31.0" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
+                                <circle cx="65" cy="62" r="4" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
                             </svg>
-                            <div class="text-xs text-slate-500 font-semibold -mt-1">Próprias</div>
-                            <div class="text-base font-black text-emerald-700" id="tel-val-falha-prop">3,31%</div>
+                            <div class="text-base font-black text-emerald-700 leading-none" id="tel-val-falha-prop">3,31%</div>
+                            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Próprias</div>
                         </div>
 
                         <div class="flex flex-col items-center">
-                            <svg viewBox="0 0 120 72" class="w-28 h-18">
-                                <path d="M 16 62 A 44 44 0 0 1 48 20" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" />
-                                <path d="M 48 20 A 44 44 0 0 1 82 22" fill="none" stroke="#f59e0b" stroke-width="9" />
-                                <path d="M 82 22 A 44 44 0 0 1 104 62" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round" />
-                                <line id="tel-needle-fornec" x1="60" y1="62" x2="28" y2="42" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
-                                <circle cx="60" cy="62" r="4" fill="#0f172a" />
+                            <svg viewBox="0 0 130 78" class="w-32 h-[76px]">
+                                <path d="M 19.0 62.0 A 46 46 0 0 1 40.45 23.1" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round" />
+                                <path d="M 43.58 21.29 A 46 46 0 0 1 86.42 21.29" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" />
+                                <path d="M 89.55 23.1 A 46 46 0 0 1 111.0 62.0" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" />
+                                <path d="M 26 62 A 39 39 0 0 1 104 62" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                                <line x1="31.0" y1="62.0" x2="26.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
+                                <line x1="30.23" y1="52.68" x2="27.33" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="33.82" y1="44.0" x2="31.23" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="39.54" y1="36.54" x2="37.42" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="48.0" y1="32.56" x2="45.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
+                                <line x1="55.68" y1="27.23" x2="54.91" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="65.0" y1="26.0" x2="65.0" y2="23.0" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="74.32" y1="27.23" x2="75.09" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="82.0" y1="32.56" x2="84.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
+                                <line x1="90.46" y1="36.54" x2="92.58" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="96.18" y1="44.0" x2="98.77" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="99.77" y1="52.68" x2="102.67" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="99.0" y1="62.0" x2="104.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
+                                <text x="19" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">0%</text>
+                                <text x="111" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">12%</text>
+                                <line id="tel-needle-fornec" x1="65" y1="62" x2="31.8" y2="44.0" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
+                                <circle cx="65" cy="62" r="4" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
                             </svg>
-                            <div class="text-xs text-slate-500 font-semibold -mt-1">Fornecedores</div>
-                            <div class="text-base font-black text-amber-600" id="tel-val-falha-fornec">1,94%</div>
+                            <div class="text-base font-black text-emerald-700 leading-none" id="tel-val-falha-fornec">1,94%</div>
+                            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Fornecedores</div>
                         </div>
                     </div>
 
-                    <div class="flex flex-col items-center pt-1.5 border-t border-slate-100">
-                        <svg viewBox="0 0 140 78" class="w-36 h-20">
-                            <path d="M 18 68 A 52 52 0 0 1 56 19" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" />
-                            <path d="M 56 19 A 52 52 0 0 1 94 21" fill="none" stroke="#f59e0b" stroke-width="10" />
-                            <path d="M 94 21 A 52 52 0 0 1 122 68" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
-                            <line id="tel-needle-consol" x1="70" y1="68" x2="36" y2="42" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
-                            <circle cx="70" cy="68" r="4.5" fill="#0f172a" />
+                    <div class="flex flex-col items-center pt-2 mt-1 border-t border-slate-100">
+                        <svg viewBox="0 0 160 84" class="w-40 h-[82px]">
+                            <path d="M 26.0 68.0 A 54 54 0 0 1 51.18 22.33" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
+                            <path d="M 54.86 20.21 A 54 54 0 0 1 105.14 20.21" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
+                            <path d="M 108.82 22.33 A 54 54 0 0 1 134.0 68.0" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
+                            <path d="M 34 68 A 46 46 0 0 1 126 68" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                            <line x1="40.0" y1="68.0" x2="34.0" y2="68.0" stroke="#cbd5e1" stroke-width="1.6" />
+                            <line x1="38.95" y1="57.0" x2="35.57" y2="56.09" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="43.19" y1="46.75" x2="40.16" y2="45.0" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="49.95" y1="37.95" x2="47.47" y2="35.47" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="60.0" y1="33.36" x2="57.0" y2="28.16" stroke="#cbd5e1" stroke-width="1.6" />
+                            <line x1="69.0" y1="26.95" x2="68.09" y2="23.57" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="80.0" y1="25.5" x2="80.0" y2="22.0" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="91.0" y1="26.95" x2="91.91" y2="23.57" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="100.0" y1="33.36" x2="103.0" y2="28.16" stroke="#cbd5e1" stroke-width="1.6" />
+                            <line x1="110.05" y1="37.95" x2="112.53" y2="35.47" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="116.81" y1="46.75" x2="119.84" y2="45.0" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="121.05" y1="57.0" x2="124.43" y2="56.09" stroke="#cbd5e1" stroke-width="1.1" />
+                            <line x1="120.0" y1="68.0" x2="126.0" y2="68.0" stroke="#cbd5e1" stroke-width="1.6" />
+                            <text x="26" y="80" text-anchor="middle" font-size="8" font-weight="600" fill="#64748b">0%</text>
+                            <text x="134" y="80" text-anchor="middle" font-size="8" font-weight="600" fill="#64748b">12%</text>
+                            <line id="tel-needle-consol" x1="80" y1="68" x2="45.0" y2="41.0" stroke="#334155" stroke-width="2.8" stroke-linecap="round" />
+                            <circle cx="80" cy="68" r="4.5" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
                         </svg>
-                        <div class="text-xs text-slate-500 font-semibold -mt-1">Consolidado</div>
-                        <div class="text-lg font-black text-red-600" id="tel-val-falha-consol">2,27%</div>
+                        <div class="text-lg font-black text-emerald-700 leading-none" id="tel-val-falha-consol">2,27%</div>
+                        <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Consolidado</div>
+                        <span class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold border border-slate-200">Limite meta: 8,0%</span>
                     </div>
                 </div>
 
@@ -10574,22 +10623,28 @@
             if (elKpiF) elKpiF.innerText = pctFG.toFixed(2).replace('.', ',') + '%';
             if (elKpiFArea) elKpiFArea.innerText = `${(fPropA + fTercA).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} ha auditados`;
 
-            const setTelVal = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v.toFixed(2).replace('.', ',') + '%'; };
-            setTelVal('tel-val-falha-prop', pctFP);
-            setTelVal('tel-val-falha-fornec', pctFT);
-            setTelVal('tel-val-falha-consol', pctFG);
+            const setTelVal = (id, v, sizeCls) => {
+                const e = document.getElementById(id);
+                if (!e) return;
+                e.innerText = v.toFixed(2).replace('.', ',') + '%';
+                const colorCls = v > 8.0 ? 'text-red-600' : (v > 4.0 ? 'text-amber-600' : 'text-emerald-700');
+                e.className = `${sizeCls} font-black ${colorCls} leading-none`;
+            };
+            setTelVal('tel-val-falha-prop', pctFP, 'text-base');
+            setTelVal('tel-val-falha-fornec', pctFT, 'text-base');
+            setTelVal('tel-val-falha-consol', pctFG, 'text-lg');
 
             const moveGauge = (id, pct, cx, cy, L) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                const ratio = Math.min(Math.max(pct, 0), 15) / 15;
+                const ratio = Math.min(Math.max(pct, 0), 12) / 12;
                 const rad = ratio * Math.PI;
                 el.setAttribute('x2', (cx - L * Math.cos(rad)).toFixed(1));
                 el.setAttribute('y2', (cy - L * Math.sin(rad)).toFixed(1));
             };
-            moveGauge('tel-needle-prop', pctFP, 60, 62, 34);
-            moveGauge('tel-needle-fornec', pctFT, 60, 62, 34);
-            moveGauge('tel-needle-consol', pctFG, 70, 68, 40);
+            moveGauge('tel-needle-prop', pctFP, 65, 62, 37);
+            moveGauge('tel-needle-fornec', pctFT, 65, 62, 37);
+            moveGauge('tel-needle-consol', pctFG, 80, 68, 44);
 
             // 4. Tabela Fazendas Monitoradas (com alto contraste em tema claro e escuro)
             const tbody = document.getElementById('tbody-telemetry-fazendas');
