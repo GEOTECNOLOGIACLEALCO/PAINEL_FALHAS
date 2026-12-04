@@ -1043,10 +1043,13 @@
                         <svg viewBox="0 0 24 24" class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="rgba(220,38,38,0.16)"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                         <span>VISÃO GERAL</span>
                     </h1>
+
+                    <!-- Pílulas de Clima Ao Vivo das 3 Estações Arable -->
+                    <div id="topbar-arable-strip" class="hidden xl:flex items-center gap-1 pl-2 border-l border-slate-200 shrink-0"></div>
                 </div>
 
                 <!-- Ferramentas Rápidas no Topo -->
-                <div class="flex items-center gap-1.5 text-xs flex-shrink-0">
+                <div class="flex items-center gap-1 text-xs flex-shrink-0">
                     <button type="button" onclick="abrirModalBoletimDiario()" title="Gerar Boletim Agronômico Diário em PDF" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold border border-red-200 transition cursor-pointer">
                         <svg class="w-3.5 h-3.5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         <span>Boletim</span>
@@ -1058,10 +1061,6 @@
                     <button type="button" onclick="gerarPDFExecutivo()" title="Imprimir / Salvar PDF Executivo" class="hidden xl:inline-flex tool-chip">
                         <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
                         <span>PDF</span>
-                    </button>
-                    <button type="button" onclick="document.getElementById('file-input').click()" title="Importar Planilha Excel" class="hidden xl:inline-flex tool-chip">
-                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                        <span>Importar</span>
                     </button>
                     <button type="button" onclick="alternarTemaModoNoturno()" id="btn-toggle-tema-topbar" title="Alternar Modo Claro / Escuro" class="tool-chip">
                         <span id="icone-tema-topbar" class="inline-flex items-center justify-center"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
@@ -1117,8 +1116,6 @@
                     <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                     <span>Mapas de Safra</span>
                 </button>
-                <!-- Pílulas de Clima Ao Vivo das 3 Estações Arable -->
-                <div id="topbar-arable-strip" class="hidden xl:flex items-center gap-1.5 ml-auto pl-3 border-l border-slate-200 shrink-0"></div>
             </nav>
         </header>
 
@@ -11153,7 +11150,7 @@
                 const temChuva = ch24 >= 0.5;
                 const dotCls = temChuva ? 'bg-sky-500' : 'bg-emerald-500';
                 const chuvaTxt = temChuva ? `<span class="text-sky-600 font-bold ml-0.5">${ch24.toFixed(1).replace('.', ',')}mm</span>` : '';
-                return `<button type="button" onclick="trocarAba('clima'); if(typeof selecionarPoloClima==='function') selecionarPoloClima('${poloKey}');" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0 transition cursor-pointer">
+                return `<button type="button" onclick="trocarAba('clima'); if(typeof selecionarPoloClima==='function') selecionarPoloClima('${poloKey}');" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0 transition cursor-pointer">
                     <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
                     <span>${escapeHtml(nome)}</span>
                     <b class="text-slate-900">${temp}</b>${chuvaTxt}
