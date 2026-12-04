@@ -10947,14 +10947,28 @@
             const strip = document.getElementById('topbar-arable-strip');
             const arable = window.DADOS_ARABLE_CLIMA;
             if (!strip || !arable || !Array.isArray(arable.estacoes) || arable.estacoes.length === 0) return;
-            strip.innerHTML = arable.estacoes.slice(0, 3).map(est => {
-                const nome = String(est.unidade || '').split(' ')[0] || 'Est.';
-                const temp = (est.temp_atual !== null && est.temp_atual !== undefined) ? `${Number(est.temp_atual).toFixed(1).replace('.', ',')}°C` : '--';
+            const mapaPoloPorUnidade = (u) => {
+                const low = String(u || '').toLowerCase();
+                if (low.includes('clementina')) return 'clementina';
+                if (low.includes('queiroz')) return 'queiroz';
+                if (low.includes('penapolis') || low.includes('penápolis')) return 'penapolis';
+                return 'geral';
+            };
+            const ordem = { 'clementina': 1, 'queiroz': 2, 'penapolis': 3 };
+            const estacoesOrd = [...arable.estacoes].sort((a, b) =>
+                (ordem[mapaPoloPorUnidade(a.unidade)] || 9) - (ordem[mapaPoloPorUnidade(b.unidade)] || 9)
+            );
+            strip.innerHTML = estacoesOrd.slice(0, 3).map(est => {
+                const poloKey = mapaPoloPorUnidade(est.unidade);
+                const rawNome = String(est.unidade || '').replace(/^Unidade\s+/i, '').trim();
+                const nome = rawNome || 'Est.';
+                const tempNum = (est.temperatura !== null && est.temperatura !== undefined) ? est.temperatura : est.temp_atual;
+                const temp = (tempNum !== null && tempNum !== undefined) ? `${Number(tempNum).toFixed(1).replace('.', ',')}°C` : '--';
                 const ch24 = Number(est.chuva_24h || 0);
                 const temChuva = ch24 >= 0.5;
-                const dotCls = temChuva ? 'bg-sky-500' : 'bg-amber-400';
+                const dotCls = temChuva ? 'bg-sky-500' : 'bg-emerald-500';
                 const chuvaTxt = temChuva ? `<span class="text-sky-600 font-bold ml-0.5">${ch24.toFixed(1).replace('.', ',')}mm</span>` : '';
-                return `<button type="button" onclick="trocarAba('clima')" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                return `<button type="button" onclick="trocarAba('clima'); if(typeof selecionarPoloClima==='function') selecionarPoloClima('${poloKey}');" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0 transition cursor-pointer">
                     <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
                     <span>${escapeHtml(nome)}</span>
                     <b class="text-slate-900">${temp}</b>${chuvaTxt}
@@ -11674,7 +11688,8 @@
             let hojeIdx = times.indexOf(hojeIso);
             if (hojeIdx < 0) hojeIdx = Math.max(0, times.length - 7);
 
-            const temp = (arable && arable.temp_atual != null) ? Number(arable.temp_atual) : (current.temperature_2m != null ? Number(current.temperature_2m) : null);
+            const tempRaw = arable ? (arable.temperatura ?? arable.temp_atual) : null;
+            const temp = (tempRaw != null) ? Number(tempRaw) : (current.temperature_2m != null ? Number(current.temperature_2m) : null);
             const vento = (arable && arable.vento_kmh != null) ? Number(arable.vento_kmh) : (Number(current.wind_speed_10m) || 0);
             const rajada = (arable && arable.rajada_kmh != null) ? Number(arable.rajada_kmh) : (Number(current.wind_gusts_10m) || vento);
             const dirGraus = Number(current.wind_direction_10m) || 0;
