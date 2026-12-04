@@ -576,6 +576,28 @@
         body.light-theme .hud-map-card .text-slate-300 {
             color: #cbd5e1 !important;
         }
+        .hud-vento-dark {
+            background: rgba(15, 23, 42, 0.88) !important;
+            border-color: rgba(148, 163, 184, 0.28) !important;
+            color: #ffffff !important;
+        }
+        body.light-theme .hud-vento-dark,
+        body.light-theme .hud-vento-dark .text-white {
+            color: #ffffff !important;
+        }
+        body.light-theme .hud-vento-dark .text-slate-200 {
+            color: #e2e8f0 !important;
+        }
+        body.light-theme .hud-vento-dark .text-slate-300 {
+            color: #cbd5e1 !important;
+        }
+        body.light-theme .hud-vento-dark .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        body.light-theme .hud-vento-dark [class*="bg-slate-800"] {
+            background-color: rgba(30, 41, 59, 0.88) !important;
+            border-color: rgba(148, 163, 184, 0.22) !important;
+        }
 
         /* Logo Clealco limpo no modo claro e preservado sobre branco no modo escuro */
         .clealco-logo-wrap {
@@ -1241,51 +1263,114 @@
             <!-- 2. BENTO CENTERPIECE: MAPA WEBGIS HERO (7 COLS) + METAS & VELOCÍMETROS (5 COLS) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-                <!-- ESQUERDA (7 COLS): MAPA HERO COM 3 HUDS FLUTUANTES SOBRE O SATÉLITE -->
+                <!-- ESQUERDA (7 COLS): RADAR METEOROLÓGICO, ESTAÇÕES ARABLE & VENTO -->
                 <div class="lg:col-span-7 glass-panel p-3.5 bg-white flex flex-col">
                     <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide">Mapa WebGIS • Operação Ao Vivo</span>
-                            <span class="hidden sm:inline text-[11px] text-slate-400 font-medium" id="tel-falha-area-sub">Área auditada na safra</span>
+                            <span class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide">Radar Meteorológico &amp; Estações Arable</span>
+                            <span class="hidden sm:inline text-[11px] text-slate-400 font-medium" id="mini-radar-status-sub">Satélite + RainViewer + Arable</span>
+                            <span id="tel-falha-area-sub" class="hidden"></span>
                         </div>
-                        <button type="button" onclick="trocarAba('mapa')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold border border-emerald-200 cursor-pointer transition">
-                            <span>Abrir Mapa Completo</span>
-                            <span>⤢</span>
+                        <button type="button" onclick="trocarAba('clima')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-[11px] font-bold border border-sky-200 cursor-pointer transition">
+                            <span>Abrir Clima Completo</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                         </button>
                     </div>
 
-                    <div class="relative flex-1 min-h-[440px] lg:min-h-[500px] rounded-xl overflow-hidden border border-slate-200 isolate z-0">
-                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[440px] lg:min-h-[500px]"></div>
+                    <div class="relative flex-1 min-h-[395px] lg:min-h-[445px] rounded-xl overflow-hidden border border-slate-200 isolate z-0">
+                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[395px] lg:min-h-[445px]"></div>
+                        <canvas id="mini-canvas-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
 
-                        <!-- 3 HUDs Glassmorphic Flutuantes no topo do Mapa -->
-                        <div class="absolute top-3 left-3 right-3 z-[500] grid grid-cols-1 sm:grid-cols-3 gap-2 pointer-events-none">
-                            <div onclick="trocarAba('mapa')" class="hud-map-card rounded-xl px-3 py-2 text-white pointer-events-auto cursor-pointer hover:border-white/35 transition">
-                                <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Área Voada</div>
-                                <div class="text-lg sm:text-xl font-black text-white leading-tight mt-0.5" id="kpi-ha-voo">12.191,15 ha</div>
-                                <div class="text-[10px] text-slate-300/90 truncate mt-0.5" id="kpi-ha-voo-detalhe">Próprias: <b>3.374 ha</b> · Terc: <b>8.817 ha</b></div>
+                        <!-- HUD Flutuante de Vento & Rajadas -->
+                        <div id="mini-hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] backdrop-blur-md text-white p-2 sm:p-2.5 rounded-xl border shadow-2xl min-w-[192px] max-w-[215px] pointer-events-auto transition-all duration-300 select-none">
+                            <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-1 mb-1.5">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-slate-200 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/></svg>
+                                    <span>Vento &amp; Rajadas</span>
+                                </span>
+                                <div class="flex items-center gap-1">
+                                    <span id="mini-hud-drone-badge" class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-emerald-500 text-white shadow-sm">FAVORÁVEL</span>
+                                    <button type="button" onclick="alternarMiniHudVentoRadar()" class="p-0.5 rounded hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer leading-none" title="Recolher / Expandir painel de vento">
+                                        <svg id="mini-hud-icone-colapso" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div onclick="trocarAba('acompanhamento')" class="hud-map-card rounded-xl px-3 py-2 text-white pointer-events-auto cursor-pointer hover:border-white/35 transition">
-                                <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Linhas Extraídas</div>
-                                <div class="text-lg sm:text-xl font-black text-white leading-tight mt-0.5" id="kpi-ha-linhas">7.510,10 ha</div>
-                                <div class="text-[10px] text-slate-300/90 truncate mt-0.5" id="kpi-ha-linhas-detalhe">Próprias: <b>2.810 ha</b> · Terc: <b>4.700 ha</b></div>
+                            <div id="mini-hud-vento-radar-corpo" class="space-y-1.5">
+                                <div class="grid grid-cols-2 gap-1.5 text-center">
+                                    <div class="bg-slate-800/90 rounded-lg py-1 px-1.5 border border-slate-700/80">
+                                        <div class="text-[8px] text-slate-300 uppercase font-black tracking-wider">Vento</div>
+                                        <div id="mini-hud-vento-val" class="text-xs sm:text-sm font-black text-white leading-tight">-- km/h</div>
+                                    </div>
+                                    <div class="bg-slate-800/90 rounded-lg py-1 px-1.5 border border-slate-700/80">
+                                        <div class="text-[8px] text-amber-300 uppercase font-black tracking-wider">Rajada</div>
+                                        <div id="mini-hud-rajada-val" class="text-xs sm:text-sm font-black text-amber-400 leading-tight">-- km/h</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-800/90 rounded-lg px-2 py-1 border border-slate-700/80 text-[10px]">
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-slate-400 text-[8px] font-bold uppercase">Vem de:</span>
+                                        <span id="mini-hud-direcao-nome" class="font-black text-amber-300 text-[10px]">--</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 border-l border-white/10 pl-1.5">
+                                        <span class="text-slate-400 text-[8px] font-bold uppercase">Sopra:</span>
+                                        <span id="mini-hud-direcao-rumo" class="font-black text-emerald-400 text-[10px]">--</span>
+                                        <svg id="mini-hud-seta-direcao" class="w-3 h-3 inline-block transform transition-transform duration-500 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+                                    </div>
+                                </div>
+                                <div id="mini-hud-drone-obs" class="text-[9px] text-slate-200 font-semibold text-center leading-tight">
+                                    Carregando telemetria de vento...
+                                </div>
                             </div>
 
-                            <div class="hud-map-card rounded-xl px-3 py-2 text-white pointer-events-auto">
-                                <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Balanço Cobertura</div>
-                                <div class="text-lg sm:text-xl font-black text-emerald-400 leading-tight mt-0.5" id="kpi-balanco">+4.681,05 ha</div>
-                                <div class="text-[10px] text-slate-300/90 truncate mt-0.5">Voada vs Restituição</div>
+                            <div id="mini-hud-vento-radar-compacto" class="hidden flex items-center justify-between gap-1.5 cursor-pointer pt-0.5" onclick="alternarMiniHudVentoRadar()" title="Clique para expandir">
+                                <div class="flex items-center gap-1 text-[11px] font-bold text-white">
+                                    <span id="mini-hud-vento-resumo-val">-- km/h</span>
+                                    <svg id="mini-hud-seta-direcao-compacto" class="w-3 h-3 inline-block text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+                                </div>
+                                <span class="text-[9px] text-slate-300 hover:text-white font-semibold underline">Expandir</span>
                             </div>
                         </div>
 
-                        <!-- Legenda Flutuante Inferior -->
-                        <div class="absolute bottom-3 left-3 right-3 sm:right-auto z-[500] hud-map-card px-3 py-1.5 rounded-xl text-[11px] text-white flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 border border-emerald-300/50 shrink-0"></span>Voado</span>
-                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 border border-sky-300/50 shrink-0"></span>Descarregado</span>
-                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 border border-amber-300/50 shrink-0"></span>Atenção / Prazo</span>
-                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-red-600 border border-red-300/50 shrink-0"></span>Crítico</span>
-                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600 border border-purple-300/50 shrink-0"></span>Re-voo</span>
+                        <!-- Legenda Branca do Radar e Rajadas -->
+                        <div class="absolute bottom-2.5 left-2.5 z-[500] bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-slate-200 text-[10px] text-slate-700 shadow-sm flex items-center gap-2 flex-wrap max-w-[95%]">
+                            <span class="font-bold text-slate-700">Chuva:</span>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-slate-400"></span> Garoa</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-cyan-400"></span> Fraca</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-yellow-400"></span> Moderada</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-red-600"></span> Forte</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-pink-500"></span> Tempestade / Granizo</span>
+                            </div>
+                            <span class="text-slate-300">|</span>
+                            <span class="font-bold text-slate-700">Rajadas:</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span> &lt;15</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-amber-400"></span> 15-28</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-red-600"></span> &gt;28 km/h</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumo Compacto de Cobertura (mantém IDs do dashboard sem poluir o radar) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2.5">
+                        <div onclick="trocarAba('mapa')" class="rounded-xl px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Área Voada</div>
+                            <div class="text-sm sm:text-base font-black text-slate-900 leading-tight mt-0.5" id="kpi-ha-voo">12.191,15 ha</div>
+                            <div class="text-[10px] text-slate-500 truncate mt-0.5" id="kpi-ha-voo-detalhe">Próprias: <b>3.374 ha</b> · Terc: <b>8.817 ha</b></div>
+                        </div>
+
+                        <div onclick="trocarAba('acompanhamento')" class="rounded-xl px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                            <div class="text-[10px] uppercase tracking-wider text-sky-600 font-bold">Linhas Extraídas</div>
+                            <div class="text-sm sm:text-base font-black text-slate-900 leading-tight mt-0.5" id="kpi-ha-linhas">7.510,10 ha</div>
+                            <div class="text-[10px] text-slate-500 truncate mt-0.5" id="kpi-ha-linhas-detalhe">Próprias: <b>2.810 ha</b> · Terc: <b>4.700 ha</b></div>
+                        </div>
+
+                        <div onclick="trocarAba('mapa')" class="rounded-xl px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                            <div class="text-[10px] uppercase tracking-wider text-emerald-600 font-bold">Balanço Cobertura</div>
+                            <div class="text-sm sm:text-base font-black text-emerald-600 leading-tight mt-0.5" id="kpi-balanco">+4.681,05 ha</div>
+                            <div class="text-[10px] text-slate-500 truncate mt-0.5">Voada vs Restituição</div>
                         </div>
                     </div>
                 </div>
@@ -2411,7 +2496,7 @@
                         <canvas id="canvas-animacao-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
                         
                         <!-- HUD Flutuante de Vento para Operação de Drone no Mapa (Compacto e de Alto Contraste) -->
-                        <div id="hud-vento-radar" class="absolute top-2.5 right-2.5 z-[1000] bg-slate-950/92 backdrop-blur-md text-white p-2 sm:p-2.5 rounded-xl border border-slate-700/80 shadow-2xl max-w-[205px] pointer-events-auto transition-all duration-300 select-none">
+                        <div id="hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] bg-slate-950/92 backdrop-blur-md text-white p-2 sm:p-2.5 rounded-xl border border-slate-700/80 shadow-2xl max-w-[205px] pointer-events-auto transition-all duration-300 select-none">
                             <!-- Cabeçalho com Botão de Recolher -->
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-1 mb-1.5">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-200 flex items-center gap-1">
@@ -5741,7 +5826,12 @@
                 elTitulo.innerHTML = titulosAbas[id];
             }
             if (id === 'dashboard' && typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
-                setTimeout(() => { miniMapaTelemetryInstancia.invalidateSize(); }, 180);
+                setTimeout(() => {
+                    miniMapaTelemetryInstancia.invalidateSize();
+                    if (typeof animacaoVentoAtiva !== 'undefined' && animacaoVentoAtiva && typeof iniciarLoopAnimacaoVento === 'function') {
+                        iniciarLoopAnimacaoVento();
+                    }
+                }, 180);
             }
 
             // Fecha a barra lateral no mobile se estiver aberta
@@ -7023,21 +7113,10 @@
             atualizarMarcadoresArableNoMapaRadar();
         }
 
-        function atualizarMarcadoresArableNoMapaRadar() {
-            if (!mapaRadarClimaInstancia || !window.L) return;
-
-            if (!camadaEstacoesArableClima) {
-                camadaEstacoesArableClima = L.layerGroup();
-            }
-
-            if (!arableVisivelNoMapaClima) {
-                if (mapaRadarClimaInstancia.hasLayer(camadaEstacoesArableClima)) {
-                    mapaRadarClimaInstancia.removeLayer(camadaEstacoesArableClima);
-                }
-                return;
-            }
-
-            camadaEstacoesArableClima.clearLayers();
+        /** Plota tags minimalistas e popups das estações Arable em qualquer instância Leaflet. */
+        function plotarMarcadoresArableEmMapa(mapaInstancia, layerGroup) {
+            if (!mapaInstancia || !layerGroup || !window.L) return;
+            layerGroup.clearLayers();
 
             const dados = window.DADOS_ARABLE_CLIMA;
             if (!dados || !dados.estacoes || !Array.isArray(dados.estacoes) || dados.estacoes.length === 0) {
@@ -7050,11 +7129,10 @@
                 const tempFormat = (est.temperatura !== null && est.temperatura !== undefined) ? `${est.temperatura}°C` : '--';
                 const chuvaFormat = (est.chuva_24h > 0) ? `${est.chuva_24h}mm` : `${est.chuva_7d || 0}mm 7d`;
 
-                // Tag minimalista solicitada pelo usuário: apenas temperatura e chuva mm, sem caixa branca poluída
                 const markerHtml = `
                     <div class="arable-clean-tag cursor-pointer" title="${est.unidade}: ${tempFormat} | Chuva: ${chuvaFormat}">
                         <span class="tag-temp">${tempFormat}</span>
-                        <span class="tag-sep">•</span>
+                        <span class="tag-sep">&bull;</span>
                         <span class="tag-chuva">${chuvaFormat}</span>
                     </div>
                 `;
@@ -7077,7 +7155,7 @@
                                 <b class="text-sm font-black text-slate-900">${est.unidade}</b>
                                 <span class="block text-[10px] text-slate-500 font-semibold">ID: ${est.id} • Estação Física Arable Mark 3</span>
                             </div>
-                            <span class="text-xl">🌦️</span>
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ARABLE</span>
                         </div>
                         <div class="mb-2 text-center">
                             ${badgeApto}
@@ -7109,7 +7187,7 @@
                             </div>
                         </div>
                         <div class="pt-1.5 border-t border-slate-200 text-[10px] text-slate-500 flex items-center justify-between font-semibold">
-                            <span>🔋 Bateria: ${est.bateria}%</span>
+                            <span>Bateria: ${est.bateria}%</span>
                             <span>Alt: ${est.altitude}m</span>
                         </div>
                     </div>
@@ -7117,12 +7195,29 @@
 
                 const marker = L.marker([est.lat, est.lng], { icon: customIcon });
                 marker.bindPopup(popupHtml);
-                camadaEstacoesArableClima.addLayer(marker);
+                layerGroup.addLayer(marker);
             });
 
-            if (!mapaRadarClimaInstancia.hasLayer(camadaEstacoesArableClima)) {
-                camadaEstacoesArableClima.addTo(mapaRadarClimaInstancia);
+            if (!mapaInstancia.hasLayer(layerGroup)) {
+                layerGroup.addTo(mapaInstancia);
             }
+        }
+
+        function atualizarMarcadoresArableNoMapaRadar() {
+            if (!mapaRadarClimaInstancia || !window.L) return;
+
+            if (!camadaEstacoesArableClima) {
+                camadaEstacoesArableClima = L.layerGroup();
+            }
+
+            if (!arableVisivelNoMapaClima) {
+                if (mapaRadarClimaInstancia.hasLayer(camadaEstacoesArableClima)) {
+                    mapaRadarClimaInstancia.removeLayer(camadaEstacoesArableClima);
+                }
+                return;
+            }
+
+            plotarMarcadoresArableEmMapa(mapaRadarClimaInstancia, camadaEstacoesArableClima);
         }
 
         function renderizarEstacoesArableClima() {
@@ -8290,6 +8385,15 @@
             if (hudRajadaVal) hudRajadaVal.innerText = rajadaAtual.toFixed(1) + ' km/h';
             if (hudVentoResumoVal) hudVentoResumoVal.innerText = ventoAtual.toFixed(1) + ' km/h';
 
+            const miniVentoVal = document.getElementById('mini-hud-vento-val');
+            const miniRajadaVal = document.getElementById('mini-hud-rajada-val');
+            const miniResumoVal = document.getElementById('mini-hud-vento-resumo-val');
+            const miniDroneBadge = document.getElementById('mini-hud-drone-badge');
+            const miniDroneObs = document.getElementById('mini-hud-drone-obs');
+            if (miniVentoVal) miniVentoVal.innerText = ventoAtual.toFixed(1) + ' km/h';
+            if (miniRajadaVal) miniRajadaVal.innerText = rajadaAtual.toFixed(1) + ' km/h';
+            if (miniResumoVal) miniResumoVal.innerText = ventoAtual.toFixed(1) + ' km/h';
+
             const cardSemaforo = document.getElementById('card-semaforo-drone');
             const txtSemaforo = document.getElementById('semaforo-drone-txt');
 
@@ -8313,6 +8417,11 @@
                     hudDroneBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-red-600 text-white shadow-sm';
                 }
                 if (hudDroneObs) hudDroneObs.innerText = 'Vento/Rajadas superam teto de voo';
+                if (miniDroneBadge) {
+                    miniDroneBadge.innerText = 'RESTRITO';
+                    miniDroneBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-red-600 text-white shadow-sm';
+                }
+                if (miniDroneObs) miniDroneObs.innerText = 'Vento/Rajadas superam teto de voo';
 
                 if (banner) {
                     banner.className = 'glass-panel p-3.5 sm:p-4 rounded-xl border-l-4 border-l-red-600 bg-red-50/50 flex items-center justify-between gap-3 shadow-sm';
@@ -8335,6 +8444,11 @@
                     hudDroneBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500 text-white shadow-sm';
                 }
                 if (hudDroneObs) hudDroneObs.innerText = 'Ventos moderados - monitorar rajadas';
+                if (miniDroneBadge) {
+                    miniDroneBadge.innerText = 'ATENÇÃO';
+                    miniDroneBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-amber-500 text-white shadow-sm';
+                }
+                if (miniDroneObs) miniDroneObs.innerText = 'Ventos moderados - monitorar rajadas';
 
                 if (banner) {
                     banner.className = 'glass-panel p-3.5 sm:p-4 rounded-xl border-l-4 border-l-amber-500 bg-amber-50/50 flex items-center justify-between gap-3 shadow-sm';
@@ -8357,6 +8471,11 @@
                     hudDroneBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500 text-white shadow-sm';
                 }
                 if (hudDroneObs) hudDroneObs.innerText = 'Condição ideal para decolagem';
+                if (miniDroneBadge) {
+                    miniDroneBadge.innerText = 'FAVORÁVEL';
+                    miniDroneBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-emerald-500 text-white shadow-sm';
+                }
+                if (miniDroneObs) miniDroneObs.innerText = 'Condição ideal para decolagem';
 
                 if (banner) {
                     banner.className = 'glass-panel p-3.5 sm:p-4 rounded-xl border-l-4 border-l-emerald-500 bg-emerald-50/30 flex items-center justify-between gap-3 shadow-sm';
@@ -9234,25 +9353,44 @@
                 badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs inline-flex items-center gap-1';
                 badge.innerText = `● Radar Ativo • Varredura: ${horaFmt} (${index + 1}/${radarFramesClima.length})`;
             }
-
-            if (radarLayerClima && mapaRadarClimaInstancia.hasLayer(radarLayerClima)) {
-                mapaRadarClimaInstancia.removeLayer(radarLayerClima);
+            const miniSub = document.getElementById('mini-radar-status-sub');
+            if (miniSub) {
+                miniSub.innerText = `Satélite + Radar ${horaFmt} + Arable`;
             }
 
-            radarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-                opacity: 0.75,
-                zIndex: 100,
-                maxNativeZoom: 7,
-                maxZoom: 20
-            });
+            if (mapaRadarClimaInstancia) {
+                if (radarLayerClima && mapaRadarClimaInstancia.hasLayer(radarLayerClima)) {
+                    mapaRadarClimaInstancia.removeLayer(radarLayerClima);
+                }
 
-            const isLigado = (document.getElementById('lbl-status-radar')?.innerText || '').includes('ON');
-            if (isLigado) {
-                radarLayerClima.addTo(mapaRadarClimaInstancia);
-                radarLayerClima.bringToFront();
+                radarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+                    opacity: 0.75,
+                    zIndex: 100,
+                    maxNativeZoom: 7,
+                    maxZoom: 20
+                });
+
+                const isLigado = (document.getElementById('lbl-status-radar')?.innerText || '').includes('ON');
+                if (isLigado) {
+                    radarLayerClima.addTo(mapaRadarClimaInstancia);
+                    radarLayerClima.bringToFront();
+                }
+                if (radarMarkerClima && mapaRadarClimaInstancia.hasLayer(radarMarkerClima)) {
+                    radarMarkerClima.bringToFront();
+                }
             }
-            if (radarMarkerClima && mapaRadarClimaInstancia.hasLayer(radarMarkerClima)) {
-                radarMarkerClima.bringToFront();
+
+            if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
+                if (window.miniRadarLayerClima && miniMapaTelemetryInstancia.hasLayer(window.miniRadarLayerClima)) {
+                    miniMapaTelemetryInstancia.removeLayer(window.miniRadarLayerClima);
+                }
+                window.miniRadarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+                    opacity: 0.75,
+                    zIndex: 100,
+                    maxNativeZoom: 7,
+                    maxZoom: 20
+                }).addTo(miniMapaTelemetryInstancia);
+                window.miniRadarLayerClima.bringToFront();
             }
         }
 
@@ -9621,36 +9759,82 @@
             
             if (elSeta) elSeta.style.transform = `rotate(${Math.round(anguloRumo)}deg)`;
             if (elSetaCompacto) elSetaCompacto.style.transform = `rotate(${Math.round(anguloRumo)}deg)`;
+
+            const elMiniCardeal = document.getElementById('mini-hud-direcao-nome');
+            const elMiniRumo = document.getElementById('mini-hud-direcao-rumo');
+            const elMiniSeta = document.getElementById('mini-hud-seta-direcao');
+            const elMiniSetaCompacto = document.getElementById('mini-hud-seta-direcao-compacto');
+            if (elMiniCardeal) elMiniCardeal.innerText = `${nomeCardealOrigem} ${Math.round(dadosVentoAtuais.direcao)}°`;
+            if (elMiniRumo) elMiniRumo.innerText = nomeCardealRumo;
+            if (elMiniSeta) elMiniSeta.style.transform = `rotate(${Math.round(anguloRumo)}deg)`;
+            if (elMiniSetaCompacto) elMiniSetaCompacto.style.transform = `rotate(${Math.round(anguloRumo)}deg)`;
+        }
+
+        let miniHudVentoRecolhido = false;
+        function alternarMiniHudVentoRadar() {
+            miniHudVentoRecolhido = !miniHudVentoRecolhido;
+            const corpo = document.getElementById('mini-hud-vento-radar-corpo');
+            const compacto = document.getElementById('mini-hud-vento-radar-compacto');
+            const icone = document.getElementById('mini-hud-icone-colapso');
+            const painel = document.getElementById('mini-hud-vento-radar');
+
+            if (miniHudVentoRecolhido) {
+                if (corpo) corpo.classList.add('hidden');
+                if (compacto) compacto.classList.remove('hidden');
+                if (icone) icone.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>';
+                if (painel) painel.classList.remove('min-w-[192px]');
+            } else {
+                if (corpo) corpo.classList.remove('hidden');
+                if (compacto) compacto.classList.add('hidden');
+                if (icone) icone.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>';
+                if (painel) painel.classList.add('min-w-[192px]');
+            }
+        }
+
+        function obterCanvasVentoAtivo() {
+            const cClima = document.getElementById('canvas-animacao-vento');
+            if (cClima && cClima.getBoundingClientRect().width > 0) return cClima;
+            const cMini = document.getElementById('mini-canvas-vento');
+            if (cMini && cMini.getBoundingClientRect().width > 0) return cMini;
+            return cClima || cMini;
         }
 
         function iniciarLoopAnimacaoVento() {
-            const canvas = document.getElementById('canvas-animacao-vento');
+            let canvas = obterCanvasVentoAtivo();
             if (!canvas) return;
-            const ctx = canvas.getContext('2d');
+            let ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            function redimensionarCanvas() {
-                const rect = canvas.getBoundingClientRect();
-                if (rect.width > 0 && rect.height > 0 && (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height))) {
-                    canvas.width = Math.floor(rect.width);
-                    canvas.height = Math.floor(rect.height);
-                    inicializarParticulasVento(canvas.width, canvas.height);
+            function redimensionarCanvas(c) {
+                if (!c) return;
+                const rect = c.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0 && (c.width !== Math.floor(rect.width) || c.height !== Math.floor(rect.height))) {
+                    c.width = Math.floor(rect.width);
+                    c.height = Math.floor(rect.height);
+                    inicializarParticulasVento(c.width, c.height);
                 }
             }
-            redimensionarCanvas();
+            redimensionarCanvas(canvas);
 
             if (ventoParticulas.length === 0 && canvas.width > 0) {
                 inicializarParticulasVento(canvas.width, canvas.height);
             }
 
-            function renderizarQuadro(agora) {
+            function renderizarQuadro() {
+                canvas = obterCanvasVentoAtivo();
+                ctx = canvas ? canvas.getContext('2d') : null;
                 if (!animacaoVentoAtiva) {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
                     animacaoVentoRafId = null;
                     return;
                 }
 
-                redimensionarCanvas();
+                if (!canvas || !ctx) {
+                    animacaoVentoRafId = requestAnimationFrame(renderizarQuadro);
+                    return;
+                }
+
+                redimensionarCanvas(canvas);
                 if (canvas.width === 0 || canvas.height === 0) {
                     animacaoVentoRafId = requestAnimationFrame(renderizarQuadro);
                     return;
@@ -9760,11 +9944,13 @@
             } else {
                 if (btn) btn.className = 'text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs flex items-center gap-1.5';
                 if (lbl) lbl.innerText = 'Vento: OFF';
-                const canvas = document.getElementById('canvas-animacao-vento');
-                if (canvas) {
-                    const ctx = canvas.getContext('2d');
-                    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-                }
+                ['canvas-animacao-vento', 'mini-canvas-vento'].forEach(cid => {
+                    const canvas = document.getElementById(cid);
+                    if (canvas) {
+                        const ctx = canvas.getContext('2d');
+                        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    }
+                });
             }
         }
 
@@ -11216,65 +11402,100 @@
                 });
             }
 
-            // 6. Mini Mapa Satélite Ao Vivo na Visão Geral
+            // 6. Radar Meteorológico & Estações Arable na Visão Geral
             const mapEl = document.getElementById('mini-mapa-telemetry');
             if (mapEl && typeof L !== 'undefined') {
                 if (!miniMapaTelemetryInstancia) {
-                    miniMapaTelemetryInstancia = L.map(mapEl, { zoomControl: false, attributionControl: false, preferCanvas: true }).setView([-21.62, -50.28], 10);
-                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(miniMapaTelemetryInstancia);
-                }
-                if (miniMapaTelemetryLayer) miniMapaTelemetryInstancia.removeLayer(miniMapaTelemetryLayer);
-                if (typeof aplicarRevoosSalvosNasFeatures === 'function') aplicarRevoosSalvosNasFeatures();
-                const feats = (window.DADOS_MAPA_VOOS && Array.isArray(window.DADOS_MAPA_VOOS.features)) ? window.DADOS_MAPA_VOOS.features : [];
-                if (feats.length > 0) {
-                    const statusLabels = {
-                        'REVOO': 'Voar Novamente',
-                        'CRITICO': 'Crítico (>90d)',
-                        'ATENCAO': 'Atenção (60-90d)',
-                        'NOPRAZO': 'No Prazo (<60d)',
-                        'VOO_RECENTE': 'Voo Descarregado',
-                        'VOADO': 'Área Aproveitada',
-                        'BASE_CLEALCO': 'Base Clealco'
-                    };
-                    const orderedFeats = [...feats].sort((a, b) => {
-                        const sa = String(a?.properties?.status || 'BASE_CLEALCO').toUpperCase();
-                        const sb = String(b?.properties?.status || 'BASE_CLEALCO').toUpperCase();
-                        if (sa === 'BASE_CLEALCO' && sb !== 'BASE_CLEALCO') return -1;
-                        if (sa !== 'BASE_CLEALCO' && sb === 'BASE_CLEALCO') return 1;
-                        return 0;
+                    const poloInicial = (typeof POLOS_CLEALCO !== 'undefined' && POLOS_CLEALCO['geral'])
+                        ? POLOS_CLEALCO['geral']
+                        : { lat: -21.5792, lng: -50.4324, nome: 'Polo Geral Clealco (Clementina / Sede)', descricao: 'Sede Industrial e Polo Operacional Clealco (SP-463)' };
+
+                    miniMapaTelemetryInstancia = L.map(mapEl, {
+                        center: [poloInicial.lat, poloInicial.lng],
+                        zoom: 10,
+                        zoomControl: true,
+                        attributionControl: false
                     });
-                    miniMapaTelemetryLayer = L.geoJSON({ type: 'FeatureCollection', features: orderedFeats }, {
-                        style: (f) => {
-                            const p = f.properties || {};
-                            const st = String(p.status || 'BASE_CLEALCO').toUpperCase();
-                            if (typeof getEstiloTalhao === 'function') {
-                                return getEstiloTalhao(st, f);
-                            }
-                            return { color: '#047857', weight: 1.5, fillColor: '#10b981', fillOpacity: 0.55 };
-                        },
-                        onEachFeature: (f, layer) => {
-                            const p = f.properties || {};
-                            const fa = p.fa || p.FA || '';
-                            const faz = p.fazenda || p.FAZENDA || '';
-                            const tal = p.talhao || p.TALHAO || '';
-                            const ha = p.area_ha || p.AREA_HA || '';
-                            const st = String(p.status || '').toUpperCase();
-                            const stNome = statusLabels[st] || st;
-                            if (fa || faz) {
-                                layer.bindTooltip(`<b>FA ${fa}</b> ${faz}${tal ? ' · Talhão ' + tal : ''}${ha ? ' (' + ha + ' ha)' : ''}${stNome ? '<br><span style="opacity:.85">' + stNome + '</span>' : ''}`, { sticky: true });
+
+                    if (typeof obterCamadaBaseRadar === 'function') {
+                        obterCamadaBaseRadar('satelite').addTo(miniMapaTelemetryInstancia);
+                    } else {
+                        L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20 }).addTo(miniMapaTelemetryInstancia);
+                    }
+
+                    const poloIconHtml = '<div style="background-color:#E30613; width:15px; height:15px; border-radius:50%; border:3px solid #FFFFFF; box-shadow:0 0 10px rgba(227,6,19,0.8); animation: pulse 2s infinite;"></div>';
+                    const poloIcon = L.divIcon({
+                        className: 'custom-radar-marker',
+                        html: poloIconHtml,
+                        iconSize: [15, 15],
+                        iconAnchor: [7.5, 7.5]
+                    });
+                    L.marker([poloInicial.lat, poloInicial.lng], { icon: poloIcon })
+                        .addTo(miniMapaTelemetryInstancia)
+                        .bindPopup(`<b>${poloInicial.nome}</b><br><span style="font-size:11px;">${poloInicial.descricao}</span>`);
+
+                    miniMapaTelemetryInstancia.on('moveend zoomend resize', () => {
+                        if (typeof animacaoVentoAtiva !== 'undefined' && animacaoVentoAtiva) {
+                            const cMini = document.getElementById('mini-canvas-vento');
+                            if (cMini) {
+                                const rect = cMini.getBoundingClientRect();
+                                if (rect.width > 0 && rect.height > 0) {
+                                    cMini.width = Math.floor(rect.width);
+                                    cMini.height = Math.floor(rect.height);
+                                    if (typeof inicializarParticulasVento === 'function') {
+                                        inicializarParticulasVento(cMini.width, cMini.height);
+                                    }
+                                }
                             }
                         }
-                    }).addTo(miniMapaTelemetryInstancia);
-                    try {
-                        const ativos = feats.filter(f => String(f?.properties?.status || '').toUpperCase() !== 'BASE_CLEALCO');
-                        const targetLayer = ativos.length > 0 ? L.geoJSON({ type: 'FeatureCollection', features: ativos }) : miniMapaTelemetryLayer;
-                        const bounds = targetLayer.getBounds();
-                        if (bounds && bounds.isValid()) {
-                            miniMapaTelemetryInstancia.fitBounds(bounds, { paddingTopLeft: [18, 96], paddingBottomRight: [18, 48] });
-                        }
-                    } catch (e) {}
+                    });
                 }
-                setTimeout(() => { if (miniMapaTelemetryInstancia) miniMapaTelemetryInstancia.invalidateSize(); }, 250);
+
+                if (miniMapaTelemetryLayer) {
+                    miniMapaTelemetryInstancia.removeLayer(miniMapaTelemetryLayer);
+                }
+                miniMapaTelemetryLayer = L.layerGroup().addTo(miniMapaTelemetryInstancia);
+                if (typeof plotarMarcadoresArableEmMapa === 'function') {
+                    plotarMarcadoresArableEmMapa(miniMapaTelemetryInstancia, miniMapaTelemetryLayer);
+                }
+
+                // Ajusta zoom inicial para enquadrar as estações Arable quando disponíveis
+                if (!window._miniMapaEnquadradoArable) {
+                    const ests = (window.DADOS_ARABLE_CLIMA && Array.isArray(window.DADOS_ARABLE_CLIMA.estacoes))
+                        ? window.DADOS_ARABLE_CLIMA.estacoes.filter(e => e && e.lat && e.lng)
+                        : [];
+                    if (ests.length >= 2) {
+                        const boundsArable = L.latLngBounds(ests.map(e => [e.lat, e.lng]));
+                        if (boundsArable.isValid()) {
+                            miniMapaTelemetryInstancia.fitBounds(boundsArable, { paddingTopLeft: [50, 50], paddingBottomRight: [50, 65], maxZoom: 10 });
+                            window._miniMapaEnquadradoArable = true;
+                        }
+                    } else if (ests.length === 1) {
+                        miniMapaTelemetryInstancia.setView([ests[0].lat, ests[0].lng], 11);
+                        window._miniMapaEnquadradoArable = true;
+                    }
+                }
+
+                // Sincroniza RainViewer no mini radar
+                if (typeof radarFramesClima !== 'undefined' && radarFramesClima.length > 0 && typeof exibirFrameRadar === 'function') {
+                    exibirFrameRadar(radarFrameIndexAtual);
+                } else if (typeof carregarFramesRadarRainViewer === 'function' && !window._miniRadarFramesSolicitado) {
+                    window._miniRadarFramesSolicitado = true;
+                    carregarFramesRadarRainViewer();
+                }
+
+                // Carrega telemetria de vento e rajadas para o HUD da tela inicial
+                if (typeof carregarDadosClima === 'function' && !window._miniClimaInicialSolicitado) {
+                    window._miniClimaInicialSolicitado = true;
+                    carregarDadosClima(typeof poloClimaAtual !== 'undefined' ? poloClimaAtual : 'geral');
+                }
+
+                setTimeout(() => {
+                    if (miniMapaTelemetryInstancia) miniMapaTelemetryInstancia.invalidateSize();
+                    if (typeof animacaoVentoAtiva !== 'undefined' && animacaoVentoAtiva && typeof iniciarLoopAnimacaoVento === 'function') {
+                        iniciarLoopAnimacaoVento();
+                    }
+                }, 250);
             }
         }
 
