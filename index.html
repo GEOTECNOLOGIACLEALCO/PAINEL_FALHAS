@@ -46,7 +46,16 @@
     <script src="dados_coordenadas_fas.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .font-mono, #kpi-ha-voo, #kpi-ha-linhas, #kpi-balanco, #tel-falha-real-kpi,
+        #val-meta-prop, #val-meta-terc, #val-meta-geral, #val-falta-prop, #val-falta-terc, #val-falta-geral,
+        #tel-val-falha-prop, #tel-val-falha-fornec, #tel-val-falha-consol, #tel-donut-cons-pct {
+            font-variant-numeric: tabular-nums;
+        }
 
         :root {
             /* PALETA CORPORATIVA CLEALCO - MODO CLARO PADRÃO */
@@ -411,6 +420,14 @@
             color: #FFFFFF !important;
             border-color: #1E293B !important;
         }
+        #btn-voltar-topo {
+            background-color: #DC2626 !important;
+            color: #FFFFFF !important;
+        }
+        #btn-voltar-topo:hover {
+            background-color: #B91C1C !important;
+            color: #FFFFFF !important;
+        }
         #btn-chatbot-clealco:hover,
         #chat-send-btn:hover {
             background-color: #1E293B !important;
@@ -466,12 +483,155 @@
             user-select: none !important;
         }
 
-        /* ================= SIDEBAR LATERAL ESQUERDA ================= */
-        #sidebar-principal {
-            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        /* ================= TOPBAR COMMAND & BENTO COCKPIT ================= */
+        .topnav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+            cursor: pointer;
         }
-        
-        /* Estado colapsado no desktop (apenas ícones centralizados) */
+        .topnav-pill:hover {
+            color: #0f172a;
+            background: rgba(15, 23, 42, 0.05);
+        }
+        .topnav-pill.active {
+            color: #ffffff !important;
+            background: linear-gradient(135deg, #E30613 0%, #b91c1c 100%) !important;
+            box-shadow: 0 6px 16px -4px rgba(227, 6, 19, 0.45);
+        }
+        .topnav-pill.active svg {
+            color: #ffffff !important;
+        }
+        html.dark .topnav-pill {
+            color: #94a3b8;
+        }
+        html.dark .topnav-pill:hover {
+            color: #f8fafc;
+            background: rgba(148, 163, 184, 0.12);
+        }
+        .tool-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tool-chip:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+        html.dark .tool-chip {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(71, 85, 105, 0.7);
+            color: #cbd5e1;
+        }
+        html.dark .tool-chip:hover {
+            background: rgba(51, 65, 85, 0.9);
+            color: #ffffff;
+        }
+        .hero-bento-banner {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.07);
+        }
+        html.dark .hero-bento-banner {
+            background: linear-gradient(135deg, #090e1a 0%, #0f172a 55%, #111827 100%) !important;
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            box-shadow: 0 20px 40px -20px rgba(2, 6, 23, 0.55) !important;
+        }
+        .hud-map-card {
+            background: rgba(11, 17, 32, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            color: #ffffff !important;
+        }
+        body.light-theme .hud-map-card,
+        body.light-theme .hud-map-card .text-white,
+        body.light-theme .hud-map-card #kpi-ha-voo,
+        body.light-theme .hud-map-card #kpi-ha-linhas {
+            color: #ffffff !important;
+        }
+        body.light-theme .hud-map-card #kpi-balanco {
+            color: #34d399 !important;
+        }
+        body.light-theme .hud-map-card .text-slate-300 {
+            color: #cbd5e1 !important;
+        }
+
+        /* Logo Clealco limpo no modo claro e preservado sobre branco no modo escuro */
+        .clealco-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+        html.dark .clealco-logo-wrap {
+            background-color: #ffffff !important;
+            padding: 4px 10px !important;
+            border-radius: 10px !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+        html.dark #sidebar-principal .sidebar-logo-pill {
+            background-color: #ffffff !important;
+        }
+        html.dark #modal-autenticacao .bg-white,
+        html.dark #boletim-folha-a4 {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+
+        /* ================= SIDEBAR OBSIDIAN COMMAND ================= */
+        #sidebar-principal {
+            background: linear-gradient(180deg, #0b1120 0%, #0f172a 65%, #090d16 100%) !important;
+            border-right: 1px solid rgba(148, 163, 184, 0.14) !important;
+            color: #e2e8f0 !important;
+            transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 24px rgba(2, 6, 23, 0.18) !important;
+        }
+        #sidebar-principal .sidebar-logo-container {
+            border-color: rgba(148, 163, 184, 0.14) !important;
+            background: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.18), transparent 72%);
+        }
+        #sidebar-principal .sidebar-logo-text {
+            border-color: rgba(148, 163, 184, 0.14) !important;
+        }
+        #sidebar-principal .sidebar-logo-pill {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 6px 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+        #sidebar-principal .sidebar-section-title {
+            color: #64748b !important;
+        }
+        #sidebar-principal hr {
+            border-color: rgba(148, 163, 184, 0.14) !important;
+        }
+        #sidebar-principal .border-t {
+            border-color: rgba(148, 163, 184, 0.14) !important;
+        }
+
+        /* Estado colapsado no desktop (Rail Compacto 76px só com ícones) */
         #sidebar-principal.sidebar-collapsed {
             width: 76px !important;
         }
@@ -487,7 +647,10 @@
         }
         #sidebar-principal.sidebar-collapsed .sidebar-logo-container {
             justify-content: center !important;
-            padding: 14px 0 !important;
+            padding: 12px 6px !important;
+        }
+        #sidebar-principal.sidebar-collapsed .sidebar-logo-pill {
+            padding: 4px 6px;
         }
         #sidebar-principal.sidebar-collapsed #btn-toggle-sidebar-bottom span.sidebar-text {
             display: none !important;
@@ -496,7 +659,7 @@
             justify-content: center !important;
         }
 
-        /* Botões da Sidebar */
+        /* Botões da Sidebar Obsidian */
         .sidebar-btn {
             display: flex;
             align-items: center;
@@ -504,24 +667,36 @@
             width: 100%;
             padding: 9px 12px;
             border-radius: 12px;
-            font-size: 0.83rem;
+            font-size: 0.82rem;
             font-weight: 600;
-            color: #475569;
-            transition: all 0.2s ease;
+            color: #94a3b8;
+            transition: all 0.18s ease;
             cursor: pointer;
             border: 1px solid transparent;
             text-align: left;
+            position: relative;
         }
         .sidebar-btn:hover {
-            color: #0F172A;
-            background: rgba(227, 6, 19, 0.06);
+            color: #f8fafc !important;
+            background: rgba(148, 163, 184, 0.10) !important;
+            transform: translateX(2px);
         }
         .sidebar-btn.active {
-            color: #E30613 !important;
-            background: rgba(227, 6, 19, 0.12) !important;
-            border-color: rgba(227, 6, 19, 0.35) !important;
+            color: #ffffff !important;
+            background: linear-gradient(90deg, rgba(227, 6, 19, 0.28) 0%, rgba(227, 6, 19, 0.08) 100%) !important;
+            border-color: rgba(227, 6, 19, 0.48) !important;
             font-weight: 700;
-            box-shadow: 0 0 10px rgba(227, 6, 19, 0.10);
+            box-shadow: 0 4px 14px rgba(227, 6, 19, 0.18), inset 3px 0 0 #E30613;
+        }
+        .sidebar-btn.active .sidebar-icon {
+            color: #fb7185 !important;
+        }
+        .sidebar-btn-danger-soft {
+            background: rgba(227, 6, 19, 0.10) !important;
+            border-color: rgba(227, 6, 19, 0.22) !important;
+        }
+        .sidebar-btn-danger-soft:hover {
+            background: rgba(227, 6, 19, 0.18) !important;
         }
         .sidebar-icon {
             font-size: 1.15rem;
@@ -540,78 +715,133 @@
             display: none !important;
         }
 
-        /* ================= MODO NOTURNO / DARK MODE CCO ================= */
+        /* ================= SUPERFÍCIES COMMAND & MODO NOTURNO CCO ================= */
+        body.light-theme {
+            background-color: #f4f7fb !important;
+        }
+        body.light-theme .glass-panel {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.07) !important;
+        }
+        .kpi-card-cmd {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .kpi-card-cmd:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.16) !important;
+        }
+        body.light-theme header.topbar-compacto {
+            background-color: rgba(255, 255, 255, 0.90) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+
         html.dark, html.dark body {
-            background-color: #0B0F17 !important;
-            color: #F8FAFC !important;
+            background-color: #070b14 !important;
+            color: #f8fafc !important;
         }
         html.dark .bg-slate-100 {
-            background-color: #0F172A !important;
+            background-color: #070b14 !important;
         }
         html.dark .bg-slate-50 {
-            background-color: #090D14 !important;
+            background-color: #0d1424 !important;
         }
         html.dark .bg-white {
-            background-color: #1E293B !important;
-            color: #F8FAFC !important;
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
         }
         html.dark .glass-panel {
-            background-color: rgba(30, 41, 59, 0.95) !important;
-            border-color: rgba(51, 65, 85, 0.8) !important;
-            color: #F8FAFC !important;
-        }
-        html.dark #sidebar-principal {
-            background-color: #0F172A !important;
-            border-color: #1E293B !important;
+            background-color: rgba(15, 23, 42, 0.92) !important;
+            border: 1px solid rgba(51, 65, 85, 0.72) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55) !important;
+            color: #f8fafc !important;
         }
         html.dark header.topbar-compacto {
-            background-color: rgba(15, 23, 42, 0.95) !important;
-            border-color: #1E293B !important;
+            background-color: rgba(11, 17, 32, 0.92) !important;
+            border-color: rgba(51, 65, 85, 0.65) !important;
         }
         html.dark .text-slate-900,
         html.dark .text-slate-800 {
-            color: #F8FAFC !important;
+            color: #f8fafc !important;
         }
         html.dark .text-slate-700,
         html.dark .text-slate-600 {
-            color: #CBD5E1 !important;
+            color: #cbd5e1 !important;
         }
         html.dark .text-slate-500,
         html.dark .text-slate-400 {
-            color: #94A3B8 !important;
+            color: #94a3b8 !important;
         }
         html.dark .border-slate-200,
         html.dark .border-slate-100 {
-            border-color: #334155 !important;
+            border-color: rgba(51, 65, 85, 0.72) !important;
+        }
+        html.dark .bg-slate-200 {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-emerald-50\/70,
+        html.dark .bg-emerald-50 {
+            background-color: rgba(16, 185, 129, 0.10) !important;
+            border-color: rgba(16, 185, 129, 0.28) !important;
+        }
+        html.dark .bg-amber-50\/70,
+        html.dark .bg-amber-50 {
+            background-color: rgba(245, 158, 11, 0.10) !important;
+            border-color: rgba(245, 158, 11, 0.28) !important;
+        }
+        html.dark .bg-sky-50 {
+            background-color: rgba(14, 165, 233, 0.12) !important;
+            border-color: rgba(14, 165, 233, 0.30) !important;
+            color: #7dd3fc !important;
+        }
+        html.dark .bg-red-50 {
+            background-color: rgba(227, 6, 19, 0.14) !important;
+            border-color: rgba(227, 6, 19, 0.32) !important;
+        }
+        html.dark .text-emerald-700,
+        html.dark .text-emerald-800 {
+            color: #34d399 !important;
+        }
+        html.dark .text-amber-700,
+        html.dark .text-amber-800 {
+            color: #fbbf24 !important;
+        }
+        html.dark .text-red-700 {
+            color: #f87171 !important;
+        }
+        html.dark .gauge-track-ring {
+            stroke: #1e293b !important;
+        }
+        html.dark .gauge-scale-ring {
+            stroke: #334155 !important;
+        }
+        html.dark .gauge-tick {
+            stroke: #475569 !important;
+        }
+        html.dark .gauge-needle-el {
+            stroke: #e2e8f0 !important;
+        }
+        html.dark .gauge-hub-el {
+            fill: #0f172a !important;
+            stroke: #e2e8f0 !important;
         }
         html.dark .divide-slate-100 > * {
-            border-color: #334155 !important;
+            border-color: rgba(51, 65, 85, 0.65) !important;
         }
         html.dark select,
         html.dark input {
-            background-color: #1E293B !important;
-            color: #F8FAFC !important;
-            border-color: #475569 !important;
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
         }
         html.dark tr:hover td {
-            background-color: rgba(51, 65, 85, 0.4) !important;
+            background-color: rgba(30, 41, 59, 0.55) !important;
         }
-        html.dark .hover\:bg-slate-50:hover {
-            background-color: #334155 !important;
-        }
+        html.dark .hover\:bg-slate-50:hover,
         html.dark .hover\:bg-slate-100:hover {
-            background-color: #334155 !important;
-        }
-        html.dark .sidebar-btn {
-            color: #94A3B8;
-        }
-        html.dark .sidebar-btn:hover {
-            background-color: #1E293B !important;
-            color: #FFFFFF !important;
-        }
-        html.dark .sidebar-btn.active {
-            background-color: #E30613 !important;
-            color: #FFFFFF !important;
+            background-color: #1e293b !important;
         }
 
         /* Impressão Limpa do Boletim Diário em 1 Página A4 */
@@ -649,26 +879,28 @@
         }
     </style>
 </head>
-<body class="light-theme min-h-screen bg-slate-100 flex flex-col md:flex-row antialiased text-slate-800">
+<body class="light-theme min-h-screen bg-slate-100 flex flex-col antialiased text-slate-800">
 
     <!-- BACKDROP PARA MOBILE (Fecha gaveta ao tocar fora) -->
     <div id="sidebar-backdrop" onclick="fecharSidebarMobile()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
 
-    <!-- ================= BARRA LATERAL ESQUERDA (SIDEBAR RETRÁTIL) ================= -->
-    <aside id="sidebar-principal" class="fixed md:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between bg-white border-r border-slate-200 shadow-2xl md:shadow-none w-64 -translate-x-full md:translate-x-0 overflow-y-auto no-print flex-shrink-0 select-none transition-all duration-300">
+    <!-- ================= GAVETA LATERAL APENAS MOBILE (DESKTOP USA TOPBAR HORIZONTAL) ================= -->
+    <aside id="sidebar-principal" class="fixed top-0 left-0 h-screen z-50 flex flex-col justify-between bg-white border-r border-slate-200 shadow-2xl w-64 -translate-x-full md:hidden overflow-y-auto no-print flex-shrink-0 select-none transition-all duration-300">
         
         <!-- Topo da Sidebar: Logo & Identidade -->
         <div>
-            <div class="sidebar-logo-container px-4 py-3.5 border-b border-slate-100 flex flex-col items-center text-center relative">
+            <div class="sidebar-logo-container px-4 py-4 border-b border-slate-100 flex flex-col items-center text-center relative">
                 <!-- Botão Fechar no Mobile -->
-                <button onclick="fecharSidebarMobile()" class="md:hidden absolute top-2 right-2 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg">
+                <button onclick="fecharSidebarMobile()" class="md:hidden absolute top-2 right-2 text-slate-400 hover:text-white p-1.5 rounded-lg">
                     ✕
                 </button>
-                <img src="logo_clealco.png?v=7" alt="Clealco" onerror="this.outerHTML='<div class=\'text-red-600 font-black text-2xl tracking-wider\'>CLEALCO</div>'" class="h-12 w-auto max-w-[200px] object-contain transition-all">
-                <div class="sidebar-logo-text flex items-center justify-center gap-2 mt-1.5 pt-1.5 border-t border-slate-100 w-full">
-                    <span class="text-[10px] tracking-widest text-red-600 uppercase font-black">Singularity AI</span>
-                    <span class="text-slate-300">•</span>
-                    <span class="text-[11px] text-slate-600 font-bold">Geotecnologia</span>
+                <div onclick="trocarAba('dashboard')" title="Voltar para o Início (Visão Geral)" class="sidebar-logo-pill inline-flex items-center justify-center transition-all cursor-pointer hover:opacity-85">
+                    <img src="logo_clealco.png?v=7" alt="Clealco" onerror="this.outerHTML='<div class=\'text-red-600 font-black text-2xl tracking-wider\'>CLEALCO</div>'" class="h-10 w-auto max-w-[180px] object-contain transition-all">
+                </div>
+                <div class="sidebar-logo-text flex items-center justify-center gap-2 mt-2.5 pt-2 border-t w-full">
+                    <span class="text-[10px] tracking-widest text-rose-400 uppercase font-black">Singularity AI</span>
+                    <span class="text-slate-600">•</span>
+                    <span class="text-[11px] text-slate-300 font-bold">Geotecnologia</span>
                 </div>
             </div>
 
@@ -732,23 +964,25 @@
                     <span class="sidebar-icon text-slate-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></span>
                     <span class="sidebar-text truncate">PDF Executivo</span>
                 </button>
-                <button onclick="document.getElementById('file-input').click()" class="sidebar-btn hover:text-red-700 bg-red-50/50" title="Importar Planilha Excel Manual">
-                    <span class="sidebar-icon text-red-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="rgba(220,38,38,0.10)"/><path d="M12 11v6m0-6l-2.5 2.5M12 11l2.5 2.5"/></svg></span>
-                    <span class="sidebar-text truncate font-bold text-red-600">Importar Planilha</span>
+                <button onclick="document.getElementById('file-input').click()" class="sidebar-btn sidebar-btn-danger-soft text-rose-300" title="Importar Planilha Excel Manual">
+                    <span class="sidebar-icon text-rose-400"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="rgba(244,63,94,0.14)"/><path d="M12 11v6m0-6l-2.5 2.5M12 11l2.5 2.5"/></svg></span>
+                    <span class="sidebar-text truncate font-bold text-rose-300">Importar Planilha</span>
                 </button>
                 <input type="file" id="file-input" accept=".xlsx, .xls" class="hidden" onchange="carregarArquivoManual(event)">
-                <button onclick="bloquearPainel()" class="sidebar-btn hover:text-amber-800 text-amber-700 hover:bg-amber-50" title="Bloquear Painel / Sair da Sessão">
-                    <span class="sidebar-icon text-amber-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" fill="rgba(217,119,6,0.12)"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                <button onclick="bloquearPainel()" class="sidebar-btn text-amber-300" title="Bloquear Painel / Sair da Sessão">
+                    <span class="sidebar-icon text-amber-400"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" fill="rgba(251,191,36,0.14)"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
                     <span class="sidebar-text truncate font-medium">Bloquear Acesso</span>
                 </button>
             </div>
         </div>
 
         <!-- Rodapé da Sidebar: Botão de Recolher/Expandir -->
-        <div class="p-3 border-t border-slate-100">
-            <button onclick="toggleSidebarCollapse()" id="btn-toggle-sidebar-bottom" class="sidebar-btn hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition justify-between" title="Recolher ou Expandir Barra Lateral">
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="toggleSidebarCollapse()" id="btn-toggle-sidebar-bottom" class="sidebar-btn text-slate-400 transition justify-between" title="Recolher ou Expandir Barra Lateral">
                 <div class="flex items-center gap-3">
-                    <span id="icone-sidebar-collapse" class="sidebar-icon text-sm">◀</span>
+                    <span id="icone-sidebar-collapse" class="sidebar-icon text-sm">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </span>
                     <span class="sidebar-text text-xs font-semibold">Recolher Menu</span>
                 </div>
             </button>
@@ -756,52 +990,119 @@
 
     </aside>
 
-    <!-- ================= ÁREA DE CONTEÚDO (TOPBAR ENXUTO + MAIN + FOOTER) ================= -->
+    <!-- ================= ÁREA DE CONTEÚDO (TOPNAV COMMAND WIDESCREEN + MAIN + FOOTER) ================= -->
     <div class="flex-1 flex flex-col min-w-0 min-h-screen bg-slate-100">
 
-        <!-- TOPBAR SUPERIOR ENXUTO -->
-        <header class="topbar-compacto w-full bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-4 md:px-6 py-2.5 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                <!-- Botão Hamburger no Mobile -->
-                <button onclick="abrirSidebarMobile()" class="md:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition flex-shrink-0" title="Abrir Menu">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                </button>
+        <!-- TOPNAV COMMAND 2 CAMADAS (CABEÇALHO + NAVEGAÇÃO HORIZONTAL EM PÍLULAS) -->
+        <header class="topbar-compacto w-full bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print">
+            <!-- Camada 1: Identidade + Estações Arable Ao Vivo + Ferramentas -->
+            <div class="max-w-[1520px] mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <!-- Botão Hamburger no Mobile -->
+                    <button onclick="abrirSidebarMobile()" class="md:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition flex-shrink-0" title="Abrir Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
 
-                <!-- Título dinâmico da Aba Ativa -->
-                <div class="min-w-0">
-                    <h1 id="topbar-titulo-pagina" class="text-xs sm:text-sm md:text-base font-black text-slate-900 flex items-center gap-1.5 sm:gap-2 uppercase tracking-wide truncate">
-                        <span>🛸</span> VISÃO GERAL
+                    <!-- Logo + Identidade Singularity AI -->
+                    <div onclick="trocarAba('dashboard')" title="Voltar para o Início (Visão Geral)" class="flex items-center gap-3 shrink-0 cursor-pointer select-none hover:opacity-85 transition">
+                        <div class="clealco-logo-wrap">
+                            <img src="logo_clealco.png?v=7" alt="Clealco - Açúcar, Etanol e Energia" onerror="this.outerHTML='<b class=\'text-red-600 font-black text-xl\'>CLEALCO</b>'" class="h-10 sm:h-11 w-auto max-w-[190px] object-contain">
+                        </div>
+                        <div class="hidden sm:flex flex-col leading-none pl-3 border-l border-slate-200">
+                            <span class="text-[10px] tracking-widest text-red-600 uppercase font-black">Singularity AI</span>
+                            <span class="text-[11px] font-bold text-slate-700 mt-0.5">Geotecnologia 2026</span>
+                        </div>
+                    </div>
+
+                    <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+                    <!-- Título dinâmico da Aba Ativa -->
+                    <h1 id="topbar-titulo-pagina" class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide truncate">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="rgba(220,38,38,0.16)"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <span>VISÃO GERAL</span>
                     </h1>
+
+                    <!-- Pílulas de Clima Ao Vivo das 3 Estações Arable -->
+                    <div id="topbar-arable-strip" class="hidden 2xl:flex items-center gap-1.5 pl-2 border-l border-slate-200"></div>
+                </div>
+
+                <!-- Ferramentas Rápidas no Topo -->
+                <div class="flex items-center gap-1.5 text-xs flex-shrink-0">
+                    <button type="button" onclick="abrirModalBoletimDiario()" title="Gerar Boletim Agronômico Diário em PDF" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold border border-red-200 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Boletim</span>
+                    </button>
+                    <button type="button" onclick="toggleModoTV()" id="btn-modo-tv-top" title="Modo Apresentação TV" class="hidden lg:inline-flex tool-chip">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-purple-600" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+                        <span>Modo TV</span>
+                    </button>
+                    <button type="button" onclick="gerarPDFExecutivo()" title="Imprimir / Salvar PDF Executivo" class="hidden xl:inline-flex tool-chip">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                        <span>PDF</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('file-input').click()" title="Importar Planilha Excel" class="hidden xl:inline-flex tool-chip">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span>Importar</span>
+                    </button>
+                    <button type="button" onclick="alternarTemaModoNoturno()" id="btn-toggle-tema-topbar" title="Alternar Modo Claro / Escuro" class="tool-chip">
+                        <span id="icone-tema-topbar" class="inline-flex items-center justify-center"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                        <span id="lbl-tema-topbar" class="hidden sm:inline">Escuro</span>
+                    </button>
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 whitespace-nowrap">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Base Ativa
+                    </span>
+                    <span class="hidden md:flex items-center gap-1 text-slate-500 font-medium text-[11px]">
+                        <b id="lbl-data-hora" class="text-slate-800">Hoje</b>
+                    </span>
+                    <button onclick="forcarLimpezaCacheEAtualizar()" title="Atualizar dados agora" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-emerald-600 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </button>
+                    <button onclick="bloquearPainel()" title="Bloquear Painel" class="hidden sm:inline-flex p-1.5 hover:bg-amber-50 rounded-lg text-amber-600 transition cursor-pointer">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    </button>
                 </div>
             </div>
 
-            <!-- Informações de Status e Sincronização -->
-            <div class="flex items-center gap-2 sm:gap-3 text-xs flex-shrink-0">
-                <!-- Botão Boletim Executivo Diário em PDF -->
-                <button type="button" onclick="abrirModalBoletimDiario()" title="Gerar Boletim Agronômico Diário em PDF" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 font-bold border border-red-200 dark:border-red-800 transition cursor-pointer shadow-xs">
-                    <svg class="w-3.5 h-3.5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Boletim Diário</span>
+            <!-- Camada 2: Navegação Horizontal em Pílulas (Desktop) -->
+            <nav class="hidden md:flex items-center gap-1.5 max-w-[1520px] mx-auto px-5 py-1.5 border-t border-slate-100 overflow-x-auto">
+                <button class="topnav-pill tab-btn active" onclick="trocarAba('dashboard')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="rgba(220,38,38,0.16)"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>Visão Geral</span>
                 </button>
-
-                <!-- Alternador de Tema: Claro / Noturno (CCO) -->
-                <button type="button" onclick="alternarTemaModoNoturno()" id="btn-toggle-tema-topbar" title="Alternar Modo Claro / Noturno (CCO)" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-slate-600 dark:text-slate-300 transition flex items-center justify-center border border-slate-200 dark:border-slate-700 cursor-pointer">
-                    <span id="icone-tema-topbar" class="text-sm">🌙</span>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('acompanhamento')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="4" height="10" rx="1" fill="rgba(16,185,129,0.16)"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="7" width="4" height="13" rx="1"/></svg>
+                    <span>Acompanhamento</span>
                 </button>
-
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300 whitespace-nowrap">
-                    ● Base Ativa
-                </span>
-                <span class="hidden sm:flex items-center gap-1 text-slate-500 font-medium">
-                    Sync: <b id="lbl-data-hora" class="text-slate-800">Hoje</b>
-                </span>
-                <button onclick="forcarLimpezaCacheEAtualizar()" title="Atualizar dados agora" class="p-1 hover:bg-slate-100 rounded text-slate-500 hover:text-emerald-600 transition flex items-center justify-center cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('falhas')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L8 4M12 20L16 4"/><path d="M17 17l3 3m0-3l-3 3"/><path d="M3 12h10" stroke-dasharray="2 2"/></svg>
+                    <span>Falhas de Plantio</span>
                 </button>
-            </div>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('historico_falhas')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                    <span>Histórico Falhas</span>
+                </button>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('backlog')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M6 6l4.2 4.2M18 6l-4.2 4.2M6 18l4.2-4.2M18 18l-4.2-4.2"/><circle cx="4.5" cy="4.5" r="2.1"/><circle cx="19.5" cy="4.5" r="2.1"/><circle cx="4.5" cy="19.5" r="2.1"/><circle cx="19.5" cy="19.5" r="2.1"/></svg>
+                    <span>Backlog (Faltam Voar)</span>
+                </button>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('mapa')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" fill="rgba(13,148,136,0.12)"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                    <span>Mapa WebGIS</span>
+                </button>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('clima')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" fill="rgba(14,165,233,0.12)"/><path d="M8 19v2M12 17v3M16 19v2"/></svg>
+                    <span>Clima & Chuvas</span>
+                </button>
+                <button class="topnav-pill tab-btn" onclick="trocarAba('mapas_safra')">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                    <span>Mapas de Safra</span>
+                </button>
+            </nav>
         </header>
 
-        <!-- ÁREA PRINCIPAL -->
-        <main id="main-content" class="max-w-7xl w-full mx-auto p-2.5 sm:p-4 md:p-6 flex-grow transition-all duration-300 min-w-0">
+        <!-- ÁREA PRINCIPAL WIDESCREEN -->
+        <main id="main-content" class="max-w-[1520px] w-full mx-auto p-3 sm:p-5 flex-grow transition-all duration-300 min-w-0">
 
         <!-- CABEÇALHO EXCLUSIVO PARA IMPRESSÃO / PDF -->
         <div class="print-header mb-6 pb-4 border-b-2 border-red-600">
@@ -817,276 +1118,64 @@
             </div>
         </div>
 
-        <!-- ================= ABA 1: VISÃO GERAL (DASHBOARD) ================= -->
-        <section id="aba-dashboard" class="space-y-5">
-            
-            <!-- Banner / Status IA + InfoRow -->
-            <div class="glass-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-red-600 bg-white">
-                <div class="flex items-center gap-3">
-                    <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></div>
-                    <span id="ai-status-msg" class="text-xs sm:text-sm font-bold text-slate-900">
-                        Sistema Clealco pronto. Monitoramento e base de dados vinculados.
-                    </span>
-                </div>
-                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-3 font-medium">
-                    <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold">
-                        Créditos InfoRow: <b id="kpi-creditos">9.269,85 cr.</b>
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
-                        Voos: <b id="kpi-total-voos">199</b>
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        Sync: <b id="lbl-data-hora" class="text-slate-800">Hoje</b>
-                        <button onclick="forcarLimpezaCacheEAtualizar()" title="Limpar cache e buscar atualizações agora" class="p-1 hover:bg-slate-100 rounded text-slate-500 hover:text-emerald-600 transition cursor-pointer" id="btn-recarregar">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        <!-- ================= ABA 1: VISÃO GERAL (BENTO COCKPIT WIDESCREEN) ================= -->
+        <section id="aba-dashboard" class="space-y-4">
+
+            <!-- 1. HERO COMMAND BANNER (BRANCO LIMPO COM METAS SAFRA 2026 INTEGRADAS) -->
+            <div class="hero-bento-banner glass-panel bg-white rounded-2xl p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="relative flex h-2.5 w-2.5 shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] uppercase tracking-widest text-red-600 font-black">Central Operacional · Safra 2026</div>
+                            <div id="ai-status-msg" class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                Sistema Clealco pronto. Monitoramento e base de dados vinculados.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold" id="tel-pos-badge">
+                            Pós: 8.938 ha
+                        </span>
+                        <button type="button" onclick="trocarAba('falhas')" title="Ver detalhamento de falhas" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100 transition cursor-pointer">
+                            Falha Real: <b id="tel-falha-real-kpi">2,27%</b> <span class="text-amber-600 font-normal" id="tel-falha-padrao">(Meta &lt; 8%)</span>
                         </button>
-                    </span>
-                </div>
-            </div>
-
-            <!-- LINHA 1: 4 CARDS KPI (ÁREA VOADA / LINHAS EXTRAÍDAS / BALANÇO / FALHA REAL) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel p-4 bg-white">
-                    <span class="text-xs font-bold text-slate-500">Área Voada</span>
-                    <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tracking-tight" id="kpi-ha-voo">12.191,15 ha</div>
-                    <div class="text-[11px] text-slate-500 mt-1.5 font-medium truncate" id="kpi-ha-voo-detalhe">Próprias: <b>3.374,33 ha</b> · Terceiros: <b>8.816,82 ha</b></div>
-                </div>
-
-                <div class="glass-panel p-4 bg-white">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-500">Linhas Extraídas</span>
-                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full" id="tel-pos-badge">Pós: 8.938 ha</span>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tracking-tight" id="kpi-ha-linhas">7.510,10 ha</div>
-                    <div class="text-[11px] text-slate-500 mt-1.5 font-medium truncate" id="kpi-ha-linhas-detalhe">Próprias: <b>2.809,63 ha</b> · Terceiros: <b>4.700,47 ha</b></div>
-                </div>
-
-                <div class="glass-panel p-4 bg-emerald-50/70 border border-emerald-200">
-                    <span class="text-xs font-bold text-emerald-700">Balanço</span>
-                    <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 tracking-tight" id="kpi-balanco">+4.681,05 ha</div>
-                    <div class="text-[11px] text-emerald-700/80 mt-1.5 font-medium">Cobertura Voada vs Extraída</div>
-                </div>
-
-                <div class="glass-panel p-4 bg-amber-50/70 border border-amber-200">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-amber-800">Falha Real</span>
-                        <span class="text-[10px] font-bold text-amber-700" id="tel-falha-padrao">Meta &lt; 8%</span>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-black text-amber-600 mt-1 tracking-tight" id="tel-falha-real-kpi">2,27%</div>
-                    <div class="text-[11px] text-amber-800/80 mt-1.5 font-medium" id="tel-falha-area-sub">Área auditada na safra</div>
-                </div>
-            </div>
-
-            <!-- LINHA 2: ANÉIS METAS + VELOCÍMETROS FALHAS + MINI MAPA WEBGIS -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-                <!-- Card Esquerdo: Atingimento de Metas 2026 (Modelo 1: Donut Consolidado + Barras Detalhadas) -->
-                <div class="lg:col-span-4 glass-panel p-4 sm:p-5 bg-white flex flex-col justify-between">
-                    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-                        <h3 class="text-sm font-black text-slate-900">Atingimento de Metas 2026</h3>
-                        <span class="text-[11px] text-slate-400 font-semibold">Safra 2026</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
-                        <!-- Donut Consolidado -->
-                        <div class="sm:col-span-5 flex flex-col items-center justify-center">
-                            <div class="relative w-32 h-32 flex items-center justify-center">
-                                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
-                                    <defs>
-                                        <linearGradient id="telConsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#10b981" />
-                                            <stop offset="100%" stop-color="#0f766e" />
-                                        </linearGradient>
-                                    </defs>
-                                    <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="11" />
-                                    <circle id="tel-donut-cons-ring" cx="60" cy="60" r="46" fill="none" stroke="url(#telConsGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="144.2 289.03" />
-                                </svg>
-                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-                                    <div class="text-xl font-black text-slate-900 leading-none" id="tel-donut-cons-pct">49,9%</div>
-                                    <div class="text-[10px] text-slate-500 font-semibold mt-1">Consolidado</div>
-                                </div>
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-semibold mt-1.5 text-center" id="tel-donut-cons-sub">7.662 / 15.345 ha</div>
-                        </div>
-
-                        <!-- Barras Detalhadas (Próprias & Terceiros) -->
-                        <div class="sm:col-span-7 flex flex-col justify-center space-y-4">
-                            <div>
-                                <div class="flex items-baseline justify-between mb-1.5">
-                                    <span class="text-xs font-bold text-slate-800">Próprias</span>
-                                    <span class="text-sm font-black text-emerald-600" id="tel-pct-prop">85,9%</span>
-                                </div>
-                                <div class="w-full bg-slate-200 h-4 rounded-full p-0.5 overflow-hidden">
-                                    <div id="tel-bar-prop" class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-full rounded-full transition-all duration-700" style="width:85.9%"></div>
-                                </div>
-                                <div class="text-[10px] text-slate-500 font-medium mt-1.5 truncate" id="tel-sub-prop">2.897,45 ha realizado · Falta 476,88 ha</div>
-                            </div>
-
-                            <div>
-                                <div class="flex items-baseline justify-between mb-1.5">
-                                    <span class="text-xs font-bold text-slate-800">Terceiros</span>
-                                    <span class="text-sm font-black text-orange-600" id="tel-pct-terc">39,8%</span>
-                                </div>
-                                <div class="w-full bg-slate-200 h-4 rounded-full p-0.5 overflow-hidden">
-                                    <div id="tel-bar-terc" class="bg-gradient-to-r from-amber-400 to-red-500 h-full rounded-full transition-all duration-700" style="width:39.8%"></div>
-                                </div>
-                                <div class="text-[10px] text-slate-500 font-medium mt-1.5 truncate" id="tel-sub-terc">4.764,13 ha realizado · Falta 7.206,28 ha</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- IDs ocultos de compatibilidade dos donuts legados -->
-                    <div class="hidden">
-                        <span id="svg-tif-circle"></span><span id="donut-tif-pct"></span><span id="donut-tif-frac"></span>
-                        <span id="svg-linhas-circle"></span><span id="donut-linhas-pct"></span><span id="donut-linhas-frac"></span>
-                        <span id="lbl-pct-exportacao"></span><div id="bar-exportacao"></div>
+                        <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">
+                            InfoRow: <b id="kpi-creditos">9.269,85 cr.</b>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
+                            Voos: <b id="kpi-total-voos" class="text-slate-900">199</b>
+                        </span>
                     </div>
                 </div>
 
-                <!-- Card Central: Índices de Falhas 2026 (Modelo 4: 3 Velocímetros de Precisão 0%-12%) -->
-                <div class="lg:col-span-4 glass-panel p-4 sm:p-5 bg-white flex flex-col justify-between">
-                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                        <h3 class="text-sm font-black text-slate-900">Índices de Falhas 2026</h3>
-                        <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Detalhes →</button>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 my-auto">
-                        <div class="flex flex-col items-center">
-                            <svg viewBox="0 0 130 78" class="w-32 h-[76px]">
-                                <path d="M 19.0 62.0 A 46 46 0 0 1 40.45 23.1" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round" />
-                                <path d="M 43.58 21.29 A 46 46 0 0 1 86.42 21.29" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" />
-                                <path d="M 89.55 23.1 A 46 46 0 0 1 111.0 62.0" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" />
-                                <path d="M 26 62 A 39 39 0 0 1 104 62" fill="none" stroke="#e2e8f0" stroke-width="1" />
-                                <line x1="31.0" y1="62.0" x2="26.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
-                                <line x1="30.23" y1="52.68" x2="27.33" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="33.82" y1="44.0" x2="31.23" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="39.54" y1="36.54" x2="37.42" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="48.0" y1="32.56" x2="45.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
-                                <line x1="55.68" y1="27.23" x2="54.91" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="65.0" y1="26.0" x2="65.0" y2="23.0" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="74.32" y1="27.23" x2="75.09" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="82.0" y1="32.56" x2="84.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
-                                <line x1="90.46" y1="36.54" x2="92.58" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="96.18" y1="44.0" x2="98.77" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="99.77" y1="52.68" x2="102.67" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="99.0" y1="62.0" x2="104.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
-                                <text x="19" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">0%</text>
-                                <text x="111" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">12%</text>
-                                <line id="tel-needle-prop" x1="65" y1="62" x2="43.0" y2="31.0" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
-                                <circle cx="65" cy="62" r="4" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                            </svg>
-                            <div class="text-base font-black text-emerald-700 leading-none" id="tel-val-falha-prop">3,31%</div>
-                            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Próprias</div>
-                        </div>
-
-                        <div class="flex flex-col items-center">
-                            <svg viewBox="0 0 130 78" class="w-32 h-[76px]">
-                                <path d="M 19.0 62.0 A 46 46 0 0 1 40.45 23.1" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round" />
-                                <path d="M 43.58 21.29 A 46 46 0 0 1 86.42 21.29" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" />
-                                <path d="M 89.55 23.1 A 46 46 0 0 1 111.0 62.0" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" />
-                                <path d="M 26 62 A 39 39 0 0 1 104 62" fill="none" stroke="#e2e8f0" stroke-width="1" />
-                                <line x1="31.0" y1="62.0" x2="26.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
-                                <line x1="30.23" y1="52.68" x2="27.33" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="33.82" y1="44.0" x2="31.23" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="39.54" y1="36.54" x2="37.42" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="48.0" y1="32.56" x2="45.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
-                                <line x1="55.68" y1="27.23" x2="54.91" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="65.0" y1="26.0" x2="65.0" y2="23.0" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="74.32" y1="27.23" x2="75.09" y2="24.33" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="82.0" y1="32.56" x2="84.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.5" />
-                                <line x1="90.46" y1="36.54" x2="92.58" y2="34.42" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="96.18" y1="44.0" x2="98.77" y2="42.5" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="99.77" y1="52.68" x2="102.67" y2="51.91" stroke="#cbd5e1" stroke-width="1" />
-                                <line x1="99.0" y1="62.0" x2="104.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.5" />
-                                <text x="19" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">0%</text>
-                                <text x="111" y="74" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">12%</text>
-                                <line id="tel-needle-fornec" x1="65" y1="62" x2="31.8" y2="44.0" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
-                                <circle cx="65" cy="62" r="4" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                            </svg>
-                            <div class="text-base font-black text-emerald-700 leading-none" id="tel-val-falha-fornec">1,94%</div>
-                            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Fornecedores</div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col items-center pt-2 mt-1 border-t border-slate-100">
-                        <svg viewBox="0 0 160 84" class="w-40 h-[82px]">
-                            <path d="M 26.0 68.0 A 54 54 0 0 1 51.18 22.33" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
-                            <path d="M 54.86 20.21 A 54 54 0 0 1 105.14 20.21" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
-                            <path d="M 108.82 22.33 A 54 54 0 0 1 134.0 68.0" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
-                            <path d="M 34 68 A 46 46 0 0 1 126 68" fill="none" stroke="#e2e8f0" stroke-width="1" />
-                            <line x1="40.0" y1="68.0" x2="34.0" y2="68.0" stroke="#cbd5e1" stroke-width="1.6" />
-                            <line x1="38.95" y1="57.0" x2="35.57" y2="56.09" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="43.19" y1="46.75" x2="40.16" y2="45.0" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="49.95" y1="37.95" x2="47.47" y2="35.47" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="60.0" y1="33.36" x2="57.0" y2="28.16" stroke="#cbd5e1" stroke-width="1.6" />
-                            <line x1="69.0" y1="26.95" x2="68.09" y2="23.57" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="80.0" y1="25.5" x2="80.0" y2="22.0" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="91.0" y1="26.95" x2="91.91" y2="23.57" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="100.0" y1="33.36" x2="103.0" y2="28.16" stroke="#cbd5e1" stroke-width="1.6" />
-                            <line x1="110.05" y1="37.95" x2="112.53" y2="35.47" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="116.81" y1="46.75" x2="119.84" y2="45.0" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="121.05" y1="57.0" x2="124.43" y2="56.09" stroke="#cbd5e1" stroke-width="1.1" />
-                            <line x1="120.0" y1="68.0" x2="126.0" y2="68.0" stroke="#cbd5e1" stroke-width="1.6" />
-                            <text x="26" y="80" text-anchor="middle" font-size="8" font-weight="600" fill="#64748b">0%</text>
-                            <text x="134" y="80" text-anchor="middle" font-size="8" font-weight="600" fill="#64748b">12%</text>
-                            <line id="tel-needle-consol" x1="80" y1="68" x2="45.0" y2="41.0" stroke="#334155" stroke-width="2.8" stroke-linecap="round" />
-                            <circle cx="80" cy="68" r="4.5" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                        </svg>
-                        <div class="text-lg font-black text-emerald-700 leading-none" id="tel-val-falha-consol">2,27%</div>
-                        <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Consolidado</div>
-                        <span class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold border border-slate-200">Limite meta: 8,0%</span>
-                    </div>
-                </div>
-
-                <!-- Card Direito: Mini Mapa WebGIS • Talhões Ao Vivo -->
-                <div class="lg:col-span-4 glass-panel p-3.5 bg-white flex flex-col">
-                    <div class="flex items-center justify-between px-1 pb-2">
-                        <span class="text-xs font-black text-slate-900">Mapa WebGIS • Talhões Ao Vivo</span>
-                        <button type="button" onclick="trocarAba('mapa')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Expandir ⤢</button>
-                    </div>
-                    <div class="relative flex-1 min-h-[225px] rounded-xl overflow-hidden border border-slate-200">
-                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[225px]"></div>
-                        <div class="absolute bottom-2 left-2 z-[500] bg-slate-900/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[10px] text-white flex items-center gap-2">
-                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Voado</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Backlog</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span>Crítico</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- LINHA 3: ATINGIMENTO DE METAS DE ÁREA (HECTARES) — SAFRA 2026 -->
-            <div class="glass-panel p-4 sm:p-5 bg-white">
-                <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-                    <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">Atingimento de Metas de Área (Hectares)</h3>
-                    <span class="text-xs text-slate-400 font-semibold">SAFRA 2026</span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- 3 Cartões de Metas Safra 2026 dentro do Hero Command -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     <!-- Próprias -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
-                                <span>PRÓPRIAS</span>
-                                <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-prop-meta">Meta: 3.374,33 ha</span>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-red-600 p-3.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                            <span class="tracking-wider">PRÓPRIAS</span>
+                            <span class="text-slate-500 font-medium" id="lbl-meta-prop-meta">Meta: 3.374,33 ha</span>
+                        </div>
+                        <div class="flex items-end justify-between gap-2 mt-2">
+                            <div>
+                                <span class="text-[9px] uppercase tracking-wider text-slate-500 font-bold block">Realizado</span>
+                                <div class="text-xl sm:text-2xl font-black text-red-600 leading-tight" id="val-meta-prop">2.809,63 ha</div>
                             </div>
-                            <div class="flex items-end justify-between gap-2 mt-2">
-                                <div>
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Realizado</span>
-                                    <div class="text-2xl font-black text-red-600 leading-tight" id="val-meta-prop">2.809,63 ha</div>
-                                </div>
-                                <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
-                                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Falta Fazer</span>
-                                    <div class="text-sm font-black text-red-700 leading-tight" id="val-falta-prop">564,70 ha</div>
-                                </div>
+                            <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                                <span class="text-[9px] uppercase text-slate-500 font-bold block">Falta Fazer</span>
+                                <div class="text-xs sm:text-sm font-black text-red-700 leading-tight" id="val-falta-prop">564,70 ha</div>
                             </div>
                         </div>
-                        <div class="mt-3">
+                        <div class="mt-2.5">
                             <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                                 <div id="bar-meta-prop" class="bg-red-600 h-full rounded-full transition-all duration-700" style="width: 83.3%;"></div>
                             </div>
-                            <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
+                            <div class="flex items-center justify-between text-[10px] font-semibold mt-1">
                                 <span class="text-slate-500" id="pct-falta-prop">Falta 16,7%</span>
                                 <span class="text-red-700 font-bold" id="pct-meta-prop">83,3% atingido</span>
                             </div>
@@ -1094,28 +1183,26 @@
                     </div>
 
                     <!-- Terceiros -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
-                                <span>TERCEIROS</span>
-                                <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-terc-meta">Meta: 11.970,41 ha</span>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-amber-500 p-3.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                            <span class="tracking-wider">TERCEIROS</span>
+                            <span class="text-slate-500 font-medium" id="lbl-meta-terc-meta">Meta: 11.970,41 ha</span>
+                        </div>
+                        <div class="flex items-end justify-between gap-2 mt-2">
+                            <div>
+                                <span class="text-[9px] uppercase tracking-wider text-slate-500 font-bold block">Realizado</span>
+                                <div class="text-xl sm:text-2xl font-black text-amber-600 leading-tight" id="val-meta-terc">4.700,47 ha</div>
                             </div>
-                            <div class="flex items-end justify-between gap-2 mt-2">
-                                <div>
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Realizado</span>
-                                    <div class="text-2xl font-black text-amber-600 leading-tight" id="val-meta-terc">4.700,47 ha</div>
-                                </div>
-                                <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
-                                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Falta Fazer</span>
-                                    <div class="text-sm font-black text-amber-700 leading-tight" id="val-falta-terc">7.269,94 ha</div>
-                                </div>
+                            <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                                <span class="text-[9px] uppercase text-slate-500 font-bold block">Falta Fazer</span>
+                                <div class="text-xs sm:text-sm font-black text-amber-700 leading-tight" id="val-falta-terc">7.269,94 ha</div>
                             </div>
                         </div>
-                        <div class="mt-3">
+                        <div class="mt-2.5">
                             <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                                 <div id="bar-meta-terc" class="bg-amber-500 h-full rounded-full transition-all duration-700" style="width: 39.3%;"></div>
                             </div>
-                            <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
+                            <div class="flex items-center justify-between text-[10px] font-semibold mt-1">
                                 <span class="text-slate-500" id="pct-falta-terc">Falta 60,7%</span>
                                 <span class="text-amber-700 font-bold" id="pct-meta-terc">39,3% atingido</span>
                             </div>
@@ -1123,28 +1210,26 @@
                     </div>
 
                     <!-- Consolidado -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs text-slate-700 font-bold mb-1">
-                                <span>CONSOLIDADO</span>
-                                <span class="text-[11px] text-slate-500 font-medium" id="lbl-meta-geral-meta">Meta: 15.344,74 ha</span>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-emerald-600 p-3.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                            <span class="tracking-wider">CONSOLIDADO</span>
+                            <span class="text-slate-500 font-medium" id="lbl-meta-geral-meta">Meta: 15.344,74 ha</span>
+                        </div>
+                        <div class="flex items-end justify-between gap-2 mt-2">
+                            <div>
+                                <span class="text-[9px] uppercase tracking-wider text-slate-500 font-bold block">Realizado</span>
+                                <div class="text-xl sm:text-2xl font-black text-emerald-600 leading-tight" id="val-meta-geral">7.510,10 ha</div>
                             </div>
-                            <div class="flex items-end justify-between gap-2 mt-2">
-                                <div>
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Realizado</span>
-                                    <div class="text-2xl font-black text-emerald-600 leading-tight" id="val-meta-geral">7.510,10 ha</div>
-                                </div>
-                                <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
-                                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Falta Fazer</span>
-                                    <div class="text-sm font-black text-emerald-700 leading-tight" id="val-falta-geral">7.834,64 ha</div>
-                                </div>
+                            <div class="text-right bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                                <span class="text-[9px] uppercase text-slate-500 font-bold block">Falta Fazer</span>
+                                <div class="text-xs sm:text-sm font-black text-emerald-700 leading-tight" id="val-falta-geral">7.834,64 ha</div>
                             </div>
                         </div>
-                        <div class="mt-3">
+                        <div class="mt-2.5">
                             <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                                 <div id="bar-meta-geral" class="bg-emerald-600 h-full rounded-full transition-all duration-700" style="width: 48.9%;"></div>
                             </div>
-                            <div class="flex items-center justify-between text-[11px] font-semibold mt-1.5">
+                            <div class="flex items-center justify-between text-[10px] font-semibold mt-1">
                                 <span class="text-slate-500" id="pct-falta-geral">Falta 51,1%</span>
                                 <span class="text-emerald-700 font-bold" id="pct-meta-geral">48,9% atingido</span>
                             </div>
@@ -1153,25 +1238,228 @@
                 </div>
             </div>
 
-            <!-- LINHA 4: HISTÓRICO 2021-2026 + FAZENDAS MONITORADAS -->
+            <!-- 2. BENTO CENTERPIECE: MAPA WEBGIS HERO (7 COLS) + METAS & VELOCÍMETROS (5 COLS) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+                <!-- ESQUERDA (7 COLS): MAPA HERO COM 3 HUDS FLUTUANTES SOBRE O SATÉLITE -->
+                <div class="lg:col-span-7 glass-panel p-3.5 bg-white flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide">Mapa WebGIS • Operação Ao Vivo</span>
+                            <span class="hidden sm:inline text-[11px] text-slate-400 font-medium" id="tel-falha-area-sub">Área auditada na safra</span>
+                        </div>
+                        <button type="button" onclick="trocarAba('mapa')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold border border-emerald-200 cursor-pointer transition">
+                            <span>Abrir Mapa Completo</span>
+                            <span>⤢</span>
+                        </button>
+                    </div>
+
+                    <div class="relative flex-1 min-h-[440px] lg:min-h-[500px] rounded-xl overflow-hidden border border-slate-200 isolate z-0">
+                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[440px] lg:min-h-[500px]"></div>
+
+                        <!-- 3 HUDs Glassmorphic Flutuantes no topo do Mapa -->
+                        <div class="absolute top-3 left-3 right-3 z-[500] grid grid-cols-1 sm:grid-cols-3 gap-2 pointer-events-none">
+                            <div onclick="trocarAba('mapa')" class="hud-map-card rounded-xl px-3 py-2 text-white pointer-events-auto cursor-pointer hover:border-white/35 transition">
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Área Voada</div>
+                                <div class="text-lg sm:text-xl font-black text-white leading-tight mt-0.5" id="kpi-ha-voo">12.191,15 ha</div>
+                                <div class="text-[10px] text-slate-300/90 truncate mt-0.5" id="kpi-ha-voo-detalhe">Próprias: <b>3.374 ha</b> · Terc: <b>8.817 ha</b></div>
+                            </div>
+
+                            <div onclick="trocarAba('acompanhamento')" class="hud-map-card rounded-xl px-3 py-2 text-white pointer-events-auto cursor-pointer hover:border-white/35 transition">
+                                <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Linhas Extraídas</div>
+                                <div class="text-lg sm:text-xl font-black text-white leading-tight mt-0.5" id="kpi-ha-linhas">7.510,10 ha</div>
+                                <div class="text-[10px] text-slate-300/90 truncate mt-0.5" id="kpi-ha-linhas-detalhe">Próprias: <b>2.810 ha</b> · Terc: <b>4.700 ha</b></div>
+                            </div>
+
+                            <div class="hud-map-card rounded-xl px-3 py-2 text-white pointer-events-auto">
+                                <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Balanço Cobertura</div>
+                                <div class="text-lg sm:text-xl font-black text-emerald-400 leading-tight mt-0.5" id="kpi-balanco">+4.681,05 ha</div>
+                                <div class="text-[10px] text-slate-300/90 truncate mt-0.5">Voada vs Restituição</div>
+                            </div>
+                        </div>
+
+                        <!-- Legenda Flutuante Inferior -->
+                        <div class="absolute bottom-3 left-3 right-3 sm:right-auto z-[500] hud-map-card px-3 py-1.5 rounded-xl text-[11px] text-white flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 border border-emerald-300/50 shrink-0"></span>Voado</span>
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 border border-sky-300/50 shrink-0"></span>Descarregado</span>
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 border border-amber-300/50 shrink-0"></span>Atenção / Prazo</span>
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-red-600 border border-red-300/50 shrink-0"></span>Crítico</span>
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-white"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600 border border-purple-300/50 shrink-0"></span>Re-voo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIREITA (5 COLS): COCKPIT EMPILHADO (EFICIÊNCIA DE PROCESSAMENTO + ÍNDICES DE FALHAS) -->
+                <div class="lg:col-span-5 flex flex-col gap-4 justify-between">
+
+                    <!-- Card A: Eficiência de Processamento · Gerador de Mosaicos TIF & Linhas -->
+                    <div class="glass-panel p-4 bg-white flex flex-col justify-between">
+                        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <h3 class="text-sm font-black text-slate-900 truncate">Eficiência de Processamento</h3>
+                                <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold border border-red-200 shrink-0">Mosaicos TIF</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400 font-semibold shrink-0">Base 2026</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Ortomosaicos (TIF) -->
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center gap-3">
+                                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                        <path class="gauge-track-ring" stroke="#e2e8f0" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path id="svg-tif-circle" stroke="#dc2626" class="transition-all duration-1000 ease-out" stroke-dasharray="100, 100" stroke-width="3.8" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <span class="absolute text-base font-black text-slate-900" id="donut-tif-pct">100%</span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[11px] font-black text-slate-900 uppercase tracking-tight leading-tight">Ortomosaicos (TIF)</div>
+                                    <div class="text-xs font-black text-red-600 mt-0.5" id="donut-tif-frac">100 / 100 voos</div>
+                                    <div class="text-[11px] font-bold text-slate-700 mt-0.5 truncate" id="tel-tif-ha">0,00 ha processados</div>
+                                    <div class="text-[10px] text-slate-500 font-medium truncate" id="tel-tif-pend">0 pendentes</div>
+                                </div>
+                            </div>
+
+                            <!-- Linhas Extraídas -->
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center gap-3">
+                                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                        <path class="gauge-track-ring" stroke="#e2e8f0" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path id="svg-linhas-circle" stroke="#f59e0b" class="transition-all duration-1000 ease-out" stroke-dasharray="78, 100" stroke-width="3.8" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <span class="absolute text-base font-black text-slate-900" id="donut-linhas-pct">78%</span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[11px] font-black text-slate-900 uppercase tracking-tight leading-tight">Linhas Extraídas</div>
+                                    <div class="text-xs font-black text-amber-600 mt-0.5" id="donut-linhas-frac">78 / 100 voos</div>
+                                    <div class="text-[11px] font-bold text-slate-700 mt-0.5 truncate" id="tel-linhas-proc-ha">0,00 ha extraídos</div>
+                                    <div class="text-[10px] text-slate-500 font-medium truncate" id="tel-linhas-pend">0 aguardando</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Exportação para Piloto -->
+                        <div class="pt-2.5 mt-2.5 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs mb-1 font-semibold">
+                                <span class="text-slate-700 font-bold">Exportação para Piloto</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-500 font-medium" id="tel-exp-frac">0 / 0 voos</span>
+                                    <b class="text-red-600 font-black" id="lbl-pct-exportacao">65.0%</b>
+                                </div>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2.5 rounded-full p-0.5 overflow-hidden">
+                                <div id="bar-exportacao" class="bg-gradient-to-r from-red-600 to-amber-500 h-full rounded-full transition-all duration-700" style="width: 65%;"></div>
+                            </div>
+                            <div class="flex justify-end mt-1">
+                                <button type="button" onclick="setFiltro('tif_pendente', document.querySelector('#painel-lista-fas-body [onclick*=tif_pendente]')); toggleTabelaFAsVisaoGeral(true); document.getElementById('painel-lista-fas-body')?.scrollIntoView({behavior:'smooth', block:'nearest'});" class="text-[10px] text-red-600 font-bold hover:underline cursor-pointer">Ver Pendentes TIF →</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card B: Índices de Falhas 2026 (Modelo 4: 3 Velocímetros de Precisão 0%-12%) -->
+                    <div class="glass-panel p-4 bg-white flex flex-col justify-between flex-1">
+                        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+                            <h3 class="text-sm font-black text-slate-900">Índices de Falhas 2026</h3>
+                            <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Detalhes →</button>
+                        </div>
+
+                        <div class="flex flex-col gap-2.5 flex-1 justify-center">
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-2.5 flex flex-col items-center justify-center">
+                                    <svg viewBox="0 0 130 78" class="w-full max-w-[154px] h-auto">
+                                        <path d="M 19.0 62.0 A 46 46 0 0 1 40.45 23.1" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
+                                        <path d="M 43.58 21.29 A 46 46 0 0 1 86.42 21.29" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
+                                        <path d="M 89.55 23.1 A 46 46 0 0 1 111.0 62.0" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
+                                        <path class="gauge-scale-ring" d="M 26 62 A 39 39 0 0 1 104 62" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+                                        <line class="gauge-tick" x1="31.0" y1="62.0" x2="26.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <line class="gauge-tick" x1="48.0" y1="32.56" x2="45.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <line class="gauge-tick" x1="65.0" y1="26.0" x2="65.0" y2="23.0" stroke="#cbd5e1" stroke-width="1.2" />
+                                        <line class="gauge-tick" x1="82.0" y1="32.56" x2="84.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <line class="gauge-tick" x1="99.0" y1="62.0" x2="104.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <text x="19" y="75" text-anchor="middle" font-size="8" font-weight="700" fill="#64748b">0%</text>
+                                        <text x="111" y="75" text-anchor="middle" font-size="8" font-weight="700" fill="#64748b">12%</text>
+                                        <line class="gauge-needle-el" id="tel-needle-prop" x1="65" y1="62" x2="43.0" y2="31.0" stroke="#334155" stroke-width="2.8" stroke-linecap="round" />
+                                        <circle class="gauge-hub-el" cx="65" cy="62" r="4.5" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
+                                    </svg>
+                                    <div class="text-xl font-black text-emerald-700 leading-none mt-1" id="tel-val-falha-prop">3,31%</div>
+                                    <div class="text-xs text-slate-600 font-bold mt-1">Próprias</div>
+                                </div>
+
+                                <div class="bg-slate-50 rounded-xl border border-slate-200 px-2.5 py-2.5 flex flex-col items-center justify-center">
+                                    <svg viewBox="0 0 130 78" class="w-full max-w-[154px] h-auto">
+                                        <path d="M 19.0 62.0 A 46 46 0 0 1 40.45 23.1" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
+                                        <path d="M 43.58 21.29 A 46 46 0 0 1 86.42 21.29" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
+                                        <path d="M 89.55 23.1 A 46 46 0 0 1 111.0 62.0" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
+                                        <path class="gauge-scale-ring" d="M 26 62 A 39 39 0 0 1 104 62" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+                                        <line class="gauge-tick" x1="31.0" y1="62.0" x2="26.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <line class="gauge-tick" x1="48.0" y1="32.56" x2="45.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <line class="gauge-tick" x1="65.0" y1="26.0" x2="65.0" y2="23.0" stroke="#cbd5e1" stroke-width="1.2" />
+                                        <line class="gauge-tick" x1="82.0" y1="32.56" x2="84.5" y2="28.23" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <line class="gauge-tick" x1="99.0" y1="62.0" x2="104.0" y2="62.0" stroke="#cbd5e1" stroke-width="1.6" />
+                                        <text x="19" y="75" text-anchor="middle" font-size="8" font-weight="700" fill="#64748b">0%</text>
+                                        <text x="111" y="75" text-anchor="middle" font-size="8" font-weight="700" fill="#64748b">12%</text>
+                                        <line class="gauge-needle-el" id="tel-needle-fornec" x1="65" y1="62" x2="31.8" y2="44.0" stroke="#334155" stroke-width="2.8" stroke-linecap="round" />
+                                        <circle class="gauge-hub-el" cx="65" cy="62" r="4.5" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
+                                    </svg>
+                                    <div class="text-xl font-black text-emerald-700 leading-none mt-1" id="tel-val-falha-fornec">1,94%</div>
+                                    <div class="text-xs text-slate-600 font-bold mt-1">Fornecedores</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 px-4 py-2.5 flex items-center justify-center sm:justify-around gap-4 sm:gap-6">
+                                <svg viewBox="0 0 160 84" class="w-40 sm:w-44 h-auto shrink-0">
+                                    <path d="M 26.0 68.0 A 54 54 0 0 1 51.18 22.33" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" />
+                                    <path d="M 54.86 20.21 A 54 54 0 0 1 105.14 20.21" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" />
+                                    <path d="M 108.82 22.33 A 54 54 0 0 1 134.0 68.0" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" />
+                                    <path class="gauge-scale-ring" d="M 34 68 A 46 46 0 0 1 126 68" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+                                    <line class="gauge-tick" x1="40.0" y1="68.0" x2="34.0" y2="68.0" stroke="#cbd5e1" stroke-width="1.8" />
+                                    <line class="gauge-tick" x1="60.0" y1="33.36" x2="57.0" y2="28.16" stroke="#cbd5e1" stroke-width="1.8" />
+                                    <line class="gauge-tick" x1="80.0" y1="25.5" x2="80.0" y2="22.0" stroke="#cbd5e1" stroke-width="1.2" />
+                                    <line class="gauge-tick" x1="100.0" y1="33.36" x2="103.0" y2="28.16" stroke="#cbd5e1" stroke-width="1.8" />
+                                    <line class="gauge-tick" x1="120.0" y1="68.0" x2="126.0" y2="68.0" stroke="#cbd5e1" stroke-width="1.8" />
+                                    <text x="26" y="80" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">0%</text>
+                                    <text x="134" y="80" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">12%</text>
+                                    <line class="gauge-needle-el" id="tel-needle-consol" x1="80" y1="68" x2="45.0" y2="41.0" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+                                    <circle class="gauge-hub-el" cx="80" cy="68" r="5" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
+                                </svg>
+                                <div class="flex flex-col items-start">
+                                    <div class="text-2xl sm:text-3xl font-black text-emerald-700 leading-none" id="tel-val-falha-consol">2,27%</div>
+                                    <div class="text-xs text-slate-600 font-bold mt-1">Consolidado Geral</div>
+                                    <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-white text-slate-600 text-[10px] font-bold border border-slate-200">Limite meta: 8,0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 3. FAIXA ANALÍTICA ASSIMÉTRICA: HISTÓRICO (5 COLS) + FAZENDAS MONITORADAS (7 COLS) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
                 <!-- Histórico 2021-2026 -->
-                <div class="lg:col-span-6 glass-panel p-4 sm:p-5 bg-white flex flex-col">
-                    <div class="flex items-center justify-between mb-3">
+                <div class="lg:col-span-5 glass-panel p-4 sm:p-5 bg-white flex flex-col">
+                    <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
                         <h3 class="text-sm font-black text-slate-900">Histórico 2021–2026 (% Falhas)</h3>
-                        <button type="button" onclick="trocarAba('historico_falhas')" class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">Ver Tabela →</button>
+                        <button type="button" onclick="trocarAba('historico_falhas')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Ver Tabela →</button>
                     </div>
-                    <div class="relative flex-1 min-h-[200px]">
+                    <div class="relative flex-1 min-h-[240px]">
                         <canvas id="chart-telemetry-historico"></canvas>
                     </div>
                 </div>
 
                 <!-- Fazendas Monitoradas -->
-                <div class="lg:col-span-6 glass-panel p-4 sm:p-5 bg-white flex flex-col">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-black text-slate-900">Fazendas Monitoradas</h3>
-                        <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">Todas →</button>
+                <div class="lg:col-span-7 glass-panel p-4 sm:p-5 bg-white flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-black text-slate-900">Fazendas Monitoradas · Safra 2026</h3>
+                        <div class="flex items-center gap-2">
+                            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[10px] font-bold">
+                                <button type="button" id="btn-sort-faz-area" onclick="ordenarFazendasMonitoradas('area')" class="px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer transition">Maior Área</button>
+                                <button type="button" id="btn-sort-faz-falha" onclick="ordenarFazendasMonitoradas('falha')" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-900 cursor-pointer transition">Maior % Falha</button>
+                            </div>
+                            <button type="button" onclick="trocarAba('falhas')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Todas →</button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
@@ -1180,7 +1468,7 @@
                                     <th class="pb-2 font-semibold">Fazenda</th>
                                     <th class="pb-2 font-semibold text-right">Área (ha)</th>
                                     <th class="pb-2 font-semibold text-right">Extraída</th>
-                                    <th class="pb-2 font-semibold text-right">Falha</th>
+                                    <th class="pb-2 font-semibold text-right">Falha %</th>
                                     <th class="pb-2 font-semibold text-center">Status</th>
                                 </tr>
                             </thead>
@@ -1193,52 +1481,53 @@
 
             </div>
 
-            <!-- SEÇÃO DA LISTA DE VOOS E FILTROS -->
-            <div class="glass-panel p-5">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-                    <div>
-                        <h3 class="text-base font-bold text-white uppercase tracking-wide">Base Clealco - Voos & Processamentos</h3>
-                        <p class="text-xs text-gray-400">Pesquise por FA ou Fazenda e filtre por status operacional</p>
+            <!-- 4. BASE OPERACIONAL DE FAs (GAVETA EXPANSÍVEL PARA MANTER O COCKPIT LIMPO) -->
+            <div class="glass-panel p-4 sm:p-5 bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="toggleTabelaFAsVisaoGeral()" id="btn-toggle-tabela-fas" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition cursor-pointer">
+                            <span id="txt-toggle-tabela-fas">Ver Lista Completa de FAs</span>
+                            <svg id="ico-toggle-tabela-fas" viewBox="0 0 24 24" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="hidden sm:block">
+                            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Base Clealco - Voos & Processamentos</h3>
+                        </div>
                     </div>
 
-                    <!-- Notificação Pós-Plantio & Input de Busca Rápida -->
-                    <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-                        <!-- Botão Alerta/Sino: TIF Feito -> Apto Pós-Plantio (A partir de hoje) -->
-                        <button id="btn-alerta-pos-plantio" onclick="ativarFiltroPosPlantio()" title="Contabilizando a partir de hoje (03/11/2026): TIFs concluídos aguardando restituição de Linhas" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/40 cursor-pointer group hover:border-emerald-400">
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <button id="btn-alerta-pos-plantio" onclick="ativarFiltroPosPlantio(); toggleTabelaFAsVisaoGeral(true);" title="TIFs concluídos aguardando restituição de Linhas" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 border border-emerald-500/40 cursor-pointer">
                             <span class="relative flex h-2 w-2">
                                 <span id="ping-pos-plantio" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
-                            <span class="text-sm">🔔</span>
+                            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                             <span>Prontos p/ Pós-Plantio:</span>
                             <span id="badge-count-pos-plantio" class="bg-emerald-500 text-slate-950 font-black px-1.5 py-0.5 rounded-md text-[10px]">0</span>
                         </button>
 
-                        <input type="text" id="input-busca" placeholder="Pesquisar FA ou Fazenda..." onkeyup="filtrarLista()" class="w-full md:w-60 bg-slate-900/60 border border-white/20 rounded-lg px-3 py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-red-500">
+                        <input type="text" id="input-busca" placeholder="Pesquisar FA ou Fazenda..." onkeyup="if(this.value.trim()) toggleTabelaFAsVisaoGeral(true); filtrarLista();" class="w-full sm:w-56 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500">
                     </div>
                 </div>
 
-                <!-- Filtros em Pílula -->
-                <div class="flex flex-wrap items-center gap-2 mb-4">
-                    <button class="filtro-pill" onclick="setFiltro('todos', this)">Todos</button>
-                    <button class="filtro-pill active" onclick="setFiltro('esta_semana', this)">Esta Semana</button>
-                    <button class="filtro-pill filtro-pill-emerald" id="pill-pos-plantio" onclick="setFiltro('pronto_pos_plantio', this)">
-                        🌱 Prontos p/ Pós-Plantio (<span id="pill-count-pos-plantio">0</span>)
-                    </button>
-                    <button class="filtro-pill" onclick="setFiltro('tif_pendente', this)">TIF Pendente</button>
-                    <button class="filtro-pill" onclick="setFiltro('linhas_pendentes', this)">Linhas Pendentes</button>
-                    <button class="filtro-pill" onclick="setFiltro('linhas_feitas', this)">Linhas Feitas</button>
-                    <button class="filtro-pill text-purple-700 bg-purple-50 border border-purple-200 hover:bg-purple-100" id="pill-postergados" onclick="setFiltro('postergados_2_corte', this)">
-                        Postergados 2º Corte (<span id="pill-count-postergados">0</span>)
-                    </button>
-                    <button class="filtro-pill" onclick="setFiltro('nao_exportado', this)">Não Exportados</button>
-                    <button class="filtro-pill" onclick="setFiltro('proprias', this)">Próprias</button>
-                    <button class="filtro-pill" onclick="setFiltro('terceiros', this)">Terceiros</button>
-                </div>
+                <div id="painel-lista-fas-body" class="hidden mt-4 pt-4 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center gap-2 mb-4">
+                        <button class="filtro-pill" onclick="setFiltro('todos', this)">Todos</button>
+                        <button class="filtro-pill active" onclick="setFiltro('esta_semana', this)">Esta Semana</button>
+                        <button class="filtro-pill filtro-pill-emerald" id="pill-pos-plantio" onclick="setFiltro('pronto_pos_plantio', this)">
+                            Prontos p/ Pós-Plantio (<span id="pill-count-pos-plantio">0</span>)
+                        </button>
+                        <button class="filtro-pill" onclick="setFiltro('tif_pendente', this)">TIF Pendente</button>
+                        <button class="filtro-pill" onclick="setFiltro('linhas_pendentes', this)">Linhas Pendentes</button>
+                        <button class="filtro-pill" onclick="setFiltro('linhas_feitas', this)">Linhas Feitas</button>
+                        <button class="filtro-pill text-purple-700 bg-purple-50 border border-purple-200 hover:bg-purple-100" id="pill-postergados" onclick="setFiltro('postergados_2_corte', this)">
+                            Postergados 2º Corte (<span id="pill-count-postergados">0</span>)
+                        </button>
+                        <button class="filtro-pill" onclick="setFiltro('nao_exportado', this)">Não Exportados</button>
+                        <button class="filtro-pill" onclick="setFiltro('proprias', this)">Próprias</button>
+                        <button class="filtro-pill" onclick="setFiltro('terceiros', this)">Terceiros</button>
+                    </div>
 
-                <!-- Lista de Cards de FAs -->
-                <div id="lista-fas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pr-1">
-                    <!-- Gerado dinamicamente via JS -->
+                    <div id="lista-fas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pr-1"></div>
                 </div>
             </div>
 
@@ -1250,7 +1539,7 @@
                 
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b-2 border-red-600 pb-3 sm:pb-4 mb-4 sm:mb-6">
                     <div class="flex items-center gap-3 sm:gap-4">
-                        <div class="flex items-center flex-shrink-0">
+                        <div onclick="trocarAba('dashboard')" title="Voltar para o Início (Visão Geral)" class="clealco-logo-wrap flex items-center flex-shrink-0 cursor-pointer hover:opacity-85 transition">
                             <img src="logo_clealco_oficial.png?v=6" alt="Clealco" onerror="this.outerHTML='<b class=\'text-red-600 text-xl\'>CLEALCO</b>'" class="h-10 sm:h-14 md:h-16 w-auto object-contain">
                         </div>
                         <div class="border-l-2 border-gray-200 pl-3 sm:pl-4 min-w-0">
@@ -1285,7 +1574,7 @@
                 
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b-2 border-red-600 pb-3 sm:pb-4 mb-4 sm:mb-6">
                     <div class="flex items-center gap-3 sm:gap-4">
-                        <div class="flex items-center flex-shrink-0">
+                        <div onclick="trocarAba('dashboard')" title="Voltar para o Início (Visão Geral)" class="clealco-logo-wrap flex items-center flex-shrink-0 cursor-pointer hover:opacity-85 transition">
                             <img src="logo_clealco_oficial.png?v=6" alt="Clealco" onerror="this.outerHTML='<b class=\'text-red-600 text-xl\'>CLEALCO</b>'" class="h-10 sm:h-14 md:h-16 w-auto object-contain">
                         </div>
                         <div class="border-l-2 border-gray-200 pl-3 sm:pl-4 min-w-0">
@@ -1799,7 +2088,7 @@
                 </div>
 
                 <!-- Container do Mapa Leaflet: AMPLIADO E RESPONSIVO -->
-                <div id="mapa-wrapper" class="w-full h-[64vh] sm:h-[72vh] lg:h-[78vh] min-h-[480px] sm:min-h-[580px] lg:min-h-[740px] rounded-2xl overflow-hidden border border-slate-300 shadow-lg relative bg-slate-950 transition-all duration-300">
+                <div id="mapa-wrapper" class="w-full h-[64vh] sm:h-[72vh] lg:h-[78vh] min-h-[480px] sm:min-h-[580px] lg:min-h-[740px] rounded-2xl overflow-hidden border border-slate-300 shadow-lg relative isolate z-0 bg-slate-950 transition-all duration-300">
                     <div id="mapa-voos-container" class="w-full h-full"></div>
                     
                     <!-- Botão Flutuante de Zoom, Tela Cheia, GPS e Radar no topo do Mapa -->
@@ -2758,7 +3047,7 @@
     </div>
 
     <!-- MODAL DE INSTALAÇÃO PWA (CELULAR / TABLET / COMPUTADOR) -->
-    <div id="modal-instalar-app" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div id="modal-instalar-app" onclick="if(event.target === this) fecharModalInstalar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <button onclick="fecharModalInstalar()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-2xl font-bold p-1 leading-none">&times;</button>
             
@@ -2796,8 +3085,8 @@
     </div>
 
     <!-- ================= MODAL DO BOLETIM DIÁRIO EXECUTIVO (PDF / IMPRESSÃO) ================= -->
-    <div id="modal-boletim-diario" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="relative bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8">
+    <div id="modal-boletim-diario" onclick="if(event.target === this) fecharModalBoletimDiario()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[9999] hidden flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="relative bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto">
             <!-- Barra de Ações Superior do Modal (não sai no PDF) -->
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 no-print">
                 <div class="flex items-center gap-2">
@@ -2809,7 +3098,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         <span>Imprimir / Salvar PDF</span>
                     </button>
-                    <button type="button" onclick="fecharModalBoletimDiario()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition text-lg leading-none cursor-pointer">
+                    <button type="button" onclick="fecharModalBoletimDiario()" title="Fechar Boletim" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black transition text-base leading-none cursor-pointer">
                         &times;
                     </button>
                 </div>
@@ -3346,9 +3635,15 @@
                 document.body.classList.add('light-theme');
             }
             const icone = document.getElementById('icone-tema-topbar');
-            if (icone) icone.innerText = isDark ? '☀️' : '🌙';
+            const lblTema = document.getElementById('lbl-tema-topbar');
+            if (icone) {
+                icone.innerHTML = isDark
+                    ? '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+                    : '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+            }
+            if (lblTema) lblTema.innerText = isDark ? 'Claro' : 'Escuro';
             const btn = document.getElementById('btn-toggle-tema-topbar');
-            if (btn) btn.title = isDark ? 'Alternar para Modo Claro' : 'Alternar para Modo Noturno (CCO)';
+            if (btn) btn.title = isDark ? 'Alternar para Modo Claro Executivo' : 'Alternar para Modo Telemetry Dark';
         }
 
         function alternarTemaModoNoturno() {
@@ -3504,6 +3799,12 @@
             const modal = document.getElementById('modal-boletim-diario');
             if (modal) modal.classList.add('hidden');
         }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const mBol = document.getElementById('modal-boletim-diario');
+                if (mBol && !mBol.classList.contains('hidden')) fecharModalBoletimDiario();
+            }
+        });
 
         function imprimirBoletimDiario() {
             document.body.classList.add('imprimindo-boletim');
@@ -4357,6 +4658,8 @@
 
             let haVoo = 0;
             let haLinhas = 0;
+            let haTifFeito = 0;
+            let haTifPendente = 0;
             let tifsFeitos = 0;
             let linhasFeitas = 0;
             let expFeitos = 0;
@@ -4366,9 +4669,15 @@
             let haVooProp = 0;
             let haVooTerc = 0;
             dadosBase.forEach(i => {
+                const areaItem = i.ha_voo || i.area_kml || 0;
                 haVoo += i.ha_voo;
                 haLinhas += i.area_kml;
-                if (i.tif === 'FEITO') tifsFeitos++;
+                if (i.tif === 'FEITO') {
+                    tifsFeitos++;
+                    haTifFeito += areaItem;
+                } else {
+                    haTifPendente += areaItem;
+                }
                 if (i.linhas === 'FEITO') linhasFeitas++;
                 if (i.exp === 'FEITO') expFeitos++;
                 const isP = isFaPropria(i.fa, i.tipo);
@@ -4430,17 +4739,35 @@
             const pctLinhas = tot > 0 ? Math.round((linhasFeitas / tot) * 100) : 78;
 
             document.getElementById('donut-tif-pct').innerText = pctTif + '%';
-            document.getElementById('donut-tif-frac').innerText = `${tifsFeitos} / ${tot}`;
+            document.getElementById('donut-tif-frac').innerText = `${tifsFeitos} / ${tot} voos`;
             document.getElementById('svg-tif-circle').setAttribute('stroke-dasharray', `${pctTif}, 100`);
 
+            const elTelTifHa = document.getElementById('tel-tif-ha');
+            const elTelTifPend = document.getElementById('tel-tif-pend');
+            if (elTelTifHa) elTelTifHa.innerText = `${haTifFeito.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha processados`;
+            if (elTelTifPend) {
+                const pendTifQtd = Math.max(0, tot - tifsFeitos);
+                elTelTifPend.innerText = `${pendTifQtd} pendente(s) · ${haTifPendente.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`;
+            }
+
             document.getElementById('donut-linhas-pct').innerText = pctLinhas + '%';
-            document.getElementById('donut-linhas-frac').innerText = `${linhasFeitas} / ${tot}`;
+            document.getElementById('donut-linhas-frac').innerText = `${linhasFeitas} / ${tot} voos`;
             document.getElementById('svg-linhas-circle').setAttribute('stroke-dasharray', `${pctLinhas}, 100`);
+
+            const elTelLinhasProcHa = document.getElementById('tel-linhas-proc-ha');
+            const elTelLinhasPend = document.getElementById('tel-linhas-pend');
+            if (elTelLinhasProcHa) elTelLinhasProcHa.innerText = `${haLinhas.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha extraídos`;
+            if (elTelLinhasPend) {
+                const pendLinQtd = Math.max(0, tifsFeitos - linhasFeitas);
+                elTelLinhasPend.innerText = `${pendLinQtd} com TIF aguardando linhas`;
+            }
 
             // Exportação
             const pctExp = tot > 0 ? ((expFeitos / tot) * 100).toFixed(1) : '65.0';
             document.getElementById('lbl-pct-exportacao').innerText = pctExp + '%';
             document.getElementById('bar-exportacao').style.width = pctExp + '%';
+            const elTelExpFrac = document.getElementById('tel-exp-frac');
+            if (elTelExpFrac) elTelExpFrac.innerText = `${expFeitos} / ${tot} voos exportados`;
 
             // Metas
             const metaConfig = (typeof dadosMetas !== 'undefined' && dadosMetas && dadosMetas['2026']) ? dadosMetas['2026'] : {};
@@ -5396,19 +5723,18 @@
                                   document.getElementById('aba-' + id.replace(/-/g, '_'));
             if (targetSection) targetSection.classList.remove('hidden');
 
-            const btnAtivo = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick')?.includes(id));
-            if (btnAtivo) btnAtivo.classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => { if ((b.getAttribute('onclick') || '').includes("'" + id + "'")) b.classList.add('active'); });
 
-            // Atualiza o título dinâmico no topbar compacto
+            // Atualiza o título dinâmico no topbar compacto com ícones SVG Agro & Drone
             const titulosAbas = {
-                'dashboard': '<span>🛸</span> VISÃO GERAL',
-                'acompanhamento': '<span>📊</span> ACOMPANHAMENTO DE VOOS',
-                'falhas': '<span>📉</span> FALHAS DE PLANTIO',
-                'historico_falhas': '<span>📊</span> HISTÓRICO DE FALHAS (2021 - 2026)',
-                'backlog': '<span>✈️</span> BACKLOG (FALTAM VOAR)',
-                'mapa': '<span>🗺️</span> MAPA OPERACIONAL DE VOOS & BACKLOG',
-                'clima': '<span>🌧️</span> MONITORAMENTO DE CLIMA & CHUVAS',
-                'mapas_safra': '<span>📑</span> BIBLIOTECA DE MAPAS DE SAFRA (PDF)'
+                'dashboard': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="rgba(220,38,38,0.16)"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>VISÃO GERAL</span>',
+                'acompanhamento': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="4" height="10" rx="1" fill="rgba(16,185,129,0.16)"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="7" width="4" height="13" rx="1"/></svg><span>ACOMPANHAMENTO DE VOOS</span>',
+                'falhas': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L8 4M12 20L16 4"/><path d="M17 17l3 3m0-3l-3 3"/><path d="M3 12h10" stroke-dasharray="2 2"/></svg><span>FALHAS DE PLANTIO</span>',
+                'historico_falhas': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>HISTÓRICO DE FALHAS (2021 - 2026)</span>',
+                'backlog': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M6 6l4.2 4.2M18 6l-4.2 4.2M6 18l4.2-4.2M18 18l-4.2-4.2"/><circle cx="4.5" cy="4.5" r="2.1"/><circle cx="19.5" cy="4.5" r="2.1"/><circle cx="4.5" cy="19.5" r="2.1"/><circle cx="19.5" cy="19.5" r="2.1"/></svg><span>BACKLOG (FALTAM VOAR)</span>',
+                'mapa': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" fill="rgba(13,148,136,0.12)"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>MAPA OPERACIONAL DE VOOS & BACKLOG</span>',
+                'clima': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" fill="rgba(14,165,233,0.12)"/><path d="M8 19v2M12 17v3M16 19v2"/></svg><span>MONITORAMENTO DE CLIMA & CHUVAS</span>',
+                'mapas_safra': '<svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>BIBLIOTECA DE MAPAS DE SAFRA (PDF)</span>'
             };
             const elTitulo = document.getElementById('topbar-titulo-pagina');
             if (elTitulo && titulosAbas[id]) {
@@ -5425,11 +5751,11 @@
             const mainContent = document.getElementById('main-content');
             if (mainContent) {
                 if (id === 'mapa') {
-                    mainContent.classList.remove('max-w-7xl');
+                    mainContent.classList.remove('max-w-[1520px]');
                     mainContent.classList.add('max-w-[98vw]');
                 } else {
                     mainContent.classList.remove('max-w-[98vw]');
-                    mainContent.classList.add('max-w-7xl');
+                    mainContent.classList.add('max-w-[1520px]');
                 }
             }
 
@@ -6948,7 +7274,11 @@
             const isCollapsed = sb.classList.contains('sidebar-collapsed');
             localStorage.setItem('clealco_sidebar_collapsed', isCollapsed ? '1' : '0');
 
-            if (icone) icone.innerText = isCollapsed ? '▶' : '◀';
+            if (icone) {
+                icone.innerHTML = isCollapsed
+                    ? '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+                    : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+            }
             if (texto) texto.innerText = isCollapsed ? 'Expandir' : 'Recolher Menu';
 
             setTimeout(() => {
@@ -10587,8 +10917,53 @@
         let miniMapaTelemetryInstancia = null;
         let miniMapaTelemetryLayer = null;
         let chartTelemetryHistoricoInstancia = null;
+        let modoSortFazendasTelemetry = 'area';
+
+        function toggleTabelaFAsVisaoGeral(forceOpen) {
+            const body = document.getElementById('painel-lista-fas-body');
+            const txt = document.getElementById('txt-toggle-tabela-fas');
+            const ico = document.getElementById('ico-toggle-tabela-fas');
+            if (!body) return;
+            const willOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
+            body.classList.toggle('hidden', !willOpen);
+            if (txt) txt.innerText = willOpen ? 'Recolher Lista de FAs' : 'Ver Lista Completa de FAs';
+            if (ico) ico.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function ordenarFazendasMonitoradas(modo) {
+            modoSortFazendasTelemetry = (modo === 'falha') ? 'falha' : 'area';
+            const btnA = document.getElementById('btn-sort-faz-area');
+            const btnF = document.getElementById('btn-sort-faz-falha');
+            if (btnA && btnF) {
+                const clsAtivo = 'px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer transition';
+                const clsInativo = 'px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-900 cursor-pointer transition';
+                btnA.className = modoSortFazendasTelemetry === 'area' ? clsAtivo : clsInativo;
+                btnF.className = modoSortFazendasTelemetry === 'falha' ? clsAtivo : clsInativo;
+            }
+            if (typeof renderizarVisaoGeralCompleta === 'function') renderizarVisaoGeralCompleta();
+        }
+
+        function atualizarTopbarClimaArable() {
+            const strip = document.getElementById('topbar-arable-strip');
+            const arable = window.DADOS_ARABLE_CLIMA;
+            if (!strip || !arable || !Array.isArray(arable.estacoes) || arable.estacoes.length === 0) return;
+            strip.innerHTML = arable.estacoes.slice(0, 3).map(est => {
+                const nome = String(est.unidade || '').split(' ')[0] || 'Est.';
+                const temp = (est.temp_atual !== null && est.temp_atual !== undefined) ? `${Number(est.temp_atual).toFixed(1).replace('.', ',')}°C` : '--';
+                const ch24 = Number(est.chuva_24h || 0);
+                const temChuva = ch24 >= 0.5;
+                const dotCls = temChuva ? 'bg-sky-500' : 'bg-amber-400';
+                const chuvaTxt = temChuva ? `<span class="text-sky-600 font-bold ml-0.5">${ch24.toFixed(1).replace('.', ',')}mm</span>` : '';
+                return `<button type="button" onclick="trocarAba('clima')" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                    <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
+                    <span>${escapeHtml(nome)}</span>
+                    <b class="text-slate-900">${temp}</b>${chuvaTxt}
+                </button>`;
+            }).join('');
+        }
 
         function renderizarVisaoGeralCompleta() {
+            try { atualizarTopbarClimaArable(); } catch (e) {}
             // 1. Badge Pós-Plantio (Base Bruno)
             const elPosBadge = document.getElementById('tel-pos-badge');
             if (elPosBadge && Array.isArray(dadosAcompanhamento)) {
@@ -10642,9 +11017,9 @@
                 const colorCls = v > 8.0 ? 'text-red-600' : (v > 4.0 ? 'text-amber-600' : 'text-emerald-700');
                 e.className = `${sizeCls} font-black ${colorCls} leading-none`;
             };
-            setTelVal('tel-val-falha-prop', pctFP, 'text-base');
-            setTelVal('tel-val-falha-fornec', pctFT, 'text-base');
-            setTelVal('tel-val-falha-consol', pctFG, 'text-lg');
+            setTelVal('tel-val-falha-prop', pctFP, 'text-xl');
+            setTelVal('tel-val-falha-fornec', pctFT, 'text-xl');
+            setTelVal('tel-val-falha-consol', pctFG, 'text-2xl sm:text-3xl');
 
             const moveGauge = (id, pct, cx, cy, L) => {
                 const el = document.getElementById(id);
@@ -10658,58 +11033,87 @@
             moveGauge('tel-needle-fornec', pctFT, 65, 62, 37);
             moveGauge('tel-needle-consol', pctFG, 80, 68, 44);
 
-            // 4. Tabela Fazendas Monitoradas (com alto contraste em tema claro e escuro)
+            // 4. Tabela Fazendas Monitoradas (com alternância Maior Área / Maior % Falha)
             const tbody = document.getElementById('tbody-telemetry-fazendas');
             if (tbody) {
                 const listaFaz = Array.from(mapaFaz.values())
                     .map(x => ({ ...x, pct: x.lin > 0 ? (x.fal / x.lin * 100) : 0 }))
-                    .sort((a, b) => b.area - a.area)
+                    .filter(x => modoSortFazendasTelemetry === 'area' || x.area >= 20)
+                    .sort((a, b) => modoSortFazendasTelemetry === 'falha' ? (b.pct - a.pct) : (b.area - a.area))
                     .slice(0, 6);
                 tbody.innerHTML = listaFaz.map(f => {
-                    let pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-emerald-500" title="Aceitável (<5%)"></span>';
+                    let pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-emerald-500" title="Ideal (<4%)"></span>';
+                    let barCor = 'bg-emerald-500';
                     let corPct = 'text-emerald-600';
                     if (f.pct > 8.0) {
                         pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-red-600" title="Crítico (>8%)"></span>';
+                        barCor = 'bg-red-500';
                         corPct = 'text-red-600';
                     } else if (f.pct > 4.0) {
-                        pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-amber-500" title="Atenção"></span>';
+                        pill = '<span class="inline-block w-8 h-2.5 rounded-full bg-amber-500" title="Atenção (4-8%)"></span>';
+                        barCor = 'bg-amber-500';
                         corPct = 'text-amber-600';
                     }
+                    const wPct = Math.min(100, (f.pct / 12) * 100).toFixed(0);
                     return `
                         <tr class="hover:bg-slate-50 transition">
-                            <td class="py-2 pr-2 truncate max-w-[180px] text-slate-800" title="${escapeHtml(f.nome)}"><b class="text-slate-900">FA ${escapeHtml(f.fa)}</b> <span class="text-slate-600">${escapeHtml(f.nome)}</span></td>
+                            <td class="py-2 pr-2 truncate max-w-[200px] text-slate-800" title="${escapeHtml(f.nome)}"><b class="text-slate-900">FA ${escapeHtml(f.fa)}</b> <span class="text-slate-600">${escapeHtml(f.nome)}</span></td>
                             <td class="py-2 text-right font-mono font-bold text-slate-800">${f.area.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
                             <td class="py-2 text-right font-mono text-slate-600">${Math.round(f.lin / 1000)} km</td>
-                            <td class="py-2 text-right font-black ${corPct}">${f.pct.toFixed(2).replace('.', ',')}%</td>
+                            <td class="py-2 text-right">
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <span class="hidden sm:inline-block w-14 bg-slate-200 h-1.5 rounded-full overflow-hidden"><span class="block h-full ${barCor} rounded-full" style="width:${wPct}%"></span></span>
+                                    <span class="font-black ${corPct}">${f.pct.toFixed(2).replace('.', ',')}%</span>
+                                </div>
+                            </td>
                             <td class="py-2 text-center">${pill}</td>
                         </tr>
                     `;
                 }).join('') || '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sem registros</td></tr>';
             }
 
-            // 5. Gráfico Histórico 2021-2026
+            // 5. Gráfico Histórico 2021-2026 (Séries reais: Média Geral, Próprias e Fornecedores)
             const canvasHist = document.getElementById('chart-telemetry-historico');
             const histData = window.DADOS_HISTORICO_FALHAS;
             if (canvasHist && typeof Chart !== 'undefined' && histData && histData.resumo_anos) {
                 const anos = Object.keys(histData.resumo_anos).sort();
+                const calcMediaSegmento = (anoStr, isPropriaTarget) => {
+                    if (String(anoStr) === '2026') {
+                        if (isPropriaTarget && pctFP > 0) return Number(pctFP.toFixed(2));
+                        if (!isPropriaTarget && pctFT > 0) return Number(pctFT.toFixed(2));
+                    }
+                    const fazs = (histData.fazendas || []).filter(x => {
+                        if (String(x.ano || x.safra || '') !== String(anoStr)) return false;
+                        const faStr = String(x.fa || '').trim();
+                        if (!faStr || faStr === 'FA') return false;
+                        const tipoStr = String(x.tipo || '').toLowerCase();
+                        const ehProp = tipoStr.includes('própria') || tipoStr.includes('propria') || isFaPropria(faStr, x.tipo);
+                        return isPropriaTarget ? ehProp : !ehProp;
+                    });
+                    if (fazs.length === 0) return 0;
+                    const totCl = fazs.reduce((s, x) => s + (Number(x.cl) || 0), 0);
+                    const totCf = fazs.reduce((s, x) => s + (Number(x.cf) || 0), 0);
+                    if (totCl > 0) return Number((totCf / totCl * 100).toFixed(2));
+                    const totHa = fazs.reduce((s, x) => s + (Number(x.ha) || 0), 0);
+                    if (totHa > 0) {
+                        const pond = fazs.reduce((s, x) => s + ((Number(x.pct) || 0) * (Number(x.ha) || 0)), 0) / totHa;
+                        return Number(pond.toFixed(2));
+                    }
+                    return Number((fazs.reduce((s, x) => s + (Number(x.pct) || 0), 0) / fazs.length).toFixed(2));
+                };
+
                 const mediaSerie = anos.map(a => {
+                    if (String(a) === '2026' && pctFG > 0) return Number(pctFG.toFixed(2));
                     const r = histData.resumo_anos[a];
                     return r.km_linhas > 0 ? Number((r.km_falhas / r.km_linhas * 100).toFixed(2)) : Number((r.media_ponderada_pct || 0).toFixed(2));
                 });
-                const propSerie = anos.map((a, i) => {
-                    const fazs = (histData.fazendas || []).filter(x => String(x.ano || x.safra || '') === String(a) && isFaPropria(x.fa, x.tipo));
-                    if (fazs.length > 0) {
-                        const kl = fazs.reduce((s, x) => s + (Number(x.km_linhas) || 0), 0);
-                        const kf = fazs.reduce((s, x) => s + (Number(x.km_falhas) || 0), 0);
-                        if (kl > 0) return Number((kf / kl * 100).toFixed(2));
-                    }
-                    return Number((mediaSerie[i] * 1.15).toFixed(2));
-                });
+                const propSerie = anos.map(a => calcMediaSegmento(a, true));
+                const tercSerie = anos.map(a => calcMediaSegmento(a, false));
 
-                const isDark = document.body.classList.contains('dark');
+                const isDark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark');
                 const txtChart = isDark ? '#94a3b8' : '#475569';
                 const legendChart = isDark ? '#cbd5e1' : '#1e293b';
-                const gridChart = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+                const gridChart = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
                 if (chartTelemetryHistoricoInstancia) chartTelemetryHistoricoInstancia.destroy();
                 chartTelemetryHistoricoInstancia = new Chart(canvasHist.getContext('2d'), {
                     type: 'line',
@@ -10720,33 +11124,79 @@
                                 label: 'Média Geral (%)',
                                 data: mediaSerie,
                                 borderColor: '#10b981',
-                                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
                                 borderWidth: 3,
                                 fill: true,
-                                tension: 0.42,
-                                pointRadius: 3,
-                                pointBackgroundColor: '#10b981'
+                                tension: 0.35,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#10b981',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 1.5
                             },
                             {
                                 label: 'Próprias (%)',
                                 data: propSerie,
                                 borderColor: '#ef4444',
-                                backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                                borderWidth: 2.5,
-                                fill: true,
-                                tension: 0.42,
-                                pointRadius: 3,
-                                pointBackgroundColor: '#ef4444'
+                                backgroundColor: '#ef4444',
+                                borderWidth: 2.2,
+                                fill: false,
+                                tension: 0.35,
+                                pointRadius: 3.5,
+                                pointHoverRadius: 5.5,
+                                pointBackgroundColor: '#ef4444',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 1.5
+                            },
+                            {
+                                label: 'Fornecedores (%)',
+                                data: tercSerie,
+                                borderColor: '#3b82f6',
+                                backgroundColor: '#3b82f6',
+                                borderWidth: 2.2,
+                                fill: false,
+                                tension: 0.35,
+                                pointRadius: 3.5,
+                                pointHoverRadius: 5.5,
+                                pointBackgroundColor: '#3b82f6',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 1.5
                             }
                         ]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { labels: { color: legendChart, font: { size: 11 } } } },
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'center',
+                                labels: {
+                                    color: legendChart,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    boxWidth: 8,
+                                    boxHeight: 8,
+                                    padding: 16,
+                                    font: { size: 11, weight: '700', family: 'Inter, sans-serif' }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function(ctx) {
+                                        const val = Number(ctx.raw || 0).toFixed(2).replace('.', ',');
+                                        return ` ${ctx.dataset.label.replace(' (%)', '')}: ${val}%`;
+                                    }
+                                }
+                            }
+                        },
                         scales: {
-                            x: { ticks: { color: txtChart }, grid: { color: gridChart } },
-                            y: { ticks: { color: txtChart, callback: v => v + '%' }, grid: { color: gridChart }, beginAtZero: true }
+                            x: { ticks: { color: txtChart, font: { size: 11, weight: '600' } }, grid: { display: false } },
+                            y: { ticks: { color: txtChart, font: { size: 11 }, callback: v => v + '%' }, grid: { color: gridChart }, beginAtZero: true }
                         }
                     }
                 });
@@ -10756,26 +11206,58 @@
             const mapEl = document.getElementById('mini-mapa-telemetry');
             if (mapEl && typeof L !== 'undefined') {
                 if (!miniMapaTelemetryInstancia) {
-                    miniMapaTelemetryInstancia = L.map(mapEl, { zoomControl: false, attributionControl: false }).setView([-21.62, -50.28], 10);
+                    miniMapaTelemetryInstancia = L.map(mapEl, { zoomControl: false, attributionControl: false, preferCanvas: true }).setView([-21.62, -50.28], 10);
                     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(miniMapaTelemetryInstancia);
                 }
                 if (miniMapaTelemetryLayer) miniMapaTelemetryInstancia.removeLayer(miniMapaTelemetryLayer);
+                if (typeof aplicarRevoosSalvosNasFeatures === 'function') aplicarRevoosSalvosNasFeatures();
                 const feats = (window.DADOS_MAPA_VOOS && Array.isArray(window.DADOS_MAPA_VOOS.features)) ? window.DADOS_MAPA_VOOS.features : [];
                 if (feats.length > 0) {
-                    miniMapaTelemetryLayer = L.geoJSON({ type: 'FeatureCollection', features: feats.slice(0, 600) }, {
+                    const statusLabels = {
+                        'REVOO': 'Voar Novamente',
+                        'CRITICO': 'Crítico (>90d)',
+                        'ATENCAO': 'Atenção (60-90d)',
+                        'NOPRAZO': 'No Prazo (<60d)',
+                        'VOO_RECENTE': 'Voo Descarregado',
+                        'VOADO': 'Área Aproveitada',
+                        'BASE_CLEALCO': 'Base Clealco'
+                    };
+                    const orderedFeats = [...feats].sort((a, b) => {
+                        const sa = String(a?.properties?.status || 'BASE_CLEALCO').toUpperCase();
+                        const sb = String(b?.properties?.status || 'BASE_CLEALCO').toUpperCase();
+                        if (sa === 'BASE_CLEALCO' && sb !== 'BASE_CLEALCO') return -1;
+                        if (sa !== 'BASE_CLEALCO' && sb === 'BASE_CLEALCO') return 1;
+                        return 0;
+                    });
+                    miniMapaTelemetryLayer = L.geoJSON({ type: 'FeatureCollection', features: orderedFeats }, {
                         style: (f) => {
                             const p = f.properties || {};
-                            const st = String(p.status_geral || p.status || '').toUpperCase();
-                            const falha = Number(p.porc_falha || p.falha_pct || 0);
-                            let cor = '#10b981';
-                            if (falha > 8) cor = '#ef4444';
-                            else if (st.includes('BACKLOG') || st.includes('PEND')) cor = '#f59e0b';
-                            return { color: cor, weight: 1.5, fillColor: cor, fillOpacity: 0.38 };
+                            const st = String(p.status || 'BASE_CLEALCO').toUpperCase();
+                            if (typeof getEstiloTalhao === 'function') {
+                                return getEstiloTalhao(st, f);
+                            }
+                            return { color: '#047857', weight: 1.5, fillColor: '#10b981', fillOpacity: 0.55 };
+                        },
+                        onEachFeature: (f, layer) => {
+                            const p = f.properties || {};
+                            const fa = p.fa || p.FA || '';
+                            const faz = p.fazenda || p.FAZENDA || '';
+                            const tal = p.talhao || p.TALHAO || '';
+                            const ha = p.area_ha || p.AREA_HA || '';
+                            const st = String(p.status || '').toUpperCase();
+                            const stNome = statusLabels[st] || st;
+                            if (fa || faz) {
+                                layer.bindTooltip(`<b>FA ${fa}</b> ${faz}${tal ? ' · Talhão ' + tal : ''}${ha ? ' (' + ha + ' ha)' : ''}${stNome ? '<br><span style="opacity:.85">' + stNome + '</span>' : ''}`, { sticky: true });
+                            }
                         }
                     }).addTo(miniMapaTelemetryInstancia);
                     try {
-                        const bounds = miniMapaTelemetryLayer.getBounds();
-                        if (bounds && bounds.isValid()) miniMapaTelemetryInstancia.fitBounds(bounds, { padding: [12, 12] });
+                        const ativos = feats.filter(f => String(f?.properties?.status || '').toUpperCase() !== 'BASE_CLEALCO');
+                        const targetLayer = ativos.length > 0 ? L.geoJSON({ type: 'FeatureCollection', features: ativos }) : miniMapaTelemetryLayer;
+                        const bounds = targetLayer.getBounds();
+                        if (bounds && bounds.isValid()) {
+                            miniMapaTelemetryInstancia.fitBounds(bounds, { paddingTopLeft: [18, 96], paddingBottomRight: [18, 48] });
+                        }
                     } catch (e) {}
                 }
                 setTimeout(() => { if (miniMapaTelemetryInstancia) miniMapaTelemetryInstancia.invalidateSize(); }, 250);
@@ -12133,12 +12615,12 @@
     </script>
 
     <!-- ================= BOTÃO FLUTUANTE VOLTAR AO TOPO / ROLAR PARA CIMA ================= -->
-    <button id="btn-voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Voltar ao Topo / Rolar para Cima" class="fixed bottom-6 right-6 z-40 bg-red-600 hover:bg-red-700 active:scale-95 text-white p-3 sm:p-3.5 rounded-full shadow-2xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4 flex items-center justify-center border-2 border-white/40 cursor-pointer group hover:shadow-red-600/30" aria-label="Voltar ao topo">
-        <svg class="w-5 h-5 sm:w-6 sm:h-6 transform group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    <button id="btn-voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Voltar ao Topo / Rolar para Cima" class="fixed bottom-5 right-5 sm:right-6 z-[9400] w-11 h-11 bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-full shadow-xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4 flex items-center justify-center border-2 border-white/60 cursor-pointer group hover:shadow-red-600/30 no-print" aria-label="Voltar ao topo">
+        <svg class="w-5 h-5 transform group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
     </button>
 
     <!-- ================= BOTÃO E JANELA PERGUNTA À IA CLEALCO ================= -->
-    <button type="button" id="btn-chatbot-clealco" onclick="toggleChatbotClealco()" title="Abrir Pergunta à IA" class="hidden no-print fixed bottom-20 right-5 sm:right-6 z-[9500] px-4 py-2.5 rounded-full shadow-2xl border flex items-center gap-2 cursor-pointer transition-all duration-200 active:scale-95">
+    <button type="button" id="btn-chatbot-clealco" onclick="toggleChatbotClealco()" title="Abrir Pergunta à IA" style="bottom: 76px;" class="hidden no-print fixed right-5 sm:right-6 z-[9500] px-4 py-2.5 rounded-full shadow-2xl border flex items-center gap-2 cursor-pointer transition-all duration-200 active:scale-95">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
         <span class="text-xs font-black tracking-wide">Pergunta à IA</span>
     </button>
