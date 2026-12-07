@@ -9630,55 +9630,73 @@
             atualizarCamadaTalhoesNosRadares();
         }
 
-        const radarClimaLayerPool = {};
-        const miniRadarLayerPool = {};
+        const radarEstadoPorMapa = new WeakMap();
+        let radarAnimacaoAtiva = false;
 
-        function obterOuCriarLayerFrameRadar(mapaInstancia, pool, framePath) {
-            if (!mapaInstancia || !framePath) return null;
+        function trocarFrameRadarSuaveEmMapa(mapaInstancia, framePath, onPronto) {
+            if (!mapaInstancia || !framePath) {
+                if (onPronto) onPronto();
+                return null;
+            }
             const paneName = garantirPaneRadarSuave(mapaInstancia);
-            if (!pool[framePath]) {
-                pool[framePath] = L.tileLayer(`${radarHostClima}${framePath}/256/{z}/{x}/{y}/2/1_1.png`, {
-                    pane: paneName,
-                    opacity: 0,
-                    maxNativeZoom: 7,
-                    maxZoom: 20,
-                    _isRadarFrame: true
-                }).addTo(mapaInstancia);
-            } else if (!mapaInstancia.hasLayer(pool[framePath])) {
-                pool[framePath].addTo(mapaInstancia);
-            }
-            return pool[framePath];
-        }
-
-        function atualizarPoolRadarEmMapa(mapaInstancia, pool, index) {
-            if (!mapaInstancia || !radarFramesClima || radarFramesClima.length === 0) return null;
-            const frame = radarFramesClima[index];
-            if (!frame) return null;
-
-            const activeLayer = obterOuCriarLayerFrameRadar(mapaInstancia, pool, frame.path);
-
-            // Pré-carrega o próximo quadro com opacidade 0 para evitar piscadas durante a animação
-            const nextIdx = (index + 1) % radarFramesClima.length;
-            if (radarFramesClima[nextIdx]) {
-                obterOuCriarLayerFrameRadar(mapaInstancia, pool, radarFramesClima[nextIdx].path);
+            let st = radarEstadoPorMapa.get(mapaInstancia);
+            if (!st) {
+                st = { atual: null, pendente: null, reqId: 0 };
+                radarEstadoPorMapa.set(mapaInstancia, st);
             }
 
-            Object.keys(pool).forEach(pathKey => {
-                const lyr = pool[pathKey];
-                if (lyr && typeof lyr.setOpacity === 'function') {
-                    lyr.setOpacity(pathKey === frame.path ? 0.78 : 0);
-                }
-            });
+            const reqId = ++st.reqId;
+            if (st.pendente && mapaInstancia.hasLayer(st.pendente)) {
+                mapaInstancia.removeLayer(st.pendente);
+                st.pendente = null;
+            }
 
-            const pane = mapaInstancia.getPane('radarSmoothPane');
+            const url = `${radarHostClima}${framePath}/256/{z}/{x}/{y}/2/1_1.png`;
+            const isPrimeiro = !st.atual || !mapaInstancia.hasLayer(st.atual);
+            const novaCamada = L.tileLayer(url, {
+                pane: paneName,
+                opacity: isPrimeiro ? 0.78 : 0,
+                maxNativeZoom: 7,
+                maxZoom: 20,
+                _isRadarFrame: true
+            }).addTo(mapaInstancia);
+            st.pendente = novaCamada;
+
+            const pane = mapaInstancia.getPane(paneName);
             const isLigado = (document.getElementById('lbl-status-radar')?.innerText || 'ON').includes('ON');
             if (pane) pane.style.display = isLigado ? '' : 'none';
 
-            return activeLayer;
+            let finalizado = false;
+            const concluir = () => {
+                if (finalizado) return;
+                finalizado = true;
+                if (st.reqId !== reqId) {
+                    if (mapaInstancia.hasLayer(novaCamada)) mapaInstancia.removeLayer(novaCamada);
+                    return;
+                }
+                novaCamada.setOpacity(0.78);
+                const antiga = st.atual;
+                st.atual = novaCamada;
+                st.pendente = null;
+                if (antiga && antiga !== novaCamada && mapaInstancia.hasLayer(antiga)) {
+                    setTimeout(() => {
+                        if (mapaInstancia.hasLayer(antiga)) mapaInstancia.removeLayer(antiga);
+                    }, 120);
+                }
+                if (onPronto) onPronto();
+            };
+
+            novaCamada.once('load', concluir);
+            setTimeout(concluir, isPrimeiro ? 150 : 1400);
+
+            return novaCamada;
         }
 
-        function exibirFrameRadar(index) {
-            if ((!mapaRadarClimaInstancia && (typeof miniMapaTelemetryInstancia === 'undefined' || !miniMapaTelemetryInstancia)) || !radarFramesClima || radarFramesClima.length === 0) return;
+        function exibirFrameRadar(index, onPronto) {
+            if ((!mapaRadarClimaInstancia && (typeof miniMapaTelemetryInstancia === 'undefined' || !miniMapaTelemetryInstancia)) || !radarFramesClima || radarFramesClima.length === 0) {
+                if (onPronto) onPronto();
+                return;
+            }
             if (index < 0 || index >= radarFramesClima.length) index = radarFramesClima.length - 1;
             radarFrameIndexAtual = index;
 
@@ -9700,15 +9718,29 @@
             const elMiniFloatHora = document.getElementById('mini-radar-float-hora');
             if (elMiniFloatHora) elMiniFloatHora.innerText = `${horaFmt} (${index + 1}/${radarFramesClima.length})`;
 
-            if (mapaRadarClimaInstancia) {
-                radarLayerClima = atualizarPoolRadarEmMapa(mapaRadarClimaInstancia, radarClimaLayerPool, index);
+            const abaClimaVisivel = document.getElementById('aba-clima') && !document.getElementById('aba-clima').classList.contains('hidden');
+            const abaDashVisivel = document.getElementById('aba-dashboard') && !document.getElementById('aba-dashboard').classList.contains('hidden');
+
+            let callbackConsumido = false;
+            const dispararPronto = () => {
+                if (callbackConsumido) return;
+                callbackConsumido = true;
+                if (onPronto) onPronto();
+            };
+
+            if (mapaRadarClimaInstancia && (abaClimaVisivel || !miniMapaTelemetryInstancia)) {
+                radarLayerClima = trocarFrameRadarSuaveEmMapa(mapaRadarClimaInstancia, frame.path, abaClimaVisivel ? dispararPronto : null);
                 if (radarMarkerClima && mapaRadarClimaInstancia.hasLayer(radarMarkerClima)) {
                     radarMarkerClima.bringToFront();
                 }
             }
 
-            if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
-                window.miniRadarLayerClima = atualizarPoolRadarEmMapa(miniMapaTelemetryInstancia, miniRadarLayerPool, index);
+            if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia && (abaDashVisivel || !mapaRadarClimaInstancia || !abaClimaVisivel)) {
+                window.miniRadarLayerClima = trocarFrameRadarSuaveEmMapa(miniMapaTelemetryInstancia, frame.path, (!abaClimaVisivel) ? dispararPronto : null);
+            }
+
+            if (!mapaRadarClimaInstancia && (typeof miniMapaTelemetryInstancia === 'undefined' || !miniMapaTelemetryInstancia)) {
+                dispararPronto();
             }
         }
 
@@ -9734,14 +9766,30 @@
             }
         }
 
+        function agendarProximoQuadroRadar() {
+            if (!radarAnimacaoAtiva) return;
+            if (radarAnimacaoTimer) clearTimeout(radarAnimacaoTimer);
+            radarAnimacaoTimer = setTimeout(() => {
+                if (!radarAnimacaoAtiva || !radarFramesClima || radarFramesClima.length === 0) return;
+                radarFrameIndexAtual = (radarFrameIndexAtual + 1) % radarFramesClima.length;
+                exibirFrameRadar(radarFrameIndexAtual, () => {
+                    agendarProximoQuadroRadar();
+                });
+            }, 850);
+        }
+
         function alternarPlayAnimacaoRadar() {
             const btnIcon = document.getElementById('icone-play-radar');
             const btnLbl = document.getElementById('lbl-play-radar');
             const btn = document.getElementById('btn-play-radar');
 
-            if (radarAnimacaoTimer) {
-                clearInterval(radarAnimacaoTimer);
-                radarAnimacaoTimer = null;
+            if (radarAnimacaoAtiva) {
+                radarAnimacaoAtiva = false;
+                if (radarAnimacaoTimer) {
+                    clearTimeout(radarAnimacaoTimer);
+                    clearInterval(radarAnimacaoTimer);
+                    radarAnimacaoTimer = null;
+                }
                 if (btnIcon) btnIcon.innerText = '▶';
                 if (btnLbl) btnLbl.innerText = 'Animar Radar';
                 if (btn) btn.className = 'shrink-0 whitespace-nowrap text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
@@ -9751,20 +9799,7 @@
                     el.classList.add('text-emerald-400');
                 });
             } else {
-                if (!radarFramesClima || radarFramesClima.length === 0) {
-                    carregarFramesRadarRainViewer();
-                } else {
-                    // Pré-aquece todos os quadros para animação fluida e avança já no primeiro clique
-                    const mapaAtivo = (document.getElementById('aba-clima') && !document.getElementById('aba-clima').classList.contains('hidden'))
-                        ? mapaRadarClimaInstancia
-                        : miniMapaTelemetryInstancia;
-                    const poolAtivo = (mapaAtivo === mapaRadarClimaInstancia) ? radarClimaLayerPool : miniRadarLayerPool;
-                    if (mapaAtivo) {
-                        radarFramesClima.forEach(f => obterOuCriarLayerFrameRadar(mapaAtivo, poolAtivo, f.path));
-                    }
-                    radarFrameIndexAtual = (radarFrameIndexAtual + 1) % radarFramesClima.length;
-                    exibirFrameRadar(radarFrameIndexAtual);
-                }
+                radarAnimacaoAtiva = true;
                 if (btnIcon) btnIcon.innerText = '⏸';
                 if (btnLbl) btnLbl.innerText = 'Pausar';
                 if (btn) btn.className = 'shrink-0 whitespace-nowrap text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
@@ -9774,11 +9809,16 @@
                     el.classList.add('text-amber-400');
                 });
 
-                radarAnimacaoTimer = setInterval(() => {
-                    if (!radarFramesClima || radarFramesClima.length === 0) return;
+                if (!radarFramesClima || radarFramesClima.length === 0) {
+                    carregarFramesRadarRainViewer().then(() => {
+                        agendarProximoQuadroRadar();
+                    });
+                } else {
                     radarFrameIndexAtual = (radarFrameIndexAtual + 1) % radarFramesClima.length;
-                    exibirFrameRadar(radarFrameIndexAtual);
-                }, 850);
+                    exibirFrameRadar(radarFrameIndexAtual, () => {
+                        agendarProximoQuadroRadar();
+                    });
+                }
             }
         }
 
