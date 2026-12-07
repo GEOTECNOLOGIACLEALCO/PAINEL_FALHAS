@@ -196,7 +196,7 @@
             gap: 4px;
             background: rgba(15, 23, 42, 0.90);
             color: #ffffff;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             font-family: inherit;
             padding: 2.5px 8px;
@@ -208,8 +208,14 @@
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
         .arable-clean-tag:hover {
-            transform: scale(1.1);
+            transform: scale(1.08);
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.5);
+        }
+        .arable-clean-tag .tag-sigla {
+            color: #cbd5e1;
+            font-size: 9px;
+            letter-spacing: 0.04em;
+            margin-right: 1px;
         }
         .arable-clean-tag .tag-temp {
             color: #fde047;
@@ -220,6 +226,11 @@
         }
         .arable-clean-tag .tag-chuva {
             color: #38bdf8;
+        }
+        .leaflet-radar-smooth-pane {
+            filter: blur(2.4px) saturate(1.12);
+            will-change: transform;
+            pointer-events: none;
         }
         body.light-theme {
             --bg-dark: #F1F5F9;
@@ -1367,6 +1378,18 @@
                     <div class="relative flex-1 min-h-[330px] sm:min-h-[400px] lg:min-h-[445px] rounded-xl overflow-hidden border border-slate-200 isolate z-0">
                         <div id="mini-mapa-telemetry" class="w-full h-full min-h-[330px] sm:min-h-[400px] lg:min-h-[445px]"></div>
                         <canvas id="mini-canvas-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
+
+                        <!-- Controles Flutuantes do Mini Radar (Play/Hora + Talhões Transparentes) -->
+                        <div id="mini-radar-floating-bar" class="absolute top-2.5 left-12 z-[1000] flex items-center gap-1 flex-wrap max-w-[calc(100%-230px)] pointer-events-auto select-none">
+                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="mini-radar-play-btn" title="Animar ou pausar radar de chuvas" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-900 text-white border border-white/20 backdrop-blur-md text-[10px] font-bold shadow-md cursor-pointer transition">
+                                <span class="radar-play-ico">&#9654;</span>
+                                <span id="mini-radar-float-hora">Radar</span>
+                            </button>
+                            <button type="button" onclick="toggleTalhoesNoRadar()" title="Mostrar ou ocultar talhões neutros sobre o radar" class="btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/92 hover:bg-white text-slate-700 border border-slate-300 text-[10px] font-bold shadow-md cursor-pointer transition">
+                                <span class="talhoes-radar-dot w-2 h-2 rounded-[2px] border border-slate-500 bg-slate-200"></span>
+                                <span class="talhoes-radar-lbl">Talhões: OFF</span>
+                            </button>
+                        </div>
 
                         <!-- HUD Flutuante de Vento & Rajadas -->
                         <div id="mini-hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] backdrop-blur-md text-white p-1.5 sm:p-2.5 rounded-xl border shadow-2xl min-w-[162px] sm:min-w-[192px] max-w-[182px] sm:max-w-[215px] pointer-events-auto transition-all duration-300 select-none">
@@ -2559,6 +2582,10 @@
                                 <span>🌦️</span>
                                 <span id="lbl-status-arable-clima">Arable: ON</span>
                             </button>
+                            <button type="button" onclick="toggleTalhoesNoRadar()" id="btn-toggle-talhoes-radar" title="Sobrepor todos os talhões em contorno neutro transparente sobre o radar" class="btn-talhoes-radar-sync shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                <span class="talhoes-radar-dot w-2.5 h-2.5 rounded-[2px] border border-slate-500 bg-slate-200"></span>
+                                <span class="talhoes-radar-lbl">Talhões: OFF</span>
+                            </button>
                             <button type="button" onclick="alternarTipoMapaRadar()" id="btn-toggle-camada-radar" title="Alternar entre Satélite e Mapa de Ruas" class="shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
                                 <span id="lbl-tipo-mapa-radar">Satélite</span>
                             </button>
@@ -2580,6 +2607,21 @@
                         <div id="mapa-radar-clima" class="w-full flex-1 min-h-[340px] sm:min-h-[400px]"></div>
                         <!-- Canvas com animação de partículas e rajadas de vento (Estilo Windy) -->
                         <canvas id="canvas-animacao-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
+
+                        <!-- Barra Flutuante de Controles dentro do Radar (Play, Horário, Talhões e Sair) -->
+                        <div id="radar-floating-bar" class="absolute top-2.5 left-12 z-[1000] flex items-center gap-1.5 flex-wrap max-w-[calc(100%-235px)] pointer-events-auto select-none">
+                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="radar-float-play-btn" title="Iniciar ou pausar animação do radar" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/88 hover:bg-slate-900 text-white border border-white/20 backdrop-blur-md text-[10.5px] font-bold shadow-md cursor-pointer transition">
+                                <span class="radar-play-ico">&#9654;</span>
+                                <span id="radar-float-hora">Radar</span>
+                            </button>
+                            <button type="button" onclick="toggleTalhoesNoRadar()" title="Mostrar ou ocultar talhões transparentes no radar" class="btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/92 hover:bg-white text-slate-700 border border-slate-300 text-[10.5px] font-bold shadow-md cursor-pointer transition">
+                                <span class="talhoes-radar-dot w-2 h-2 rounded-[2px] border border-slate-500 bg-slate-200"></span>
+                                <span class="talhoes-radar-lbl">Talhões: OFF</span>
+                            </button>
+                            <button type="button" onclick="sairModoExpandidoOuTelaCheiaRadar()" id="btn-radar-float-sair" title="Recolher mapa ou sair da tela cheia" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600/95 hover:bg-red-700 text-white border border-white/40 text-[10.5px] font-bold shadow-md cursor-pointer transition">
+                                <span>Recolher</span>
+                            </button>
+                        </div>
                         
                         <!-- HUD Flutuante de Vento para Operação de Drone no Mapa (Compacto e de Alto Contraste) -->
                         <div id="hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] bg-slate-950/92 backdrop-blur-md text-white p-1.5 sm:p-2.5 rounded-xl border border-slate-700/80 shadow-2xl max-w-[178px] sm:max-w-[205px] pointer-events-auto transition-all duration-300 select-none">
@@ -7208,6 +7250,58 @@
             atualizarMarcadoresArableNoMapaRadar();
         }
 
+        function obterSiglaEstacaoArable(unidade) {
+            const low = String(unidade || '').toLowerCase();
+            if (low.includes('clementina')) return 'CLE';
+            if (low.includes('queiroz')) return 'QUE';
+            if (low.includes('penapolis') || low.includes('penápolis')) return 'PEN';
+            return String(unidade || 'EST').replace(/^Unidade\s+/i, '').slice(0, 3).toUpperCase();
+        }
+
+        function obterTemperaturaEstacaoArable(est) {
+            if (!est) return { valor: null, estimada: false };
+            const direta = (est.temperatura !== null && est.temperatura !== undefined) ? est.temperatura : est.temp_atual;
+            if (direta !== null && direta !== undefined && !Number.isNaN(Number(direta))) {
+                return { valor: Number(direta), estimada: false };
+            }
+            if (est._tempFallback !== null && est._tempFallback !== undefined && !Number.isNaN(Number(est._tempFallback))) {
+                return { valor: Number(est._tempFallback), estimada: true };
+            }
+            return { valor: null, estimada: false };
+        }
+
+        async function carregarFallbackTemperaturasArable() {
+            if (window._arableFallbackBuscado) return;
+            const dados = window.DADOS_ARABLE_CLIMA;
+            if (!dados || !Array.isArray(dados.estacoes)) return;
+            const pendentes = dados.estacoes.filter(est => {
+                if (!est || !est.lat || !est.lng) return false;
+                const t = obterTemperaturaEstacaoArable(est);
+                return t.valor === null;
+            });
+            if (pendentes.length === 0) return;
+            window._arableFallbackBuscado = true;
+            try {
+                await Promise.all(pendentes.map(async est => {
+                    try {
+                        const url = `https://api.open-meteo.com/v1/forecast?latitude=${est.lat}&longitude=${est.lng}&current=temperature_2m&timezone=America%2FSao_Paulo`;
+                        const resp = await fetch(url);
+                        if (!resp.ok) return;
+                        const json = await resp.json();
+                        if (json && json.current && json.current.temperature_2m !== undefined && json.current.temperature_2m !== null) {
+                            est._tempFallback = Number(json.current.temperature_2m);
+                        }
+                    } catch (e) {}
+                }));
+                if (typeof atualizarTopbarClimaArable === 'function') atualizarTopbarClimaArable();
+                if (typeof atualizarMarcadoresArableNoMapaRadar === 'function') atualizarMarcadoresArableNoMapaRadar();
+                if (typeof renderizarEstacoesArableClima === 'function') renderizarEstacoesArableClima();
+                if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia && typeof miniMapaTelemetryLayer !== 'undefined' && miniMapaTelemetryLayer) {
+                    plotarMarcadoresArableEmMapa(miniMapaTelemetryInstancia, miniMapaTelemetryLayer);
+                }
+            } catch (e) {}
+        }
+
         /** Plota tags minimalistas e popups das estações Arable em qualquer instância Leaflet. */
         function plotarMarcadoresArableEmMapa(mapaInstancia, layerGroup) {
             if (!mapaInstancia || !layerGroup || !window.L) return;
@@ -7221,11 +7315,15 @@
             dados.estacoes.forEach(est => {
                 if (!est.lat || !est.lng) return;
 
-                const tempFormat = (est.temperatura !== null && est.temperatura !== undefined) ? `${est.temperatura}°C` : '--';
+                const sigla = obterSiglaEstacaoArable(est.unidade);
+                const tempInfo = obterTemperaturaEstacaoArable(est);
+                const tempNumStr = tempInfo.valor !== null ? `${tempInfo.valor.toFixed(1).replace('.', ',')}°C` : '--';
+                const tempFormat = tempInfo.estimada ? `~${tempNumStr}` : tempNumStr;
                 const chuvaFormat = (est.chuva_24h > 0) ? `${est.chuva_24h}mm` : `${est.chuva_7d || 0}mm 7d`;
 
                 const markerHtml = `
-                    <div class="arable-clean-tag cursor-pointer" title="${est.unidade}: ${tempFormat} | Chuva: ${chuvaFormat}">
+                    <div class="arable-clean-tag cursor-pointer" title="${est.unidade}: ${tempFormat}${tempInfo.estimada ? ' (Satélite Open-Meteo)' : ''} | Chuva: ${chuvaFormat}">
+                        <span class="tag-sigla">${sigla}</span>
                         <span class="tag-temp">${tempFormat}</span>
                         <span class="tag-sep">&bull;</span>
                         <span class="tag-chuva">${chuvaFormat}</span>
@@ -7235,13 +7333,15 @@
                 const customIcon = L.divIcon({
                     html: markerHtml,
                     className: 'arable-minimal-icon',
-                    iconSize: [88, 24],
-                    iconAnchor: [44, 12]
+                    iconSize: [122, 24],
+                    iconAnchor: [61, 12]
                 });
 
                 const badgeApto = est.favoravel_aplicacao
                     ? '<span class="inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">VOO / APLICAÇÃO FAVORÁVEL</span>'
                     : '<span class="inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">ATENÇÃO / LIMÍTROFE</span>';
+
+                const fonteTempNota = tempInfo.estimada ? '<span class="block text-[9px] text-slate-400 font-normal">Temp. Open-Meteo (sensor offline)</span>' : '';
 
                 const popupHtml = `
                     <div class="p-1 min-w-[240px] font-sans text-slate-800">
@@ -7259,6 +7359,7 @@
                             <div class="bg-slate-50 p-1.5 rounded border border-slate-200">
                                 <span class="text-[9px] uppercase font-bold text-slate-500 block">Temperatura</span>
                                 <b class="text-amber-700 font-black text-sm">${tempFormat}</b>
+                                ${fonteTempNota}
                             </div>
                             <div class="bg-slate-50 p-1.5 rounded border border-slate-200">
                                 <span class="text-[9px] uppercase font-bold text-slate-500 block">Umidade Ar</span>
@@ -7357,7 +7458,8 @@
                     ? 'border-red-400 ring-2 ring-red-200 bg-red-50/20'
                     : 'border-slate-200 bg-white hover:border-slate-300';
 
-                const tempTxt = (est.temperatura !== null && est.temperatura !== undefined) ? `${Number(est.temperatura).toFixed(1)}°C` : '--';
+                const tempInfoCard = obterTemperaturaEstacaoArable(est);
+                const tempTxt = tempInfoCard.valor !== null ? `${tempInfoCard.estimada ? '~' : ''}${tempInfoCard.valor.toFixed(1)}°C` : '--';
                 const chuvaMesTxt = (est.chuva_mes_atual !== undefined && est.chuva_mes_atual !== null) ? `${Number(est.chuva_mes_atual).toFixed(1)} mm` : '--';
                 const chuva24hTxt = `${Number(est.chuva_24h || 0).toFixed(1)} mm`;
                 const vpdTxt = (est.vpd_atual !== null && est.vpd_atual !== undefined) ? `${Number(est.vpd_atual).toFixed(2)} kPa` : '--';
@@ -8498,25 +8600,30 @@
             const descBanner = document.getElementById('clima-alerta-desc');
 
             if (ventoAtual > 28 || rajadaAtual > 35 || chuvaHoje >= 2.0) {
+                const motivoRestrito = (chuvaHoje >= 2.0 && ventoAtual <= 28 && rajadaAtual <= 35)
+                    ? 'Chuva ativa impede decolagem'
+                    : ((ventoAtual > 28 || rajadaAtual > 35) && chuvaHoje >= 2.0)
+                        ? 'Chuva ativa e vento acima do limite'
+                        : 'Vento/Rajadas superam teto de voo';
                 if (cardSemaforo) cardSemaforo.className = 'glass-panel p-4 bg-red-50/70 border border-red-300 rounded-2xl shadow-sm transition';
                 if (txtSemaforo) {
                     txtSemaforo.innerText = 'RESTRITO / PROIBIDO';
                     txtSemaforo.className = 'text-lg sm:text-xl font-black text-red-700';
                 }
                 if (badgeStatusVooTopbar) {
-                    badgeStatusVooTopbar.innerText = 'VOO RESTRITO';
+                    badgeStatusVooTopbar.innerText = (chuvaHoje >= 2.0 && ventoAtual <= 28 && rajadaAtual <= 35) ? 'RESTRITO CHUVA' : 'VOO RESTRITO';
                     badgeStatusVooTopbar.className = 'text-[10px] font-black uppercase px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300';
                 }
                 if (hudDroneBadge) {
                     hudDroneBadge.innerText = 'RESTRITO';
                     hudDroneBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-red-600 text-white shadow-sm';
                 }
-                if (hudDroneObs) hudDroneObs.innerText = 'Vento/Rajadas superam teto de voo';
+                if (hudDroneObs) hudDroneObs.innerText = motivoRestrito;
                 if (miniDroneBadge) {
                     miniDroneBadge.innerText = 'RESTRITO';
                     miniDroneBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-red-600 text-white shadow-sm';
                 }
-                if (miniDroneObs) miniDroneObs.innerText = 'Vento/Rajadas superam teto de voo';
+                if (miniDroneObs) miniDroneObs.innerText = motivoRestrito;
 
                 if (banner) {
                     banner.className = 'glass-panel p-3.5 sm:p-4 rounded-xl border-l-4 border-l-red-600 bg-red-50/50 flex items-center justify-between gap-3 shadow-sm';
@@ -8525,25 +8632,29 @@
                     if (descBanner) descBanner.innerText = `Rajadas de vento (${rajadaAtual.toFixed(0)} km/h) ou precipitação ativa superam os limites do manual de voo.`;
                 }
             } else if (ventoAtual >= 20 || rajadaAtual >= 26 || probChuvaHoje >= 40) {
+                const apenasChuva = (ventoAtual < 20 && rajadaAtual < 26);
+                const motivoAtencao = apenasChuva
+                    ? `Prob. chuva (${probChuvaHoje}%) - monitorar radar`
+                    : 'Ventos moderados - monitorar rajadas';
                 if (cardSemaforo) cardSemaforo.className = 'glass-panel p-4 bg-amber-50/70 border border-amber-300 rounded-2xl shadow-sm transition';
                 if (txtSemaforo) {
                     txtSemaforo.innerText = 'ATENÇÃO / CAUTELA';
                     txtSemaforo.className = 'text-lg sm:text-xl font-black text-amber-700';
                 }
                 if (badgeStatusVooTopbar) {
-                    badgeStatusVooTopbar.innerText = 'ATENÇÃO VENTO';
+                    badgeStatusVooTopbar.innerText = apenasChuva ? 'ATENÇÃO CHUVA' : 'ATENÇÃO VENTO';
                     badgeStatusVooTopbar.className = 'text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300';
                 }
                 if (hudDroneBadge) {
                     hudDroneBadge.innerText = 'ATENÇÃO';
                     hudDroneBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500 text-white shadow-sm';
                 }
-                if (hudDroneObs) hudDroneObs.innerText = 'Ventos moderados - monitorar rajadas';
+                if (hudDroneObs) hudDroneObs.innerText = motivoAtencao;
                 if (miniDroneBadge) {
                     miniDroneBadge.innerText = 'ATENÇÃO';
                     miniDroneBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-black uppercase bg-amber-500 text-white shadow-sm';
                 }
-                if (miniDroneObs) miniDroneObs.innerText = 'Ventos moderados - monitorar rajadas';
+                if (miniDroneObs) miniDroneObs.innerText = motivoAtencao;
 
                 if (banner) {
                     banner.className = 'glass-panel p-3.5 sm:p-4 rounded-xl border-l-4 border-l-amber-500 bg-amber-50/50 flex items-center justify-between gap-3 shadow-sm';
@@ -9434,8 +9545,99 @@
             }
         }
 
+        let talhoesVisiveisNoRadar = false;
+        let camadaTalhoesClimaNeutros = null;
+        let camadaTalhoesMiniNeutros = null;
+
+        function garantirPaneRadarSuave(mapaInstancia) {
+            if (!mapaInstancia) return undefined;
+            const paneName = 'radarSmoothPane';
+            let pane = mapaInstancia.getPane(paneName);
+            if (!pane) {
+                pane = mapaInstancia.createPane(paneName);
+                pane.style.zIndex = 350;
+                pane.classList.add('leaflet-radar-smooth-pane');
+            }
+            return paneName;
+        }
+
+        function aplicarCamadaTalhoesNeutrosEmMapa(mapaInstancia, layerRefName) {
+            if (!mapaInstancia || !window.L) return;
+            const layerAtual = (layerRefName === 'mini') ? camadaTalhoesMiniNeutros : camadaTalhoesClimaNeutros;
+            if (layerAtual && mapaInstancia.hasLayer(layerAtual)) {
+                mapaInstancia.removeLayer(layerAtual);
+            }
+            if (!talhoesVisiveisNoRadar) return;
+
+            const feats = (window.DADOS_MAPA_VOOS && Array.isArray(window.DADOS_MAPA_VOOS.features))
+                ? window.DADOS_MAPA_VOOS.features
+                : [];
+            if (feats.length === 0) return;
+
+            const novaCamada = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+                renderer: L.canvas({ padding: 0.5 }),
+                style: () => ({
+                    color: '#ffffff',
+                    weight: 0.9,
+                    opacity: 0.58,
+                    fillColor: '#ffffff',
+                    fillOpacity: 0.08
+                }),
+                onEachFeature: (f, layer) => {
+                    const p = f.properties || {};
+                    const fa = p.fa || p.FA || '';
+                    const faz = p.fazenda || p.FAZENDA || '';
+                    const tal = p.talhao || p.TALHAO || '';
+                    const ha = p.area_ha || p.AREA_HA || '';
+                    if (fa || faz) {
+                        layer.bindTooltip(`<b>FA ${fa}</b> ${faz}${tal ? ' · T-' + tal : ''}${ha ? ' (' + ha + ' ha)' : ''}`, { sticky: true });
+                    }
+                }
+            }).addTo(mapaInstancia);
+
+            if (layerRefName === 'mini') {
+                camadaTalhoesMiniNeutros = novaCamada;
+            } else {
+                camadaTalhoesClimaNeutros = novaCamada;
+            }
+        }
+
+        function atualizarCamadaTalhoesNosRadares() {
+            if (typeof mapaRadarClimaInstancia !== 'undefined' && mapaRadarClimaInstancia) {
+                aplicarCamadaTalhoesNeutrosEmMapa(mapaRadarClimaInstancia, 'clima');
+            }
+            if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
+                aplicarCamadaTalhoesNeutrosEmMapa(miniMapaTelemetryInstancia, 'mini');
+            }
+        }
+
+        function toggleTalhoesNoRadar() {
+            talhoesVisiveisNoRadar = !talhoesVisiveisNoRadar;
+            document.querySelectorAll('.btn-talhoes-radar-sync').forEach(btn => {
+                const lbl = btn.querySelector('.talhoes-radar-lbl');
+                const dot = btn.querySelector('.talhoes-radar-dot');
+                const isFloating = btn.closest('#radar-floating-bar, #mini-radar-floating-bar');
+                if (lbl) lbl.innerText = talhoesVisiveisNoRadar ? 'Talhões: ON' : 'Talhões: OFF';
+                if (dot) {
+                    dot.className = talhoesVisiveisNoRadar
+                        ? 'talhoes-radar-dot w-2 h-2 rounded-[2px] border border-sky-300 bg-sky-400'
+                        : 'talhoes-radar-dot w-2 h-2 rounded-[2px] border border-slate-500 bg-slate-200';
+                }
+                if (isFloating) {
+                    btn.className = talhoesVisiveisNoRadar
+                        ? 'btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white border border-sky-400 text-[10px] font-bold shadow-md cursor-pointer transition'
+                        : 'btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/92 hover:bg-white text-slate-700 border border-slate-300 text-[10px] font-bold shadow-md cursor-pointer transition';
+                } else {
+                    btn.className = talhoesVisiveisNoRadar
+                        ? 'btn-talhoes-radar-sync shrink-0 whitespace-nowrap text-xs bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer'
+                        : 'btn-talhoes-radar-sync shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
+                }
+            });
+            atualizarCamadaTalhoesNosRadares();
+        }
+
         function exibirFrameRadar(index) {
-            if (!mapaRadarClimaInstancia || !radarFramesClima || radarFramesClima.length === 0) return;
+            if ((!mapaRadarClimaInstancia && (typeof miniMapaTelemetryInstancia === 'undefined' || !miniMapaTelemetryInstancia)) || !radarFramesClima || radarFramesClima.length === 0) return;
             if (index < 0 || index >= radarFramesClima.length) index = radarFramesClima.length - 1;
             radarFrameIndexAtual = index;
 
@@ -9452,15 +9654,20 @@
             if (miniSub) {
                 miniSub.innerText = `Satélite + Radar ${horaFmt} + Arable`;
             }
+            const elFloatHora = document.getElementById('radar-float-hora');
+            if (elFloatHora) elFloatHora.innerText = `${horaFmt} (${index + 1}/${radarFramesClima.length})`;
+            const elMiniFloatHora = document.getElementById('mini-radar-float-hora');
+            if (elMiniFloatHora) elMiniFloatHora.innerText = horaFmt;
 
             if (mapaRadarClimaInstancia) {
+                const paneName = garantirPaneRadarSuave(mapaRadarClimaInstancia);
                 if (radarLayerClima && mapaRadarClimaInstancia.hasLayer(radarLayerClima)) {
                     mapaRadarClimaInstancia.removeLayer(radarLayerClima);
                 }
 
                 radarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-                    opacity: 0.75,
-                    zIndex: 100,
+                    pane: paneName,
+                    opacity: 0.78,
                     maxNativeZoom: 7,
                     maxZoom: 20
                 });
@@ -9468,7 +9675,6 @@
                 const isLigado = (document.getElementById('lbl-status-radar')?.innerText || '').includes('ON');
                 if (isLigado) {
                     radarLayerClima.addTo(mapaRadarClimaInstancia);
-                    radarLayerClima.bringToFront();
                 }
                 if (radarMarkerClima && mapaRadarClimaInstancia.hasLayer(radarMarkerClima)) {
                     radarMarkerClima.bringToFront();
@@ -9476,16 +9682,16 @@
             }
 
             if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
+                const paneMini = garantirPaneRadarSuave(miniMapaTelemetryInstancia);
                 if (window.miniRadarLayerClima && miniMapaTelemetryInstancia.hasLayer(window.miniRadarLayerClima)) {
                     miniMapaTelemetryInstancia.removeLayer(window.miniRadarLayerClima);
                 }
                 window.miniRadarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-                    opacity: 0.75,
-                    zIndex: 100,
+                    pane: paneMini,
+                    opacity: 0.78,
                     maxNativeZoom: 7,
                     maxZoom: 20
                 }).addTo(miniMapaTelemetryInstancia);
-                window.miniRadarLayerClima.bringToFront();
             }
         }
 
@@ -9521,14 +9727,16 @@
                 radarAnimacaoTimer = null;
                 if (btnIcon) btnIcon.innerText = '▶';
                 if (btnLbl) btnLbl.innerText = 'Animar Radar';
-                if (btn) btn.className = 'text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
+                if (btn) btn.className = 'shrink-0 whitespace-nowrap text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
+                document.querySelectorAll('.radar-play-ico').forEach(el => { el.innerHTML = '&#9654;'; });
             } else {
                 if (!radarFramesClima || radarFramesClima.length === 0) {
                     carregarFramesRadarRainViewer();
                 }
                 if (btnIcon) btnIcon.innerText = '⏸';
                 if (btnLbl) btnLbl.innerText = 'Pausar';
-                if (btn) btn.className = 'text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
+                if (btn) btn.className = 'shrink-0 whitespace-nowrap text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
+                document.querySelectorAll('.radar-play-ico').forEach(el => { el.innerHTML = '&#9646;&#9646;'; });
 
                 radarAnimacaoTimer = setInterval(() => {
                     if (!radarFramesClima || radarFramesClima.length === 0) return;
@@ -9606,8 +9814,9 @@
                 .addTo(mapaRadarClimaInstancia)
                 .bindPopup(`<b>${polo.nome}</b><br><span style="font-size:11px;">${polo.descricao}</span>`);
 
-            // Atualiza e plota as Estações Arable no Mapa Radar com tags minimalistas
+            // Atualiza e plota as Estações Arable no Mapa Radar e Talhões neutros se ativos
             atualizarMarcadoresArableNoMapaRadar();
+            aplicarCamadaTalhoesNeutrosEmMapa(mapaRadarClimaInstancia, 'clima');
         }
 
         let isRadarEstendido = false;
@@ -9703,7 +9912,26 @@
                 }
             }
 
+            const btnFloatSair = document.getElementById('btn-radar-float-sair');
+            if (btnFloatSair) {
+                if (isFullscreen || isRadarEstendido) {
+                    btnFloatSair.classList.remove('hidden');
+                    btnFloatSair.innerText = isFullscreen ? 'Sair Tela' : 'Recolher';
+                } else {
+                    btnFloatSair.classList.add('hidden');
+                }
+            }
+
             atualizarTamanhoMapaRadarComDelay();
+        }
+
+        function sairModoExpandidoOuTelaCheiaRadar() {
+            const cardRadar = document.getElementById('card-radar-clima');
+            if (cardRadar && cardRadar.classList.contains('mapa-fullscreen-mode')) {
+                toggleTelaCheiaRadarMapa();
+            } else if (isRadarEstendido) {
+                toggleEstenderMapaRadar();
+            }
         }
 
         function toggleEstenderMapaRadar() {
@@ -11244,13 +11472,13 @@
                 const poloKey = mapaPoloPorUnidade(est.unidade);
                 const rawNome = String(est.unidade || '').replace(/^Unidade\s+/i, '').trim();
                 const nome = rawNome || 'Est.';
-                const tempNum = (est.temperatura !== null && est.temperatura !== undefined) ? est.temperatura : est.temp_atual;
-                const temp = (tempNum !== null && tempNum !== undefined) ? `${Number(tempNum).toFixed(1).replace('.', ',')}°C` : '--';
+                const tempInfo = obterTemperaturaEstacaoArable(est);
+                const temp = tempInfo.valor !== null ? `${tempInfo.estimada ? '~' : ''}${tempInfo.valor.toFixed(1).replace('.', ',')}°C` : '--';
                 const ch24 = Number(est.chuva_24h || 0);
                 const temChuva = ch24 >= 0.5;
                 const dotCls = temChuva ? 'bg-sky-500' : 'bg-emerald-500';
                 const chuvaTxt = temChuva ? `<span class="text-sky-600 font-bold ml-0.5">${ch24.toFixed(1).replace('.', ',')}mm</span>` : '';
-                return `<button type="button" onclick="trocarAba('clima'); if(typeof selecionarPoloClima==='function') selecionarPoloClima('${poloKey}');" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0 transition cursor-pointer">
+                return `<button type="button" onclick="trocarAba('clima'); if(typeof selecionarPoloClima==='function') selecionarPoloClima('${poloKey}');" title="Abrir monitoramento de Clima & Chuvas (${escapeHtml(est.unidade || nome)}${tempInfo.estimada ? ' · Temp Open-Meteo' : ''})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0 transition cursor-pointer">
                     <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
                     <span>${escapeHtml(nome)}</span>
                     <b class="text-slate-900">${temp}</b>${chuvaTxt}
@@ -11258,6 +11486,9 @@
             }).join('');
             if (strip) strip.innerHTML = htmlPilulas;
             if (stripMob) stripMob.innerHTML = htmlPilulas;
+            if (typeof carregarFallbackTemperaturasArable === 'function') {
+                carregarFallbackTemperaturasArable();
+            }
         }
 
         function renderizarVisaoGeralCompleta() {
@@ -11555,6 +11786,9 @@
                 miniMapaTelemetryLayer = L.layerGroup().addTo(miniMapaTelemetryInstancia);
                 if (typeof plotarMarcadoresArableEmMapa === 'function') {
                     plotarMarcadoresArableEmMapa(miniMapaTelemetryInstancia, miniMapaTelemetryLayer);
+                }
+                if (typeof aplicarCamadaTalhoesNeutrosEmMapa === 'function') {
+                    aplicarCamadaTalhoesNeutrosEmMapa(miniMapaTelemetryInstancia, 'mini');
                 }
 
                 // Ajusta zoom inicial para enquadrar as estações Arable quando disponíveis
