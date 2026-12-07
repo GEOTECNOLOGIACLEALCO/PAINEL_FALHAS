@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Clealco Geotecnologia | Voos & Processamentos</title>
     
     <!-- PWA Settings -->
     <link rel="manifest" href="manifest.json?v=5">
     <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Clealco Voos">
@@ -731,10 +732,85 @@
             justify-content: center;
         }
 
-        /* Ocultar sidebar no modo TV e na impressão */
+        /* Ocultar sidebar e barra mobile no modo TV e na impressão */
         body.modo-tv #sidebar-principal,
-        body.modo-tv header.topbar-compacto {
+        body.modo-tv header.topbar-compacto,
+        body.modo-tv #mobile-bottom-nav {
             display: none !important;
+        }
+
+        /* ================= OTIMIZAÇÕES NATIVAS PARA CELULAR (PWA MOBILE) ================= */
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .overflow-x-auto {
+            -webkit-overflow-scrolling: touch;
+        }
+        .mobile-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-height: 48px;
+            padding: 4px 2px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #64748b;
+            background: transparent;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            line-height: 1.1;
+        }
+        .mobile-nav-btn.active {
+            color: #e30613 !important;
+            background: rgba(227, 6, 19, 0.09) !important;
+            border-color: rgba(227, 6, 19, 0.22) !important;
+            font-weight: 800;
+            box-shadow: none !important;
+        }
+        html.dark #mobile-bottom-nav {
+            background-color: rgba(11, 17, 32, 0.96) !important;
+            border-color: rgba(51, 65, 85, 0.78) !important;
+        }
+        html.dark .mobile-nav-btn {
+            color: #94a3b8;
+        }
+        html.dark .mobile-nav-btn.active {
+            color: #f87171 !important;
+            background: rgba(239, 68, 68, 0.14) !important;
+            border-color: rgba(239, 68, 68, 0.28) !important;
+        }
+        @media (max-width: 767px) {
+            #main-content {
+                padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+            }
+            footer {
+                padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+            }
+            input[type="text"],
+            input[type="password"],
+            input[type="url"],
+            input[type="search"],
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+            #tv-control-bar {
+                bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+                max-width: 94vw;
+                padding: 8px 12px !important;
+                gap: 8px !important;
+            }
         }
 
         /* ================= SUPERFÍCIES COMMAND & MODO NOTURNO CCO ================= */
@@ -870,6 +946,7 @@
         @media print {
             #sidebar-principal,
             header.topbar-compacto,
+            #mobile-bottom-nav,
             #sidebar-backdrop,
             .no-print {
                 display: none !important;
@@ -970,6 +1047,10 @@
             <div class="p-3 space-y-1">
                 <span class="sidebar-section-title text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 py-1 block">Ferramentas</span>
 
+                <button onclick="abrirModalBoletimDiario(); fecharSidebarMobile();" class="sidebar-btn hover:text-red-700" title="Gerar Boletim Agronômico Diário">
+                    <span class="sidebar-icon text-red-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/></svg></span>
+                    <span class="sidebar-text truncate">Boletim Diário</span>
+                </button>
                 <button onclick="forcarLimpezaCacheEAtualizar()" id="btn-limpar-cache" class="sidebar-btn hover:text-emerald-700" title="Atualizar Dados e Limpar Cache">
                     <span class="sidebar-icon text-emerald-600"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
                     <span class="sidebar-text truncate">Atualizar Dados</span>
@@ -1082,6 +1163,15 @@
                 </div>
             </div>
 
+            <!-- Faixa Compacta de Clima Arable & Boletim no Celular -->
+            <div id="mobile-header-strip" class="flex md:hidden items-center justify-between gap-2 px-3 py-1.5 border-t border-slate-100">
+                <div id="topbar-arable-strip-mobile" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
+                <button type="button" onclick="abrirModalBoletimDiario()" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10.5px] font-bold active:scale-95 transition cursor-pointer">
+                    <svg class="w-3 h-3 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Boletim</span>
+                </button>
+            </div>
+
             <!-- Camada 2: Navegação Horizontal em Pílulas (Desktop) -->
             <nav class="hidden md:flex items-center gap-1.5 max-w-[1520px] mx-auto px-5 py-1.5 border-t border-slate-100 overflow-x-auto">
                 <button class="topnav-pill tab-btn active" onclick="trocarAba('dashboard')">
@@ -1149,23 +1239,23 @@
                         </span>
                         <div class="min-w-0">
                             <div class="text-[10px] uppercase tracking-widest text-red-600 font-black">Central Operacional · Safra 2026</div>
-                            <div id="ai-status-msg" class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                            <div id="ai-status-msg" class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 sm:truncate">
                                 Sistema Clealco pronto. Monitoramento e base de dados vinculados.
                             </div>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold" id="tel-pos-badge">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs w-full sm:w-auto">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-center" id="tel-pos-badge">
                             Pós: 8.938 ha
                         </span>
-                        <button type="button" onclick="trocarAba('falhas')" title="Ver detalhamento de falhas" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100 transition cursor-pointer">
-                            Falha Real: <b id="tel-falha-real-kpi">2,27%</b> <span class="text-amber-600 font-normal" id="tel-falha-padrao">(Meta &lt; 8%)</span>
+                        <button type="button" onclick="trocarAba('falhas')" title="Ver detalhamento de falhas" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100 transition cursor-pointer text-center">
+                            Falha Real: <b id="tel-falha-real-kpi">2,27%</b> <span class="text-amber-600 font-normal hidden sm:inline" id="tel-falha-padrao">(Meta &lt; 8%)</span>
                         </button>
-                        <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">
+                        <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-center">
                             InfoRow: <b id="kpi-creditos">9.269,85 cr.</b>
                         </span>
-                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
+                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-center">
                             Voos: <b id="kpi-total-voos" class="text-slate-900">199</b>
                         </span>
                     </div>
@@ -1274,12 +1364,12 @@
                         </button>
                     </div>
 
-                    <div class="relative flex-1 min-h-[395px] lg:min-h-[445px] rounded-xl overflow-hidden border border-slate-200 isolate z-0">
-                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[395px] lg:min-h-[445px]"></div>
+                    <div class="relative flex-1 min-h-[330px] sm:min-h-[400px] lg:min-h-[445px] rounded-xl overflow-hidden border border-slate-200 isolate z-0">
+                        <div id="mini-mapa-telemetry" class="w-full h-full min-h-[330px] sm:min-h-[400px] lg:min-h-[445px]"></div>
                         <canvas id="mini-canvas-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
 
                         <!-- HUD Flutuante de Vento & Rajadas -->
-                        <div id="mini-hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] backdrop-blur-md text-white p-2 sm:p-2.5 rounded-xl border shadow-2xl min-w-[192px] max-w-[215px] pointer-events-auto transition-all duration-300 select-none">
+                        <div id="mini-hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] backdrop-blur-md text-white p-1.5 sm:p-2.5 rounded-xl border shadow-2xl min-w-[162px] sm:min-w-[192px] max-w-[182px] sm:max-w-[215px] pointer-events-auto transition-all duration-300 select-none">
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-1 mb-1.5">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-200 flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/></svg>
@@ -1330,7 +1420,7 @@
                         </div>
 
                         <!-- Legenda Branca do Radar e Rajadas -->
-                        <div class="absolute bottom-2.5 left-2.5 z-[500] bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-slate-200 text-[10px] text-slate-700 shadow-sm flex items-center gap-2 flex-wrap max-w-[95%]">
+                        <div class="absolute bottom-2 left-2 right-2 sm:right-auto sm:bottom-2.5 sm:left-2.5 z-[500] bg-white/95 backdrop-blur-md px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg border border-slate-200 text-[9px] sm:text-[10px] text-slate-700 shadow-sm flex items-center gap-1.5 sm:gap-2 flex-wrap sm:max-w-[95%]">
                             <span class="font-bold text-slate-700">Chuva:</span>
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px] bg-slate-400"></span> Garoa</span>
@@ -1350,7 +1440,7 @@
                     </div>
 
                     <!-- Resumo Compacto de Cobertura (mantém IDs do dashboard sem poluir o radar) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2.5">
                         <div onclick="trocarAba('mapa')" class="rounded-xl px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
                             <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Área Voada</div>
                             <div class="text-sm sm:text-base font-black text-slate-900 leading-tight mt-0.5" id="kpi-ha-voo">12.191,15 ha</div>
@@ -1363,7 +1453,7 @@
                             <div class="text-[10px] text-slate-500 truncate mt-0.5" id="kpi-ha-linhas-detalhe">Próprias: <b>2.810 ha</b> · Terc: <b>4.700 ha</b></div>
                         </div>
 
-                        <div onclick="trocarAba('mapa')" class="rounded-xl px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                        <div onclick="trocarAba('mapa')" class="col-span-2 sm:col-span-1 rounded-xl px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
                             <div class="text-[10px] uppercase tracking-wider text-emerald-600 font-bold">Balanço Cobertura</div>
                             <div class="text-sm sm:text-base font-black text-emerald-600 leading-tight mt-0.5" id="kpi-balanco">+4.681,05 ha</div>
                             <div class="text-[10px] text-slate-500 truncate mt-0.5">Voada vs Restituição</div>
@@ -1878,31 +1968,31 @@
 
         <!-- ================= ABA 4: BACKLOG (FALTAM VOAR) ================= -->
         <section id="aba-backlog" class="space-y-6 hidden">
-            <div class="glass-panel p-6 bg-white border border-slate-200 shadow-md">
+            <div class="glass-panel p-3.5 sm:p-6 bg-white border border-slate-200 shadow-md">
                 
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 pb-4 mb-5 sm:mb-6">
                     <div>
-                        <h2 class="text-xl font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                        <h2 class="text-base sm:text-xl font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
                             <span>✈️</span> MOTOR DE BACKLOG (PLANEJAMENTO VS EXECUÇÃO)
                         </h2>
                         <p class="text-xs text-slate-500">Demandas cadastradas que ainda não foram sobrevoadas</p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                         <!-- Campo de Pesquisa por FA e Fazenda no Backlog -->
-                        <div class="relative">
-                            <input type="text" id="input-busca-backlog" placeholder="🔍 Pesquisar FA ou Fazenda..." onkeyup="renderizarBacklog()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:bg-white w-52 md:w-60 transition">
+                        <div class="relative w-full sm:w-auto">
+                            <input type="text" id="input-busca-backlog" placeholder="🔍 Pesquisar FA ou Fazenda..." onkeyup="renderizarBacklog()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:bg-white w-full sm:w-52 md:w-60 transition">
                         </div>
 
                         <!-- Seletor de Modo: Por FA, Por Talhão ou Clusters de Proximidade -->
-                        <div class="inline-flex rounded-lg border border-slate-300 p-0.5 bg-slate-100 text-xs shadow-2xs">
-                            <button type="button" id="btn-bk-modo-fa" onclick="setModoVisualizacaoBacklog('fa')" class="px-2.5 py-1 rounded-md font-bold transition cursor-pointer bg-white text-red-600 shadow-xs">
+                        <div class="inline-flex w-full sm:w-auto overflow-x-auto no-scrollbar rounded-lg border border-slate-300 p-0.5 bg-slate-100 text-xs shadow-2xs">
+                            <button type="button" id="btn-bk-modo-fa" onclick="setModoVisualizacaoBacklog('fa')" class="flex-1 sm:flex-initial whitespace-nowrap px-2.5 py-1.5 sm:py-1 rounded-md font-bold transition cursor-pointer bg-white text-red-600 shadow-xs">
                                 📋 Por FA
                             </button>
-                            <button type="button" id="btn-bk-modo-talhao" onclick="setModoVisualizacaoBacklog('talhao')" class="px-2.5 py-1 rounded-md font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                            <button type="button" id="btn-bk-modo-talhao" onclick="setModoVisualizacaoBacklog('talhao')" class="flex-1 sm:flex-initial whitespace-nowrap px-2.5 py-1.5 sm:py-1 rounded-md font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
                                 🔲 Talhões
                             </button>
-                            <button type="button" id="btn-bk-modo-clusters" onclick="setModoVisualizacaoBacklog('clusters')" class="px-2.5 py-1 rounded-md font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1">
+                            <button type="button" id="btn-bk-modo-clusters" onclick="setModoVisualizacaoBacklog('clusters')" class="flex-1 sm:flex-initial whitespace-nowrap px-2.5 py-1.5 sm:py-1 rounded-md font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1">
                                 🛩️ <span>Clusters / Rotas</span>
                             </button>
                         </div>
@@ -1992,23 +2082,23 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="toggleRadarChuva()" id="btn-radar-chuva" title="Ver manchas de chuva e radar meteorológico (IPMet / RainViewer) em tempo real" class="text-xs bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-300 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible w-full lg:w-auto">
+                        <button onclick="toggleRadarChuva()" id="btn-radar-chuva" title="Ver manchas de chuva e radar meteorológico (IPMet / RainViewer) em tempo real" class="shrink-0 whitespace-nowrap text-xs bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-300 px-3 py-2 sm:py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                             🌧️ <span id="lbl-radar-chuva">Radar Chuva</span>
                         </button>
-                        <button onclick="localizarMinhaPosicao()" id="btn-gps-posicao" title="Ativar GPS e ver sua localização atual no mapa" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <button onclick="localizarMinhaPosicao()" id="btn-gps-posicao" title="Ativar GPS e ver sua localização atual no mapa" class="shrink-0 whitespace-nowrap text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-2 sm:py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                             📍 <span>Minha Posição</span>
                         </button>
-                        <button onclick="centralizarMapaVoos()" title="Centralizar visualização e mostrar todos os talhões" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <button onclick="centralizarMapaVoos()" title="Centralizar visualização e mostrar todos os talhões" class="shrink-0 whitespace-nowrap text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 sm:py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                             🎯 <span>Centralizar</span>
                         </button>
-                        <button onclick="alternarCamadaSatelite()" id="btn-satelite-toggle" title="Alternar entre Google Satellite e Esri World Imagery" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <button onclick="alternarCamadaSatelite()" id="btn-satelite-toggle" title="Alternar entre Google Satellite e Esri World Imagery" class="shrink-0 whitespace-nowrap text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-2 sm:py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                             🛰️ <span id="lbl-satelite-toggle">Satélite: Google</span>
                         </button>
-                        <button onclick="exportarKMLFiltro()" title="Baixar KML de todos os talhões visíveis para levar ao drone ou Google Earth" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <button onclick="exportarKMLFiltro()" title="Baixar KML de todos os talhões visíveis para levar ao drone ou Google Earth" class="shrink-0 whitespace-nowrap text-xs bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-2 sm:py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                             📥 <span>Exportar KML</span>
                         </button>
-                        <button onclick="toggleTelaCheiaMapa()" id="btn-tela-cheia" title="Expandir mapa para tela cheia (ideal para celular/tablet)" class="text-xs bg-slate-900 hover:bg-black text-white border border-slate-800 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <button onclick="toggleTelaCheiaMapa()" id="btn-tela-cheia" title="Expandir mapa para tela cheia (ideal para celular/tablet)" class="shrink-0 whitespace-nowrap text-xs bg-slate-900 hover:bg-black text-white border border-slate-800 px-3 py-2 sm:py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                             ⛶ <span id="lbl-btn-tela-cheia">Tela Cheia</span>
                         </button>
                     </div>
@@ -2169,7 +2259,7 @@
                 </div>
 
                 <!-- Container do Mapa Leaflet: AMPLIADO E RESPONSIVO -->
-                <div id="mapa-wrapper" class="w-full h-[64vh] sm:h-[72vh] lg:h-[78vh] min-h-[480px] sm:min-h-[580px] lg:min-h-[740px] rounded-2xl overflow-hidden border border-slate-300 shadow-lg relative isolate z-0 bg-slate-950 transition-all duration-300">
+                <div id="mapa-wrapper" class="w-full h-[58dvh] sm:h-[72vh] lg:h-[78vh] min-h-[380px] sm:min-h-[580px] lg:min-h-[740px] rounded-2xl overflow-hidden border border-slate-300 shadow-lg relative isolate z-0 bg-slate-950 transition-all duration-300">
                     <div id="mapa-voos-container" class="w-full h-full"></div>
                     
                     <!-- Botão Flutuante de Zoom, Tela Cheia, GPS e Radar no topo do Mapa -->
@@ -2263,20 +2353,20 @@
                 </div>
 
                 <!-- Badge de Telemetria de Vento e Temperatura no Topo para o Piloto de Drone -->
-                <div id="badge-vento-topbar" class="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="flex items-center gap-1.5 text-xs">
+                <div id="badge-vento-topbar" class="flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-start gap-2 sm:gap-3 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 w-full md:w-auto">
+                    <div class="flex items-center gap-1 text-xs">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Temp:</span>
-                        <b id="lbl-temp-topbar" class="text-amber-700 font-extrabold text-sm">--°C</b>
+                        <b id="lbl-temp-topbar" class="text-amber-700 font-extrabold text-xs sm:text-sm">--°C</b>
                     </div>
-                    <span class="text-slate-300">|</span>
-                    <div class="flex items-center gap-1.5 text-xs">
+                    <span class="text-slate-300 hidden sm:inline">|</span>
+                    <div class="flex items-center gap-1 text-xs">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Vento:</span>
-                        <b id="lbl-vento-topbar" class="text-slate-900 font-extrabold text-sm">-- km/h</b>
+                        <b id="lbl-vento-topbar" class="text-slate-900 font-extrabold text-xs sm:text-sm">-- km/h</b>
                     </div>
-                    <span class="text-slate-300">|</span>
-                    <div class="flex items-center gap-1.5 text-xs">
+                    <span class="text-slate-300 hidden sm:inline">|</span>
+                    <div class="flex items-center gap-1 text-xs">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Rajadas:</span>
-                        <b id="lbl-rajada-topbar" class="text-amber-600 font-extrabold text-sm">-- km/h</b>
+                        <b id="lbl-rajada-topbar" class="text-amber-600 font-extrabold text-xs sm:text-sm">-- km/h</b>
                     </div>
                     <span id="badge-status-voo-topbar" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
                         VOO FAVORÁVEL
@@ -2284,23 +2374,23 @@
                 </div>
 
                 <!-- Seletor de Polos em Pills (Sem Emojis) -->
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <button type="button" onclick="selecionarPoloClima('geral')" id="btn-polo-geral" class="clima-polo-btn active px-3.5 py-1.5 rounded-xl text-xs font-black transition border border-red-300 bg-red-50 text-red-700 ring-1 ring-red-400/60 shadow-xs cursor-pointer">
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible w-full md:w-auto">
+                    <button type="button" onclick="selecionarPoloClima('geral')" id="btn-polo-geral" class="clima-polo-btn active shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-black transition border border-red-300 bg-red-50 text-red-700 ring-1 ring-red-400/60 shadow-xs cursor-pointer">
                         Polo Geral Clealco
                     </button>
-                    <button type="button" onclick="selecionarPoloClima('clementina')" id="btn-polo-clementina" class="clima-polo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                    <button type="button" onclick="selecionarPoloClima('clementina')" id="btn-polo-clementina" class="clima-polo-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
                         Clementina
                     </button>
-                    <button type="button" onclick="selecionarPoloClima('queiroz')" id="btn-polo-queiroz" class="clima-polo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                    <button type="button" onclick="selecionarPoloClima('queiroz')" id="btn-polo-queiroz" class="clima-polo-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
                         Queiroz
                     </button>
-                    <button type="button" onclick="selecionarPoloClima('penapolis')" id="btn-polo-penapolis" class="clima-polo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                    <button type="button" onclick="selecionarPoloClima('penapolis')" id="btn-polo-penapolis" class="clima-polo-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
                         Penápolis
                     </button>
-                    <button type="button" onclick="selecionarPoloClima('gps')" id="btn-polo-gps" class="clima-polo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                    <button type="button" onclick="selecionarPoloClima('gps')" id="btn-polo-gps" class="clima-polo-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
                         Meu GPS
                     </button>
-                    <button type="button" onclick="recarregarDadosClimaAtual()" title="Atualizar dados meteorológicos agora" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition border border-slate-200 cursor-pointer ml-1">
+                    <button type="button" onclick="recarregarDadosClimaAtual()" title="Atualizar dados meteorológicos agora" class="shrink-0 p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition border border-slate-200 cursor-pointer ml-1">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
                 </div>
@@ -2453,33 +2543,33 @@
                                 Manchas de chuva (IPMet SP) e telemetria física Arable em campo
                             </p>
                         </div>
-                        <div class="flex items-center flex-wrap gap-2">
-                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="btn-play-radar" title="Iniciar ou pausar animação do radar" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible">
+                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="btn-play-radar" title="Iniciar ou pausar animação do radar" class="shrink-0 whitespace-nowrap text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                                 <span id="icone-play-radar">▶</span>
                                 <span id="lbl-play-radar">Animar Radar</span>
                             </button>
-                            <button type="button" onclick="alternarCamadaRadar()" id="btn-toggle-radar-nuvens" title="Ligar ou desligar sobreposição de chuva no radar" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold px-3 py-1.5 rounded-lg border border-blue-200 transition cursor-pointer">
+                            <button type="button" onclick="alternarCamadaRadar()" id="btn-toggle-radar-nuvens" title="Ligar ou desligar sobreposição de chuva no radar" class="shrink-0 whitespace-nowrap text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold px-3 py-1.5 rounded-lg border border-blue-200 transition cursor-pointer">
                                 <span id="lbl-status-radar">Chuva: ON</span>
                             </button>
-                            <button type="button" onclick="alternarAnimacaoVentoRadar()" id="btn-toggle-vento-animado" title="Ligar ou desligar animação de rajadas de vento no mapa" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-lg border border-amber-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                            <button type="button" onclick="alternarAnimacaoVentoRadar()" id="btn-toggle-vento-animado" title="Ligar ou desligar animação de rajadas de vento no mapa" class="shrink-0 whitespace-nowrap text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-lg border border-amber-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                                 <span id="icone-vento-animado">💨</span>
                                 <span id="lbl-status-vento-animado">Vento: ON</span>
                             </button>
-                            <button type="button" onclick="toggleEstacoesArableClima()" id="btn-toggle-arable-clima" title="Ligar ou desligar marcações das Estações Arable no mapa" class="text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold px-3 py-1.5 rounded-lg border border-emerald-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                            <button type="button" onclick="toggleEstacoesArableClima()" id="btn-toggle-arable-clima" title="Ligar ou desligar marcações das Estações Arable no mapa" class="shrink-0 whitespace-nowrap text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold px-3 py-1.5 rounded-lg border border-emerald-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                                 <span>🌦️</span>
                                 <span id="lbl-status-arable-clima">Arable: ON</span>
                             </button>
-                            <button type="button" onclick="alternarTipoMapaRadar()" id="btn-toggle-camada-radar" title="Alternar entre Satélite e Mapa de Ruas" class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
+                            <button type="button" onclick="alternarTipoMapaRadar()" id="btn-toggle-camada-radar" title="Alternar entre Satélite e Mapa de Ruas" class="shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
                                 <span id="lbl-tipo-mapa-radar">Satélite</span>
                             </button>
-                            <button type="button" onclick="alternarVisaoRegionalRadar()" id="btn-visao-regional" title="Alternar entre visão aproximada do polo e visão ampla do Estado de SP" class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
+                            <button type="button" onclick="alternarVisaoRegionalRadar()" id="btn-visao-regional" title="Alternar entre visão aproximada do polo e visão ampla do Estado de SP" class="shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs">
                                 <span id="lbl-visao-radar">🔭 Visão Estado SP</span>
                             </button>
-                            <button type="button" onclick="toggleEstenderMapaRadar()" id="btn-estender-radar" title="Estender ou recolher o mapa do radar na largura total da página" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1">
+                            <button type="button" onclick="toggleEstenderMapaRadar()" id="btn-estender-radar" title="Estender ou recolher o mapa do radar na largura total da página" class="hidden sm:flex shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs items-center gap-1">
                                 <span id="icone-estender-radar">⤢</span>
                                 <span id="lbl-estender-radar">Estender Mapa</span>
                             </button>
-                            <button type="button" onclick="toggleTelaCheiaRadarMapa()" id="btn-tela-cheia-radar" title="Abrir mapa do radar em tela cheia (ESC para sair)" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5">
+                            <button type="button" onclick="toggleTelaCheiaRadarMapa()" id="btn-tela-cheia-radar" title="Abrir mapa do radar em tela cheia (ESC para sair)" class="shrink-0 whitespace-nowrap text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shadow-xs flex items-center gap-1.5">
                                 <span id="icone-tela-cheia-radar">⛶</span>
                                 <span id="lbl-tela-cheia-radar">Tela Cheia</span>
                             </button>
@@ -2492,7 +2582,7 @@
                         <canvas id="canvas-animacao-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
                         
                         <!-- HUD Flutuante de Vento para Operação de Drone no Mapa (Compacto e de Alto Contraste) -->
-                        <div id="hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] bg-slate-950/92 backdrop-blur-md text-white p-2 sm:p-2.5 rounded-xl border border-slate-700/80 shadow-2xl max-w-[205px] pointer-events-auto transition-all duration-300 select-none">
+                        <div id="hud-vento-radar" class="hud-vento-dark absolute top-2.5 right-2.5 z-[1000] bg-slate-950/92 backdrop-blur-md text-white p-1.5 sm:p-2.5 rounded-xl border border-slate-700/80 shadow-2xl max-w-[178px] sm:max-w-[205px] pointer-events-auto transition-all duration-300 select-none">
                             <!-- Cabeçalho com Botão de Recolher -->
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-1 mb-1.5">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-200 flex items-center gap-1">
@@ -3166,18 +3256,19 @@
     </div>
 
     <!-- ================= MODAL DO BOLETIM DIÁRIO EXECUTIVO (PDF / IMPRESSÃO) ================= -->
-    <div id="modal-boletim-diario" onclick="if(event.target === this) fecharModalBoletimDiario()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[9999] hidden flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="relative bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto">
+    <div id="modal-boletim-diario" onclick="if(event.target === this) fecharModalBoletimDiario()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[9999] hidden flex items-start sm:items-center justify-center p-2 sm:p-5 overflow-y-auto">
+        <div class="relative bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-3 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92dvh] overflow-y-auto">
             <!-- Barra de Ações Superior do Modal (não sai no PDF) -->
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 no-print">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
-                    <span class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">Visualização de Impressão • Boletim Diário A4</span>
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 no-print">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shrink-0"></span>
+                    <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 truncate">Boletim Diário A4</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="imprimirBoletimDiario()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" onclick="imprimirBoletimDiario()" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Imprimir / Salvar PDF</span>
+                        <span class="hidden sm:inline">Imprimir / Salvar PDF</span>
+                        <span class="sm:hidden">PDF</span>
                     </button>
                     <button type="button" onclick="fecharModalBoletimDiario()" title="Fechar Boletim" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black transition text-base leading-none cursor-pointer">
                         &times;
@@ -3186,21 +3277,21 @@
             </div>
 
             <!-- Folha A4 Formatada para o Boletim Executivo -->
-            <div id="boletim-folha-a4" class="bg-white text-slate-900 p-4 sm:p-6 rounded-xl border border-slate-100 shadow-xs space-y-4 font-sans text-xs">
+            <div id="boletim-folha-a4" class="bg-white text-slate-900 p-3 sm:p-6 rounded-xl border border-slate-100 shadow-xs space-y-4 font-sans text-xs overflow-x-auto">
                 <!-- Cabeçalho Timbrado Clealco -->
-                <div class="flex items-center justify-between border-b-2 border-red-600 pb-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-red-600 pb-3">
                     <div class="flex items-center gap-3">
-                        <img src="logo_clealco.png?v=7" alt="Clealco" class="h-10 w-auto object-contain">
+                        <img src="logo_clealco.png?v=7" alt="Clealco" class="h-9 sm:h-10 w-auto object-contain">
                         <div>
                             <h2 class="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wide">
-                                CLEALCO // GEOTECNOLOGIA & QUALIDADE AGRONÔMICA
+                                CLEALCO // GEOTECNOLOGIA &amp; QUALIDADE AGRONÔMICA
                             </h2>
                             <p class="text-[10px] text-slate-500 font-semibold uppercase">
-                                Boletim Operacional Diário de Voos & Processamentos • Safra 2026
+                                Boletim Operacional Diário de Voos &amp; Processamentos • Safra 2026
                             </p>
                         </div>
                     </div>
-                    <div class="text-right text-[10px] text-slate-500">
+                    <div class="sm:text-right text-[10px] text-slate-500">
                         <div>Data: <b id="boletim-data-emissao" class="text-slate-900">--/--/----</b></div>
                         <div>Polo: <b id="boletim-polo-nome" class="text-red-600">Polo Geral Clealco</b></div>
                     </div>
@@ -5805,6 +5896,14 @@
             if (targetSection) targetSection.classList.remove('hidden');
 
             document.querySelectorAll('.tab-btn').forEach(b => { if ((b.getAttribute('onclick') || '').includes("'" + id + "'")) b.classList.add('active'); });
+            const btnMaisMobile = document.getElementById('mobile-nav-mais-btn');
+            if (btnMaisMobile) {
+                const abasSecundarias = ['acompanhamento', 'historico_falhas', 'backlog', 'mapas_safra'];
+                btnMaisMobile.classList.toggle('active', abasSecundarias.includes(id));
+            }
+            if (window.innerWidth < 768) {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
 
             // Atualiza o título dinâmico no topbar compacto com ícones SVG Agro & Drone
             const titulosAbas = {
@@ -9778,12 +9877,12 @@
                 if (corpo) corpo.classList.add('hidden');
                 if (compacto) compacto.classList.remove('hidden');
                 if (icone) icone.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>';
-                if (painel) painel.classList.remove('min-w-[192px]');
+                if (painel) painel.classList.remove('min-w-[162px]', 'sm:min-w-[192px]');
             } else {
                 if (corpo) corpo.classList.remove('hidden');
                 if (compacto) compacto.classList.add('hidden');
                 if (icone) icone.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>';
-                if (painel) painel.classList.add('min-w-[192px]');
+                if (painel) painel.classList.add('min-w-[162px]', 'sm:min-w-[192px]');
             }
         }
 
@@ -11127,8 +11226,9 @@
 
         function atualizarTopbarClimaArable() {
             const strip = document.getElementById('topbar-arable-strip');
+            const stripMob = document.getElementById('topbar-arable-strip-mobile');
             const arable = window.DADOS_ARABLE_CLIMA;
-            if (!strip || !arable || !Array.isArray(arable.estacoes) || arable.estacoes.length === 0) return;
+            if ((!strip && !stripMob) || !arable || !Array.isArray(arable.estacoes) || arable.estacoes.length === 0) return;
             const mapaPoloPorUnidade = (u) => {
                 const low = String(u || '').toLowerCase();
                 if (low.includes('clementina')) return 'clementina';
@@ -11140,7 +11240,7 @@
             const estacoesOrd = [...arable.estacoes].sort((a, b) =>
                 (ordem[mapaPoloPorUnidade(a.unidade)] || 9) - (ordem[mapaPoloPorUnidade(b.unidade)] || 9)
             );
-            strip.innerHTML = estacoesOrd.slice(0, 3).map(est => {
+            const htmlPilulas = estacoesOrd.slice(0, 3).map(est => {
                 const poloKey = mapaPoloPorUnidade(est.unidade);
                 const rawNome = String(est.unidade || '').replace(/^Unidade\s+/i, '').trim();
                 const nome = rawNome || 'Est.';
@@ -11156,6 +11256,8 @@
                     <b class="text-slate-900">${temp}</b>${chuvaTxt}
                 </button>`;
             }).join('');
+            if (strip) strip.innerHTML = htmlPilulas;
+            if (stripMob) stripMob.innerHTML = htmlPilulas;
         }
 
         function renderizarVisaoGeralCompleta() {
@@ -12847,17 +12949,17 @@
     </script>
 
     <!-- ================= BOTÃO FLUTUANTE VOLTAR AO TOPO / ROLAR PARA CIMA ================= -->
-    <button id="btn-voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Voltar ao Topo / Rolar para Cima" class="fixed bottom-5 right-5 sm:right-6 z-[9400] w-11 h-11 bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-full shadow-xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4 flex items-center justify-center border-2 border-white/60 cursor-pointer group hover:shadow-red-600/30 no-print" aria-label="Voltar ao topo">
+    <button id="btn-voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Voltar ao Topo / Rolar para Cima" class="fixed bottom-[76px] left-3 md:left-auto md:bottom-5 md:right-6 z-[9400] w-10 h-10 md:w-11 md:h-11 bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-full shadow-xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4 flex items-center justify-center border-2 border-white/60 cursor-pointer group hover:shadow-red-600/30 no-print" aria-label="Voltar ao topo">
         <svg class="w-5 h-5 transform group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
     </button>
 
     <!-- ================= BOTÃO E JANELA PERGUNTA À IA CLEALCO ================= -->
-    <button type="button" id="btn-chatbot-clealco" onclick="toggleChatbotClealco()" title="Abrir Pergunta à IA" style="bottom: 76px;" class="hidden no-print fixed right-5 sm:right-6 z-[9500] px-4 py-2.5 rounded-full shadow-2xl border flex items-center gap-2 cursor-pointer transition-all duration-200 active:scale-95">
+    <button type="button" id="btn-chatbot-clealco" onclick="toggleChatbotClealco()" title="Abrir Pergunta à IA" class="hidden no-print fixed bottom-[76px] right-3 md:bottom-[76px] md:right-6 z-[9500] px-3.5 py-2 md:px-4 md:py-2.5 rounded-full shadow-2xl border flex items-center gap-2 cursor-pointer transition-all duration-200 active:scale-95">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
         <span class="text-xs font-black tracking-wide">Pergunta à IA</span>
     </button>
 
-    <div id="painel-chatbot-clealco" class="hidden no-print fixed bottom-4 right-3 sm:bottom-6 sm:right-6 w-[calc(100vw-24px)] sm:w-[390px] h-[76vh] max-h-[580px] bg-white border border-slate-200 rounded-2xl shadow-2xl z-[9700] flex flex-col overflow-hidden">
+    <div id="painel-chatbot-clealco" class="hidden no-print fixed bottom-[72px] md:bottom-6 right-3 md:right-6 w-[calc(100vw-24px)] sm:w-[390px] h-[min(72dvh,560px)] sm:h-[76vh] max-h-[580px] bg-white border border-slate-200 rounded-2xl shadow-2xl z-[9700] flex flex-col overflow-hidden">
         <!-- Cabeçalho limpo -->
         <div id="chat-header-bar" class="px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0 border-b">
             <div class="flex items-center gap-2 min-w-0">
@@ -12896,5 +12998,29 @@
             </button>
         </form>
     </div>
+
+    <!-- ================= BARRA DE NAVEGAÇÃO INFERIOR NATIVA PARA CELULAR ================= -->
+    <nav id="mobile-bottom-nav" aria-label="Navegação principal celular" class="md:hidden fixed bottom-0 left-0 right-0 z-[9200] bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1 pb-[max(6px,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] no-print select-none">
+        <button type="button" onclick="trocarAba('dashboard')" class="mobile-nav-btn tab-btn active">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Início</span>
+        </button>
+        <button type="button" onclick="trocarAba('clima')" class="mobile-nav-btn tab-btn">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2M12 17v3M16 19v2"/></svg>
+            <span>Clima</span>
+        </button>
+        <button type="button" onclick="trocarAba('mapa')" class="mobile-nav-btn tab-btn">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span>Mapa</span>
+        </button>
+        <button type="button" onclick="trocarAba('falhas')" class="mobile-nav-btn tab-btn">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L8 4M12 20L16 4"/><path d="M17 17l3 3m0-3l-3 3"/><path d="M3 12h10" stroke-dasharray="2 2"/></svg>
+            <span>Falhas</span>
+        </button>
+        <button type="button" id="mobile-nav-mais-btn" onclick="abrirSidebarMobile()" class="mobile-nav-btn">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span>Mais</span>
+        </button>
+    </nav>
 </body>
 </html>
