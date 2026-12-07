@@ -232,6 +232,25 @@
             will-change: transform;
             pointer-events: none;
         }
+        .radar-float-dark {
+            background: rgba(15, 23, 42, 0.90) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        }
+        body.light-theme .radar-float-dark,
+        body.light-theme .radar-float-dark span {
+            color: #ffffff !important;
+        }
+        .radar-float-light {
+            background: rgba(255, 255, 255, 0.94) !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .radar-float-active {
+            background: #0284c7 !important;
+            color: #ffffff !important;
+            border: 1px solid #38bdf8 !important;
+        }
         body.light-theme {
             --bg-dark: #F1F5F9;
             --card-dark: #FFFFFF;
@@ -1380,12 +1399,12 @@
                         <canvas id="mini-canvas-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
 
                         <!-- Controles Flutuantes do Mini Radar (Play/Hora + Talhões Transparentes) -->
-                        <div id="mini-radar-floating-bar" class="absolute top-2.5 left-12 z-[1000] flex items-center gap-1 flex-wrap max-w-[calc(100%-230px)] pointer-events-auto select-none">
-                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="mini-radar-play-btn" title="Animar ou pausar radar de chuvas" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-900 text-white border border-white/20 backdrop-blur-md text-[10px] font-bold shadow-md cursor-pointer transition">
-                                <span class="radar-play-ico">&#9654;</span>
+                        <div id="mini-radar-floating-bar" class="absolute top-2.5 left-[62px] z-[1000] flex items-center gap-1.5 flex-wrap max-w-[calc(100%-245px)] pointer-events-auto select-none">
+                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="mini-radar-play-btn" title="Animar ou pausar radar de chuvas" class="radar-float-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg backdrop-blur-md text-[10.5px] font-bold shadow-md cursor-pointer transition">
+                                <span class="radar-play-ico text-emerald-400">&#9654;</span>
                                 <span id="mini-radar-float-hora">Radar</span>
                             </button>
-                            <button type="button" onclick="toggleTalhoesNoRadar()" title="Mostrar ou ocultar talhões neutros sobre o radar" class="btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/92 hover:bg-white text-slate-700 border border-slate-300 text-[10px] font-bold shadow-md cursor-pointer transition">
+                            <button type="button" onclick="toggleTalhoesNoRadar()" title="Mostrar ou ocultar talhões neutros sobre o radar" class="btn-talhoes-radar-sync radar-float-light inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold shadow-md cursor-pointer transition">
                                 <span class="talhoes-radar-dot w-2 h-2 rounded-[2px] border border-slate-500 bg-slate-200"></span>
                                 <span class="talhoes-radar-lbl">Talhões: OFF</span>
                             </button>
@@ -2609,12 +2628,12 @@
                         <canvas id="canvas-animacao-vento" class="absolute inset-0 pointer-events-none z-[400] w-full h-full"></canvas>
 
                         <!-- Barra Flutuante de Controles dentro do Radar (Play, Horário, Talhões e Sair) -->
-                        <div id="radar-floating-bar" class="absolute top-2.5 left-12 z-[1000] flex items-center gap-1.5 flex-wrap max-w-[calc(100%-235px)] pointer-events-auto select-none">
-                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="radar-float-play-btn" title="Iniciar ou pausar animação do radar" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/88 hover:bg-slate-900 text-white border border-white/20 backdrop-blur-md text-[10.5px] font-bold shadow-md cursor-pointer transition">
-                                <span class="radar-play-ico">&#9654;</span>
+                        <div id="radar-floating-bar" class="absolute top-2.5 left-[62px] z-[1000] flex items-center gap-1.5 flex-wrap max-w-[calc(100%-245px)] pointer-events-auto select-none">
+                            <button type="button" onclick="alternarPlayAnimacaoRadar()" id="radar-float-play-btn" title="Iniciar ou pausar animação do radar" class="radar-float-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg backdrop-blur-md text-[10.5px] font-bold shadow-md cursor-pointer transition">
+                                <span class="radar-play-ico text-emerald-400">&#9654;</span>
                                 <span id="radar-float-hora">Radar</span>
                             </button>
-                            <button type="button" onclick="toggleTalhoesNoRadar()" title="Mostrar ou ocultar talhões transparentes no radar" class="btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/92 hover:bg-white text-slate-700 border border-slate-300 text-[10.5px] font-bold shadow-md cursor-pointer transition">
+                            <button type="button" onclick="toggleTalhoesNoRadar()" title="Mostrar ou ocultar talhões transparentes no radar" class="btn-talhoes-radar-sync radar-float-light inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold shadow-md cursor-pointer transition">
                                 <span class="talhoes-radar-dot w-2 h-2 rounded-[2px] border border-slate-500 bg-slate-200"></span>
                                 <span class="talhoes-radar-lbl">Talhões: OFF</span>
                             </button>
@@ -9509,22 +9528,22 @@
         }
 
         function alternarCamadaRadar() {
-            if (!mapaRadarClimaInstancia) return;
             const lbl = document.getElementById('lbl-status-radar');
             const btn = document.getElementById('btn-toggle-radar-nuvens');
-            if (radarLayerClima && mapaRadarClimaInstancia.hasLayer(radarLayerClima)) {
-                mapaRadarClimaInstancia.removeLayer(radarLayerClima);
-                if (lbl) lbl.innerText = 'Chuva: OFF';
-                if (btn) {
-                    btn.className = 'text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs';
-                }
-            } else if (radarLayerClima) {
-                radarLayerClima.addTo(mapaRadarClimaInstancia);
-                radarLayerClima.bringToFront();
-                if (lbl) lbl.innerText = 'Chuva: ON';
-                if (btn) {
-                    btn.className = 'text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold px-3 py-1.5 rounded-lg border border-blue-200 transition cursor-pointer shadow-xs';
-                }
+            const atualmenteLigado = (lbl?.innerText || 'ON').includes('ON');
+            const novoEstado = !atualmenteLigado;
+
+            [mapaRadarClimaInstancia, typeof miniMapaTelemetryInstancia !== 'undefined' ? miniMapaTelemetryInstancia : null].forEach(m => {
+                if (!m) return;
+                const pane = m.getPane('radarSmoothPane');
+                if (pane) pane.style.display = novoEstado ? '' : 'none';
+            });
+
+            if (lbl) lbl.innerText = novoEstado ? 'Chuva: ON' : 'Chuva: OFF';
+            if (btn) {
+                btn.className = novoEstado
+                    ? 'shrink-0 whitespace-nowrap text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold px-3 py-1.5 rounded-lg border border-blue-200 transition cursor-pointer'
+                    : 'shrink-0 whitespace-nowrap text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition cursor-pointer shadow-xs';
             }
         }
 
@@ -9625,8 +9644,8 @@
                 }
                 if (isFloating) {
                     btn.className = talhoesVisiveisNoRadar
-                        ? 'btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white border border-sky-400 text-[10px] font-bold shadow-md cursor-pointer transition'
-                        : 'btn-talhoes-radar-sync inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/92 hover:bg-white text-slate-700 border border-slate-300 text-[10px] font-bold shadow-md cursor-pointer transition';
+                        ? 'btn-talhoes-radar-sync radar-float-active inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold shadow-md cursor-pointer transition'
+                        : 'btn-talhoes-radar-sync radar-float-light inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold shadow-md cursor-pointer transition';
                 } else {
                     btn.className = talhoesVisiveisNoRadar
                         ? 'btn-talhoes-radar-sync shrink-0 whitespace-nowrap text-xs bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer'
@@ -9634,6 +9653,53 @@
                 }
             });
             atualizarCamadaTalhoesNosRadares();
+        }
+
+        const radarClimaLayerPool = {};
+        const miniRadarLayerPool = {};
+
+        function obterOuCriarLayerFrameRadar(mapaInstancia, pool, framePath) {
+            if (!mapaInstancia || !framePath) return null;
+            const paneName = garantirPaneRadarSuave(mapaInstancia);
+            if (!pool[framePath]) {
+                pool[framePath] = L.tileLayer(`${radarHostClima}${framePath}/256/{z}/{x}/{y}/2/1_1.png`, {
+                    pane: paneName,
+                    opacity: 0,
+                    maxNativeZoom: 7,
+                    maxZoom: 20,
+                    _isRadarFrame: true
+                }).addTo(mapaInstancia);
+            } else if (!mapaInstancia.hasLayer(pool[framePath])) {
+                pool[framePath].addTo(mapaInstancia);
+            }
+            return pool[framePath];
+        }
+
+        function atualizarPoolRadarEmMapa(mapaInstancia, pool, index) {
+            if (!mapaInstancia || !radarFramesClima || radarFramesClima.length === 0) return null;
+            const frame = radarFramesClima[index];
+            if (!frame) return null;
+
+            const activeLayer = obterOuCriarLayerFrameRadar(mapaInstancia, pool, frame.path);
+
+            // Pré-carrega o próximo quadro com opacidade 0 para evitar piscadas durante a animação
+            const nextIdx = (index + 1) % radarFramesClima.length;
+            if (radarFramesClima[nextIdx]) {
+                obterOuCriarLayerFrameRadar(mapaInstancia, pool, radarFramesClima[nextIdx].path);
+            }
+
+            Object.keys(pool).forEach(pathKey => {
+                const lyr = pool[pathKey];
+                if (lyr && typeof lyr.setOpacity === 'function') {
+                    lyr.setOpacity(pathKey === frame.path ? 0.78 : 0);
+                }
+            });
+
+            const pane = mapaInstancia.getPane('radarSmoothPane');
+            const isLigado = (document.getElementById('lbl-status-radar')?.innerText || 'ON').includes('ON');
+            if (pane) pane.style.display = isLigado ? '' : 'none';
+
+            return activeLayer;
         }
 
         function exibirFrameRadar(index) {
@@ -9657,41 +9723,17 @@
             const elFloatHora = document.getElementById('radar-float-hora');
             if (elFloatHora) elFloatHora.innerText = `${horaFmt} (${index + 1}/${radarFramesClima.length})`;
             const elMiniFloatHora = document.getElementById('mini-radar-float-hora');
-            if (elMiniFloatHora) elMiniFloatHora.innerText = horaFmt;
+            if (elMiniFloatHora) elMiniFloatHora.innerText = `${horaFmt} (${index + 1}/${radarFramesClima.length})`;
 
             if (mapaRadarClimaInstancia) {
-                const paneName = garantirPaneRadarSuave(mapaRadarClimaInstancia);
-                if (radarLayerClima && mapaRadarClimaInstancia.hasLayer(radarLayerClima)) {
-                    mapaRadarClimaInstancia.removeLayer(radarLayerClima);
-                }
-
-                radarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-                    pane: paneName,
-                    opacity: 0.78,
-                    maxNativeZoom: 7,
-                    maxZoom: 20
-                });
-
-                const isLigado = (document.getElementById('lbl-status-radar')?.innerText || '').includes('ON');
-                if (isLigado) {
-                    radarLayerClima.addTo(mapaRadarClimaInstancia);
-                }
+                radarLayerClima = atualizarPoolRadarEmMapa(mapaRadarClimaInstancia, radarClimaLayerPool, index);
                 if (radarMarkerClima && mapaRadarClimaInstancia.hasLayer(radarMarkerClima)) {
                     radarMarkerClima.bringToFront();
                 }
             }
 
             if (typeof miniMapaTelemetryInstancia !== 'undefined' && miniMapaTelemetryInstancia) {
-                const paneMini = garantirPaneRadarSuave(miniMapaTelemetryInstancia);
-                if (window.miniRadarLayerClima && miniMapaTelemetryInstancia.hasLayer(window.miniRadarLayerClima)) {
-                    miniMapaTelemetryInstancia.removeLayer(window.miniRadarLayerClima);
-                }
-                window.miniRadarLayerClima = L.tileLayer(`${radarHostClima}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-                    pane: paneMini,
-                    opacity: 0.78,
-                    maxNativeZoom: 7,
-                    maxZoom: 20
-                }).addTo(miniMapaTelemetryInstancia);
+                window.miniRadarLayerClima = atualizarPoolRadarEmMapa(miniMapaTelemetryInstancia, miniRadarLayerPool, index);
             }
         }
 
@@ -9728,21 +9770,40 @@
                 if (btnIcon) btnIcon.innerText = '▶';
                 if (btnLbl) btnLbl.innerText = 'Animar Radar';
                 if (btn) btn.className = 'shrink-0 whitespace-nowrap text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
-                document.querySelectorAll('.radar-play-ico').forEach(el => { el.innerHTML = '&#9654;'; });
+                document.querySelectorAll('.radar-play-ico').forEach(el => {
+                    el.innerHTML = '&#9654;';
+                    el.classList.remove('text-amber-400');
+                    el.classList.add('text-emerald-400');
+                });
             } else {
                 if (!radarFramesClima || radarFramesClima.length === 0) {
                     carregarFramesRadarRainViewer();
+                } else {
+                    // Pré-aquece todos os quadros para animação fluida e avança já no primeiro clique
+                    const mapaAtivo = (document.getElementById('aba-clima') && !document.getElementById('aba-clima').classList.contains('hidden'))
+                        ? mapaRadarClimaInstancia
+                        : miniMapaTelemetryInstancia;
+                    const poolAtivo = (mapaAtivo === mapaRadarClimaInstancia) ? radarClimaLayerPool : miniRadarLayerPool;
+                    if (mapaAtivo) {
+                        radarFramesClima.forEach(f => obterOuCriarLayerFrameRadar(mapaAtivo, poolAtivo, f.path));
+                    }
+                    radarFrameIndexAtual = (radarFrameIndexAtual + 1) % radarFramesClima.length;
+                    exibirFrameRadar(radarFrameIndexAtual);
                 }
                 if (btnIcon) btnIcon.innerText = '⏸';
                 if (btnLbl) btnLbl.innerText = 'Pausar';
                 if (btn) btn.className = 'shrink-0 whitespace-nowrap text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer';
-                document.querySelectorAll('.radar-play-ico').forEach(el => { el.innerHTML = '&#9646;&#9646;'; });
+                document.querySelectorAll('.radar-play-ico').forEach(el => {
+                    el.innerHTML = '&#9646;&#9646;';
+                    el.classList.remove('text-emerald-400');
+                    el.classList.add('text-amber-400');
+                });
 
                 radarAnimacaoTimer = setInterval(() => {
                     if (!radarFramesClima || radarFramesClima.length === 0) return;
                     radarFrameIndexAtual = (radarFrameIndexAtual + 1) % radarFramesClima.length;
                     exibirFrameRadar(radarFrameIndexAtual);
-                }, 750);
+                }, 850);
             }
         }
 
@@ -9778,7 +9839,7 @@
                 carregarFramesRadarRainViewer();
             } else {
                 mapaRadarClimaInstancia.eachLayer((layer) => {
-                    if (layer instanceof L.TileLayer && layer !== radarLayerClima && layer !== camadaBaseRadarClima) {
+                    if (layer instanceof L.TileLayer && !layer.options._isRadarFrame && layer !== camadaBaseRadarClima) {
                         mapaRadarClimaInstancia.removeLayer(layer);
                     }
                 });
