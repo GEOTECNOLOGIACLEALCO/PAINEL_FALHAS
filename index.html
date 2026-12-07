@@ -2481,8 +2481,8 @@
                 </div>
             </div>
 
-            <!-- KPIs Agrometeorológicos Principais (5 Cards - Arable Real + Previsão) -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            <!-- KPIs Agrometeorológicos Principais (3 Cards - Arable Real + Previsão) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 
                 <!-- KPI 1: Tempo & Chuva Hoje -->
                 <div id="card-tempo-hoje" class="glass-panel p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition">
@@ -2531,36 +2531,6 @@
                     </div>
                     <div id="kpi-chuva-7d-dias" class="mt-2 text-[11px] text-slate-500 font-semibold">
                         Volume total para os próximos dias
-                    </div>
-                </div>
-
-                <!-- KPI 4: Semáforo Drone (Vento / Chuva) -->
-                <div id="card-semaforo-drone" class="glass-panel p-4 bg-emerald-50/50 border border-emerald-200 rounded-2xl shadow-sm hover:shadow-md transition">
-                    <div class="flex items-center justify-between text-emerald-800 text-xs font-bold uppercase mb-2">
-                        <span>Janela de Voo Drone</span>
-                        <span id="semaforo-drone-tag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">TETO 28 KM/H</span>
-                    </div>
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="semaforo-drone-txt" class="text-xl sm:text-2xl font-black text-emerald-700">FAVORÁVEL</span>
-                    </div>
-                    <div class="mt-2 text-[11px] text-emerald-900/80 font-semibold space-y-0.5">
-                        <div>Vento atual: <b id="kpi-vento-atual" class="text-emerald-950">-- km/h</b></div>
-                        <div>Rajadas: <b id="kpi-rajada-atual" class="text-emerald-950">-- km/h</b></div>
-                    </div>
-                </div>
-
-                <!-- KPI 5: Condição do Solo / Trafegabilidade -->
-                <div id="card-status-solo" class="glass-panel p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition">
-                    <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
-                        <span>Trafegabilidade Solo</span>
-                        <span id="solo-tag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">CAMPO</span>
-                    </div>
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="solo-status-txt" class="text-xl sm:text-2xl font-black text-slate-900">FIRME / SECO</span>
-                    </div>
-                    <div class="mt-2 text-[11px] text-slate-500 font-semibold space-y-0.5">
-                        <div>Chuva 48h <span id="solo-fonte-48h" class="text-[9px] text-slate-400"></span>: <b id="kpi-chuva-48h" class="text-slate-800">0.0 mm</b></div>
-                        <div id="solo-dica-txt" class="text-[10px] text-emerald-600 font-bold">Acesso livre para caminhonetes e drones</div>
                     </div>
                 </div>
 
@@ -3960,10 +3930,10 @@
             const elJanela = document.getElementById('boletim-kpi-janela');
             if (elJanela) elJanela.innerText = valJanelaClima;
 
-            const ventoTxt = document.getElementById('kpi-vento-atual')?.innerText || '-- km/h';
-            const rajadaTxt = document.getElementById('kpi-rajada-atual')?.innerText || '-- km/h';
+            const ventoTxt = window._ultimoVentoStr || document.getElementById('hud-vento-val')?.innerText || document.getElementById('lbl-vento-topbar')?.innerText || '-- km/h';
+            const rajadaTxt = window._ultimaRajadaStr || document.getElementById('hud-rajada-val')?.innerText || document.getElementById('lbl-rajada-topbar')?.innerText || '-- km/h';
             const chuvaTxt = document.getElementById('kpi-chuva-hoje-val')?.innerText || '0.0 mm';
-            const soloTxt = document.getElementById('solo-status-txt')?.innerText || 'FIRME / SECO';
+            const soloTxt = window._ultimoStatusSoloTxt || 'FIRME / SECO';
             const condicaoTxt = document.getElementById('kpi-tempo-hoje-condicao')?.innerText || 'FAVORÁVEL';
 
             const elVento = document.getElementById('boletim-vento-atual');
@@ -8577,10 +8547,12 @@
                 }
             }
 
+            window._ultimoVentoStr = ventoAtual.toFixed(1) + ' km/h';
+            window._ultimaRajadaStr = rajadaAtual.toFixed(1) + ' km/h';
             const elVentoAtual = document.getElementById('kpi-vento-atual');
             const elRajadaAtual = document.getElementById('kpi-rajada-atual');
-            if (elVentoAtual) elVentoAtual.innerText = ventoAtual.toFixed(1) + ' km/h';
-            if (elRajadaAtual) elRajadaAtual.innerText = rajadaAtual.toFixed(1) + ' km/h';
+            if (elVentoAtual) elVentoAtual.innerText = window._ultimoVentoStr;
+            if (elRajadaAtual) elRajadaAtual.innerText = window._ultimaRajadaStr;
 
             // Topbar de Vento e Temperatura
             const lblTempTopbar = document.getElementById('lbl-temp-topbar');
@@ -8728,6 +8700,7 @@
             const dicaSolo = document.getElementById('solo-dica-txt');
 
             if (chuva48h >= 25) {
+                window._ultimoStatusSoloTxt = 'ENCHARCADO';
                 if (cardSolo) cardSolo.className = 'glass-panel p-4 bg-red-50/60 border border-red-300 rounded-2xl shadow-sm transition';
                 if (txtSolo) {
                     txtSolo.innerText = 'ENCHARCADO';
@@ -8738,6 +8711,7 @@
                     dicaSolo.className = 'text-[10px] text-red-600 font-bold';
                 }
             } else if (chuva48h >= 8) {
+                window._ultimoStatusSoloTxt = 'ÚMIDO / LISO';
                 if (cardSolo) cardSolo.className = 'glass-panel p-4 bg-amber-50/60 border border-amber-300 rounded-2xl shadow-sm transition';
                 if (txtSolo) {
                     txtSolo.innerText = 'ÚMIDO / LISO';
@@ -8748,6 +8722,7 @@
                     dicaSolo.className = 'text-[10px] text-amber-600 font-bold';
                 }
             } else {
+                window._ultimoStatusSoloTxt = 'FIRME / SECO';
                 if (cardSolo) cardSolo.className = 'glass-panel p-4 bg-white border border-slate-200 rounded-2xl shadow-sm transition';
                 if (txtSolo) {
                     txtSolo.innerText = 'FIRME / SECO';
