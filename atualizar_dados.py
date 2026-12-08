@@ -61,6 +61,41 @@ FAS_FORCADAS_PROPRIAS = {
 }
 FAS_FORCADAS_TERCEIROS = {'200', '302817', '302808', '106', '240', '285'}
 FAS_POSTERGADAS_2_CORTE = {'100862', '200498', '200501', '202303', '202807'}
+FAS_FANTASMA_SISTEMATIZACAO = {'201227', '307750', '306849'}
+DATA_CORTE_FANTASMA_SISTEMATIZACAO = datetime(2026, 11, 8)  # 30 dias antes de 08/12/2026
+
+def _parse_data_fantasma(val, fallback_texto=""):
+    if isinstance(val, datetime):
+        return val
+    if isinstance(val, date):
+        return datetime(val.year, val.month, val.day)
+    for txt in (val, fallback_texto):
+        if not txt:
+            continue
+        s = str(txt).strip()
+        m_iso = re.search(r'(\d{4})[-/](\d{2})[-/](\d{2})', s)
+        if m_iso:
+            try: return datetime(int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+            except: pass
+        m_br = re.search(r'(\d{2})[-/](\d{2})[-/](\d{2,4})', s)
+        if m_br:
+            d, mo, y = m_br.groups()
+            if len(y) == 2: y = '20' + y
+            try: return datetime(int(y), int(mo), int(d))
+            except: pass
+    return None
+
+def eh_fantasma_sistematizacao(fa, data_voo=None, pasta_ou_caminho=""):
+    """Mantem voos recentes de sistematizacao (>= 08/11/2026) como fantasma, sem afetar > 30 dias."""
+    fa_num = re.sub(r'\D', '', str(fa or '')).lstrip('0')
+    if fa_num not in FAS_FANTASMA_SISTEMATIZACAO:
+        return False
+    if pasta_ou_caminho and '2 - FALHAS' in str(pasta_ou_caminho).upper():
+        return False
+    dt_v = _parse_data_fantasma(data_voo, pasta_ou_caminho)
+    if dt_v is None:
+        return False
+    return dt_v >= DATA_CORTE_FANTASMA_SISTEMATIZACAO
 
 MAPA_EQUIVALENCIA_FAS = {}
 
@@ -145,6 +180,7 @@ base_proc = []
 for r in rows_base[1:]:
     fa = str(r[0] or '').strip()
     if not fa: continue
+    if eh_fantasma_sistematizacao(fa, r[4]): continue
     fazenda = str(r[1] or 'NÃO INFORMADO').strip()
     base_voo = str(r[2] or 'N/D').strip()
     coord = str(r[3] or 'N/D').strip()
@@ -518,6 +554,7 @@ try:
     for r in rows_base[1:]:
         fa_item = str(r[0] or '').strip()
         if not fa_item: continue
+        if eh_fantasma_sistematizacao(fa_item, r[4]): continue
         ha_item = parse_num(r[7])
         if ha_item <= 0: ha_item = parse_num(r[8])
         if ha_item <= 0: continue
@@ -593,6 +630,8 @@ if os.path.exists(dir_bd_falhas_2026):
                         m_fa = re.search(r'(\d+)', pasta)
                         if m_fa:
                             fa_k = m_fa.group(1).lstrip('0')
+                            if eh_fantasma_sistematizacao(fa_k, pasta_ou_caminho=c_pasta):
+                                continue
                             t_max = os.path.getmtime(c_pasta)
                             try:
                                 for arq_sub in os.listdir(c_pasta):
@@ -1001,6 +1040,11 @@ try:
                 for f_c in list(fas_encontradas):
                     if f_c in mapa_estudos_fa and mapa_estudos_fa[f_c] not in fas_encontradas:
                         fas_encontradas.append(mapa_estudos_fa[f_c])
+
+                if is_np:
+                    fas_encontradas = [f_c for f_c in fas_encontradas if not eh_fantasma_sistematizacao(f_c, pasta_ou_caminho=caminho_faz)]
+                    if not fas_encontradas:
+                        continue
                 
                 for f_c in fas_encontradas:
                     if is_np:
