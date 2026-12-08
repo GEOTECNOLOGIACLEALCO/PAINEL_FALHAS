@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clealco-voos-v9651';
+const CACHE_NAME = 'clealco-voos-v9652';
 const ASSETS_ESTATICOS = [
     './',
     './index.html',
