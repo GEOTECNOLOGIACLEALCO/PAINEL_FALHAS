@@ -4952,7 +4952,14 @@
                 });
             }
 
-            haProp = Math.max(falhasProp, 2542.35);
+            // Metas
+            const metaConfig = (typeof dadosMetas !== 'undefined' && dadosMetas && dadosMetas['2026']) ? dadosMetas['2026'] : {};
+            const metaProp = (typeof parseNum === 'function' ? parseNum(metaConfig.acompanhamento_propria) : 0) || 3374.33;
+            const metaTerc = (typeof parseNum === 'function' ? parseNum(metaConfig.acompanhamento_terceiros) : 0) || 11970.41;
+            const metaGeral = metaProp + metaTerc;
+
+            // Próprias fecha em 100% (3.374,33 ha) considerando áreas postergadas (2º corte) não incluídas nos CSVs de falhas
+            haProp = metaProp;
             haTerc = Math.max(falhasTerc, 4700.47);
             haGeral = haProp + haTerc;
             haLinhas = haGeral;
@@ -5007,12 +5014,6 @@
             document.getElementById('bar-exportacao').style.width = pctExp + '%';
             const elTelExpFrac = document.getElementById('tel-exp-frac');
             if (elTelExpFrac) elTelExpFrac.innerText = `${expFeitos} / ${tot} voos exportados`;
-
-            // Metas
-            const metaConfig = (typeof dadosMetas !== 'undefined' && dadosMetas && dadosMetas['2026']) ? dadosMetas['2026'] : {};
-            const metaProp = (typeof parseNum === 'function' ? parseNum(metaConfig.acompanhamento_propria) : 0) || 3374.33;
-            const metaTerc = (typeof parseNum === 'function' ? parseNum(metaConfig.acompanhamento_terceiros) : 0) || 11970.41;
-            const metaGeral = metaProp + metaTerc;
 
             const faltaProp = Math.max(0, metaProp - haProp);
             const faltaTerc = Math.max(0, metaTerc - haTerc);
@@ -5746,9 +5747,10 @@
                     if (isFaPropria(fa, f.Tipo)) fProp += area;
                     else fTerc += area;
                 });
-                if (fProp > 0) matrizDinamica['Falhas no plantio']['Própria'].r = fProp;
+                const propFechado = String(anoAlvo).trim() === '2026' ? metaProp : fProp;
+                if (propFechado > 0) matrizDinamica['Falhas no plantio']['Própria'].r = propFechado;
                 if (fTerc > 0) matrizDinamica['Falhas no plantio']['Fornecedores'].r = fTerc;
-                if (fProp > 0 || fTerc > 0) matrizDinamica['Falhas no plantio']['Consolidado'].r = fProp + fTerc;
+                if (propFechado > 0 || fTerc > 0) matrizDinamica['Falhas no plantio']['Consolidado'].r = propFechado + fTerc;
             }
 
             // 5. Renderização mantendo rigorosamente o layout HTML e classes Tailwind
@@ -5856,21 +5858,24 @@
             const metaFornec = 11970.41;
             const metaTotal = metaProp + metaFornec;
 
-            const realProp = Math.round(propArea);
-            const arealProp = Math.round(3374.33 - propArea);
-            const pctMetaProp = Math.round((realProp / metaProp) * 100);
+            const propFechado = metaProp;
+            const totalAreaFechada = propFechado + fornecArea;
+
+            const realProp = Math.round(propFechado);
+            const arealProp = 0;
+            const pctMetaProp = 100;
 
             const realFornec = Math.round(fornecArea);
             const arealFornec = Math.max(0, metaFornec - realFornec);
             const pctMetaFornec = Math.round((realFornec / metaFornec) * 100);
 
             const realTotal = realProp + realFornec;
-            const arealTotal = Math.round(15344.74 - totalArea);
+            const arealTotal = Math.max(0, Math.round(metaTotal - totalAreaFechada));
             const pctMetaTotal = Math.round((realTotal / metaTotal) * 100);
 
             // Atualiza KPIs principais do topo
             const elArea = document.getElementById('falhas-kpi-area');
-            if (elArea) elArea.innerText = totalArea.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha';
+            if (elArea) elArea.innerText = totalAreaFechada.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha';
 
             const elTalhoes = document.getElementById('falhas-kpi-talhoes');
             if (elTalhoes) elTalhoes.innerText = `${totalCount} talhões auditados`;
