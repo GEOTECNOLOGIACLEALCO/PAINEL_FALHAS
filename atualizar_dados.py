@@ -1076,6 +1076,7 @@ try:
                     '281': '308295', # SITIO RAIO DE SOL
                     '269': '308230', # SITIO SAO JOAO
                     '307560': '307561', # SITIO SAO JOSE
+                    '216': '308259', # FAZENDA SAO PEDRO (voada na pasta conjunta 308227 - FAZENDA INGA 216)
                 }
                 nome_upper = pasta_faz.upper()
                 if 'PEDRA AZUL' in nome_upper and '307364' not in fas_encontradas:
