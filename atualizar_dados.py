@@ -97,7 +97,13 @@ def eh_fantasma_sistematizacao(fa, data_voo=None, pasta_ou_caminho=""):
         return False
     return dt_v >= DATA_CORTE_FANTASMA_SISTEMATIZACAO
 
-MAPA_EQUIVALENCIA_FAS = {}
+MAPA_EQUIVALENCIA_FAS = {
+    '97': '308060',
+    '208184': '308184',
+    '999': '308274',      # FAZENDA JANGADA (117.66 ha / 4 talhoes)
+    '308186': '308286',   # FAZENDA SANTA RITA
+    '112235': '302817',   # SITIO SANTA ANGELICA
+}
 
 def eh_fa_propria(fa, tipo_original=''):
     fa_str = str(fa or '').strip()
@@ -1024,6 +1030,11 @@ try:
                     '235': '308239', # SITIO JC METODIO
                     '257': '308212', # FAZ LONQUINHO / SITIO LONGHINHO
                     '202817': '302817', # FAZ SANTA ANGELICA (passou de propria para terceiro 302817)
+                    '112235': '302817', # SITIO SANTA ANGELICA
+                    '308186': '308286', # FAZENDA SANTA RITA
+                    '999': '308274', # FAZENDA JANGADA
+                    '97': '308060', # FAZENDA BOI TATA
+                    '208184': '308184', # FAZENDA SAO JOAO DO IACRI
                 }
                 nome_upper = pasta_faz.upper()
                 if 'PEDRA AZUL' in nome_upper and '307364' not in fas_encontradas:
