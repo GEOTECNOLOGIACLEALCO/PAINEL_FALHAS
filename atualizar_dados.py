@@ -103,7 +103,42 @@ MAPA_EQUIVALENCIA_FAS = {
     '999': '308274',      # FAZENDA JANGADA (117.66 ha / 4 talhoes)
     '308186': '308286',   # FAZENDA SANTA RITA
     '112235': '302817',   # SITIO SANTA ANGELICA
+    '307560': '307561',   # SITIO SAO JOSE (pasta conjunta 307561 - 307560)
+    '235': '308291',      # SITIO JC METODIO / J CARLOS
+    '236': '308283',      # SITIO SANTO ANTONIO / GROSSO I
+    '237': '308293',      # SITIO SANTA TEREZINHA
+    '240': '308285',      # SITIO SAO FRANCISCO / SANTA CECILIA I
+    '281': '308295',      # SITIO RAIO DE SOL
+    '269': '308230',      # SITIO SAO JOAO
 }
+
+def carregar_equivalencias_estudos():
+    """Complementa MAPA_EQUIVALENCIA_FAS em tempo real a partir de Status de Estudos.xlsx."""
+    ref_estudos = r"M:\17-Estudo de Arrendamentos\Status de Estudos.xlsx"
+    if not os.path.exists(ref_estudos):
+        return
+    tmp_est = None
+    try:
+        tmp_est = os.path.join(tempfile.gettempdir(), f"clealco_estudos_{uuid.uuid4().hex}.xlsx")
+        shutil.copy2(ref_estudos, tmp_est)
+        wb_est = openpyxl.load_workbook(tmp_est, data_only=True, read_only=True)
+        ws_est = wb_est.active
+        for row in ws_est.iter_rows(min_row=2, values_only=True):
+            if not row or len(row) < 2:
+                continue
+            est = re.sub(r'\D', '', str(row[0] or '')).lstrip('0')
+            fa_def = re.sub(r'\D', '', str(row[1] or '')).lstrip('0')
+            if est and fa_def and est != fa_def:
+                MAPA_EQUIVALENCIA_FAS.setdefault(est, fa_def)
+        wb_est.close()
+    except Exception:
+        pass
+    finally:
+        if tmp_est and os.path.exists(tmp_est):
+            try: os.remove(tmp_est)
+            except: pass
+
+carregar_equivalencias_estudos()
 
 def eh_fa_propria(fa, tipo_original=''):
     fa_str = str(fa or '').strip()
@@ -1035,6 +1070,12 @@ try:
                     '999': '308274', # FAZENDA JANGADA
                     '97': '308060', # FAZENDA BOI TATA
                     '208184': '308184', # FAZENDA SAO JOAO DO IACRI
+                    '236': '308283', # SITIO SANTO ANTONIO / GROSSO I
+                    '237': '308293', # SITIO SANTA TEREZINHA
+                    '240': '308285', # SITIO SAO FRANCISCO / SANTA CECILIA I
+                    '281': '308295', # SITIO RAIO DE SOL
+                    '269': '308230', # SITIO SAO JOAO
+                    '307560': '307561', # SITIO SAO JOSE
                 }
                 nome_upper = pasta_faz.upper()
                 if 'PEDRA AZUL' in nome_upper and '307364' not in fas_encontradas:
